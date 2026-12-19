@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0, Faz 1, Faz 2 ve Faz 3 tamamlandı. Faz 4 (opsiyonel ikincil bileşen kuyruğu) bu teslimatta ertelendi.
+- **Genel durum:** Faz 0, Faz 1, Faz 2 ve Faz 3 tamamlandı. Faz 4 kuyruğunda `SeedTextField` tamamlandı; `SeedBadge`, `SeedChip`, `SeedDialog` sırada.
 
 ## Durum Lejantı
 
@@ -480,13 +480,46 @@ Kaynak: `packages/rootage/components/bottom-sheet.yaml`, `bottom-sheet-handle.ya
 | ColorScheme | design system tokenlarından türetilir | `Eşleşti` |
 | Açık / koyu tema | `SeedTheme.light()` / `SeedTheme.dark()`; `ThemeMode` geçişi example vitrininde | `Eşleşti` |
 
+### 5.6 `SeedTextField`
+
+Kaynak: `packages/rootage/components/text-input.yaml`, `field.yaml`, `field-label.yaml`, `packages/css/recipes/text-input.css`, `field.css`, `field-label.css`, registry `text-field.tsx` ve headless `useTextField`/`useField`. Varsayılanlar: `variant = outline`, `size = large`, tek satır.
+
+| Boyut / Varyant | Min yükseklik | Radius | Yatay padding | Dikey padding | Gap | Tipografi | İkon | Clear ikon | Stroke | Durum |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `outline` / `large` | 52 px (`x13`) | `r3` (12) | 16 px (`x4`) | 0 | 10 px (`x2_5`) | t5 16/22 regular | 20 px (`x5`) | 22 px | 1 px taban / 2 px overlay | `Eşleşti` |
+| `outline` / `medium` | 40 px (`x10`) | `r2` (8) | 14 px (`x3_5`) | 0 | 8 px (`x2`) | t4 14/19 regular | 16 px (`x4`) | 18 px (`x4_5`) | 1 px taban / 2 px overlay | `Eşleşti` |
+| `underline` / `large` | 40 px (`x10`) | yok | 0 | 8 px (`x2`) | 10 px (`x2_5`) | t6 18/24 regular | 24 px (`x6`) | 22 px | alt 1 px taban / 2 px overlay | `Eşleşti` |
+| `underline` / `medium` | 34 px | yok | 0 | 6 px (`x1_5`) | 8 px (`x2`) | t5 16/22 regular | 20 px (`x5`) | 18 px (`x4_5`) | alt 1 px taban / 2 px overlay | `Eşleşti` |
+
+Multiline (`type=multiline`) kaynak değerleri: `large` min yükseklik 94 px + dikey padding 14 px; `medium` min yükseklik 82 px + dikey padding 12 px. Doküman anlatısındaki 95/70 px ile rootage/CSS 94/82 px çelişkisinde rootage/CSS esas alındı.
+
+| Alan / Durum | Kaynak Token | Flutter Karşılığı | Durum |
+| :--- | :--- | :--- | :--- |
+| Taban stroke | `stroke.neutral-weak` | `strokeNeutralWeak`; outline dört kenar 1 px, underline alt 1 px; foreground decoration ile çizilir, layout yüksekliğini değiştirmez | `Eşleşti` |
+| Focus overlay | `stroke.neutral-contrast` | `strokeNeutralContrast`; enabled + readonly değilken 2 px overlay; renk geçişi `SeedMotion.d2` (100 ms) + `SeedMotion.easing` | `Eşleşti` |
+| Invalid overlay / invalid+focus | `stroke.critical-solid` | `strokeCriticalSolid`; invalid her durumda önceliklidir; 2 px overlay | `Eşleşti` |
+| Outline disabled/readonly arka planı | `bg.disabled` | `bgDisabled`; underline arka planı şeffaf kalır | `Eşleşti` |
+| Value / placeholder | `fg.neutral` / `fg.placeholder` | `fgNeutral` / `fgPlaceholder`; disabled içerik `fgDisabled` | `Eşleşti` |
+| Underline readonly value/placeholder | `fg.neutral-muted` | `fgNeutralMuted` | `Eşleşti` |
+| Prefix/suffix metin | `fg.neutral-subtle` | `fgNeutralSubtle`; disabled `fgDisabled` | `Eşleşti` |
+| Prefix/suffix ikon | `fg.neutral-muted` | `fgNeutralMuted`; disabled `fgDisabled`, boyut ölçü tablosundan | `Eşleşti` |
+| Field kökü | `field.yaml`: column, gap 8 px | `Column` gap `x2` (8 px) | `Eşleşti` |
+| Header | paddingX 2 px (`x0_5`), gap 10 px (`x2_5`), space-between; label t5 medium/bold `fg.neutral`; indicator t4 14/22 regular `fgNeutralSubtle` + 4 px sol boşluk; required ikon 6×6 `fgCritical` sol 2 / üst 4 | `seed_text_field.dart` header Row + `_SeedRequiredIndicator` (kaynak SVG path'i `CustomPainter` ile 6 px ölçekte çizer) | `Eşleşti` |
+| Footer | paddingX 2 px, gap 8 px; açıklama/error t4 14/19 regular; açıklama `fgNeutralSubtle`, error `fgCritical`; 16 px error ikonu; error varken açıklama görsel olarak gizlenir | Footer Row; error öncelikli, description yalnız error yokken görünür; error ikonu `Icons.error` ile 16 px (design system SVG'si yerine Material yaklaşımı) | `Eşleşti (uyarlama)` |
+| Karakter sayacı | t4 14/19 regular; mevcut `fgNeutral` (boşken `fgNeutralSubtle`), `/max` `fgNeutralSubtle`; invalid ikisi de `fgCritical`; `maxLength` varsa gösterilir | `Text.rich`, grapheme sayımı (`characters.length`), `hideCharacterCount`; `maxLength` aynı zamanda `LengthLimitingTextInputFormatter` ile sınırlar | `Eşleşti (uyarlama)` |
+| Clear button | text-input recipe'sinde slot yok; headless clear primitive + input-button/field-button stilleri: 22/18 px, `fgNeutralSubtle`, full radius, basma ölçeği | Opsiyonel `showClearButton`; değer boş değilse ve enabled + !readOnly iken görünür; `SeedPressSurface` + `Icons.cancel` (design system SVG yerine Material yaklaşımı); `onClear` + `onChanged("")`; odak alanı korunur | `Eşleşti (uyarlama)` |
+| Textarea otomatik büyüme | React'te JS `scrollHeight` ile; rootage/CSS'te ölçü yok | Flutter `TextField` varsayılan satır davranışı + `minLines`/`maxLines`; gelişmiş auto-grow ertelendi | `Ertelendi` |
+| Responsive size / AI Loading | Responsive yalnız CSS/docs (1280 px breakpoint), AI Loading yalnız Figma/doküman | Rootage şemasında yok; eklenmedi | `Ertelendi` |
+
+`SeedTextField` API'si: `controller`, `initialValue`, `focusNode`, `onChanged`, `onSubmitted`, `onEditingComplete`, `onTap`, `onTapOutside`, `onClear`, `label`, `labelWeight`, `required`, `showRequiredIndicator`, `indicator`, `description`, `errorMessage`, `invalid`, `enabled`, `readOnly`, `placeholder`, `prefixIcon`, `prefix`, `suffixIcon`, `suffix`, `showClearButton`, `maxLength`, `hideCharacterCount`, `multiline`, `minLines`, `maxLines`, `obscureText`, `keyboardType`, `textInputAction`, `textCapitalization`, `inputFormatters`, `autocorrect`, `enableSuggestions`, `autofillHints`, `variant`, `size`, `semanticsLabel`, `textAlign`, `cursorColor`, `scrollPhysics`, `style`. Testler: `test/seed_text_field_test.dart`.
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedTextField örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; disabled/loading/basma/tema/erişilebilirlik davranışları | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField` durumları/ölçüleri/etkileşimleri | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 
@@ -494,7 +527,7 @@ Kaynak: `packages/rootage/components/bottom-sheet.yaml`, `bottom-sheet-handle.ya
 
 | Öğe | Durum | Not |
 | :--- | :--- | :--- |
-| `SeedTextField` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `text-input.yaml` mevcut. |
+| `SeedTextField` | `Eşleşti` | Faz 4 ilk bileşen; ayrıntılar 5.6'da. Responsive size, AI Loading, auto-grow ve design system SVG ikon birebirliği ertelendi. |
 | `SeedBadge` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `badge.yaml` mevcut. |
 | `SeedChip` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `chip.yaml` mevcut. |
 | `SeedDialog` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `dialog.yaml` mevcut. |
