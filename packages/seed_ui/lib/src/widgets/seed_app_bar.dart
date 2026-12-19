@@ -191,6 +191,7 @@ class SeedAppBar extends StatelessWidget implements PreferredSizeWidget {
         type: MaterialType.transparency,
         child: Semantics(
           container: true,
+          explicitChildNodes: true,
           label: semanticLabel,
           child: SizedBox(
             height: totalHeight,

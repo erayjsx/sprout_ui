@@ -430,6 +430,9 @@ void main() {
           const Size(24, 24));
       expect(find.bySemanticsLabel('Share'), findsOneWidget);
       expect(find.bySemanticsLabel('뒤로'), findsOneWidget);
+      expect(tester.getSemantics(find.text('Title')).label, 'Title');
+      expect(
+          tester.getSemantics(find.bySemanticsLabel('Share')).label, 'Share');
       await tester.tap(find.byIcon(Icons.share_outlined));
       await tester.pump();
       expect(shareCount, 1);
