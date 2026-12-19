@@ -300,6 +300,57 @@ class ShowcasePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _SectionCard(
+              title: 'Dialog',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    'Medium and large dialogs use the floating layer, r5 corners, expressive enter motion, and an optional close button.',
+                    style: typography.bodySmall
+                        .copyWith(color: colors.fgNeutralMuted),
+                  ),
+                  const SizedBox(height: 12),
+                  SeedButton(
+                    label: 'Open dialog',
+                    variant: SeedButtonVariant.brandSolid,
+                    onPressed: () {
+                      showSeedDialog<void>(
+                        context: context,
+                        builder: (BuildContext dialogContext) {
+                          return SeedDialog(
+                            title: 'Dialog title',
+                            description:
+                                'Review the details before continuing.',
+                            showCloseButton: true,
+                            content: Text(
+                              'Dialog body content sits in a scrollable area, while the header and footer stay fixed.',
+                              style: typography.body
+                                  .copyWith(color: colors.fgNeutral),
+                            ),
+                            actions: <Widget>[
+                              SeedButton(
+                                label: 'Cancel',
+                                variant: SeedButtonVariant.neutralWeak,
+                                onPressed: () =>
+                                    Navigator.of(dialogContext).pop(),
+                              ),
+                              SeedButton(
+                                label: 'Confirm',
+                                variant: SeedButtonVariant.neutralSolid,
+                                onPressed: () =>
+                                    Navigator.of(dialogContext).pop(),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
               title: 'Badges',
               child: Wrap(
                 spacing: 8,

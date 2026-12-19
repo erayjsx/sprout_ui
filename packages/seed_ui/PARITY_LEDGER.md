@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0, Faz 1, Faz 2 ve Faz 3 tamamlandı. Faz 4 kuyruğunda `SeedTextField`, `SeedBadge` ve `SeedChip` tamamlandı; `SeedDialog` sırada.
+- **Genel durum:** Faz 0, Faz 1, Faz 2 ve Faz 3 tamamlandı. Faz 4 kuyruğundaki `SeedTextField`, `SeedBadge`, `SeedChip` ve `SeedDialog` bileşenlerinin tamamı tamamlandı.
 
 ## Durum Lejantı
 
@@ -560,13 +560,35 @@ Kaynak: `packages/rootage/components/chip.yaml`, `packages/css/recipes/chip.css`
 
 Etkileşim: kök `SeedPressSurface` ile `NoSplash.splashFactory`, dinamik basma ölçeği (`scaleScope: self`), renk geçişi `d3`/`easing` ve odak halkası (2 px `stroke.focus-ring`, 2 px offset) kullanır; radius `full` (9999). Kenarlık `SeedPressSurface` foreground katmanında çizilir, layout boyutunu değiştirmez. `withText` ve `iconOnly` layout'ları otomatik seçilir; `label`/`child`, `prefixIcon`/`icon`, `prefixAvatar`, `suffixIcon` slot'ları desteklenir. `selected`, `enabled`, `onPressed`, `semanticLabel`, `focusNode`, `autofocus` API'si kaynak durumlarını karşılar. Testler: `test/seed_chip_test.dart`.
 
+### 5.9 `SeedDialog`
+
+Kaynak: `packages/rootage/components/dialog.yaml`, `dialog-close-button.yaml`, `packages/css/recipes/dialog.css`, registry `dialog.tsx` ve dialog örnekleri. Boyutlar: `medium` (480 px), `large` (800 px). Varsayılanlar: `size = medium`, `showCloseButton = false`.
+
+| Özellik | Kaynak Değeri | Uygulama | Durum |
+| :--- | :--- | :--- | :--- |
+| Backdrop | `bg.overlay` (`#00000074`); giriş `d2` (100 ms) + `enter`, çıkış `d2` + `exit`; opacity 0→1→0 | `barrierColor = bgOverlay`; `_SeedDialogRoute` (`PopupRoute`) barrier'ı rota animasyonuyla (giriş `d4`, çıkış `d2`) ve `Curves.ease` ile solar; backdrop giriş süresi/eğrisi kaynaktan farklıdır | `Kısmi` |
+| Yüzey | `bg.layer-floating`, `r5` (20 px), `maxWidth` 480/800 px, `widthFraction` 0.9, `maxHeightFraction` 0.8, `marginX` 20 px (md+) | `Material(color: bgLayerFloating, shape: RoundedRectangleBorder(radius 20))`; `>=768 px` sabit genişlik (maxWidth, safe alan − 40 px), `<768 px` safe genişliğin %90'ı; yükseklik `min(0.8 × yükseklik, yükseklik − 2 × max(üst,alt safe))` | `Eşleşti` |
+| İçerik girişi | `d4` (200 ms), `enter-expressive`, opacity 0→1, scale 1.3→1 | `_SeedDialogRoute.transitionDuration = d4`, `CurvedAnimation(enterExpressive)` ile opacity ve scale 1.3→1 | `Eşleşti` |
+| İçerik çıkışı | `d2` (100 ms), `exit`, opacity → 0, scale 1 | `reverseTransitionDuration = d2`, `reverseCurve = exit`; ters animasyonda scale 1 sabit, opacity solar | `Eşleşti` |
+| Azaltılmış hareket | — | `MediaQuery.disableAnimationsOf` true iken transition builder doğrudan child döner | `Eşleşti` |
+| Header | paddingX 24 px, top 24, bottom 16; gap 6 px; close button varsa sağ padding 24 + 22 + 6 = 52 px; title `t8` 22/30 bold `fg.neutral`; description `t5` 16/22 regular `fg.neutral-muted` | `Padding(only(left:24, top:24, right: close?52:24, bottom:16))`, `SizedBox(height:6)`, `typography.sectionTitle`/`typography.body` | `Eşleşti` |
+| Body | Yatay padding 24 px; dikey scroll; header/footer sabit; scroll fog + scrolled üst divider (overflow durumunda) | `Flexible(fit: loose) + SingleChildScrollView(padding: horizontal 24)`; footer yoksa alt 24 px nefes alanı; scroll fog maskesi ve scrolled divider ertelendi | `Eşleşti (uyarlama)` |
+| Footer | paddingX 24 px, top 16, bottom 24; `align-items: stretch`; eylemler `HStack gap x2` | `Padding(fromLTRB(24,16,24,24))`, `footer` özel widget stretch edilir, `actions` listesi sağa hizalı `Wrap(spacing: 8, runSpacing: 8)` olarak çizilir | `Eşleşti` |
+| Close button | 52×52 hedef kutu, `r3` (12 px), şeffaf zemin → basılı `bg.transparent-pressed`, ikon 22 px `fg.neutral-subtle`, görsel konum üst 28 / sağ 24, `scaleScope: self`, focus ring 2 px offset 2 | `SeedPressSurface` (NoSplash, basma ölçeği, odak halkası) içinde 52×52 kutu; `Positioned(top: 13, right: 9)` görsel ikonu 28/24'e denk getirir; `Icons.close(22)`; kapatma `onClose` çağrısı + `Navigator.maybePop()` | `Eşleşti` |
+| Kapatma davranışları | Backdrop tıklaması, Escape, close button | `_SeedDialogRoute` (`PopupRoute`) `barrierDismissible`; `barrierDismissible: false` backdrop tıklamasını engeller; close button `Navigator.maybePop` | `Eşleşti` |
+| Erişilebilirlik | Dialog role/aria-modal, başlık ve açıklama | `Semantics(container: true, explicitChildNodes: true)`; başlık/açıklama Text düğümleri; close button `MaterialLocalizations.closeButtonTooltip` varsayılan etiketi | `Eşleşti` |
+
+`SeedDialog` API'si: `title`, `description`, `content`/`child`, `footer`/`actions`, `showCloseButton`, `size`, `onClose`, `closeButtonSemanticLabel`, `maxHeightFraction`, `semanticLabel`. `showSeedDialog<T>` hem `builder` hem de doğrudan `title`/`description`/`content`/`footer`/`actions` argümanlarıyla çalışır; `barrierDismissible`, `barrierColor`, `barrierLabel`, `useRootNavigator`, `routeSettings` destekler. Testler: `test/seed_dialog_test.dart`.
+
+Ertelenen dialog kapsamı: scroll fog maskesi, scrolled üst divider, `AlertDialog` ayrı bileşeni ve `ResponsiveDialog` (768 px altında otomatik bottom sheet'e dönüşüm).
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedTextField, SeedBadge ve SeedChip örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge ve SeedChip örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip` durumları/ölçüleri/renkleri | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog` ve `showSeedDialog` durumları/ölçüleri/etkileşimleri | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 
@@ -577,7 +599,9 @@ Etkileşim: kök `SeedPressSurface` ile `NoSplash.splashFactory`, dinamik basma 
 | `SeedTextField` | `Eşleşti` | Faz 4 ilk bileşen; ayrıntılar 5.6'da. Responsive size, AI Loading, auto-grow ve design system SVG ikon birebirliği ertelendi. |
 | `SeedBadge` | `Eşleşti` | Faz 4 ikinci bileşen; ayrıntılar 5.7'de. Kaynak doğrultusunda disabled durum yok. |
 | `SeedChip` | `Eşleşti` | Faz 4 üçüncü bileşen; ayrıntılar 5.8'de. Kaynak doğrultusunda selected/disabled/pressed durumları ve üç layout boyutu tamam. |
-| `SeedDialog` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `dialog.yaml` mevcut. |
+| `SeedDialog` | `Eşleşti` | Faz 4 dördüncü bileşen; ayrıntılar 5.9'da. Scroll fog, scrolled divider, AlertDialog ve ResponsiveDialog bileşenleri ertelendi. |
+| Dialog scroll fog / scrolled divider / backdrop eğrisi | `Ertelendi` | Uzun gövde kaydırması ve sabit header/footer çalışır; kaynak CSS maskesi, scrolled üst divider ve backdrop `enter`/`exit` eğri parity'si eklenmedi. |
+| `AlertDialog` / `ResponsiveDialog` | `Ertelendi` | Ayrı bileşenler; plan Faz 4 kuyruğunda yalnız `SeedDialog` vardı. |
 | Bottom sheet snap points / scroll fog | `Ertelendi` | Gelişmiş opsiyonel davranış; temel bottom sheet parity'si tamam. |
 | Backdrop `enter`/`exit` eğri parity'si | `Ertelendi` | `showModalBottomSheet` barrier eğrisi Material `Curves.ease`; süreler `d6`/`d4` eşleşir. Kaynak eğrileri için özel route Faz 4'e bırakıldı. |
 | Static typography ayrı API | `Ertelendi` | Kaynak static px değerleri tabloda bilinir; Flutter ölçeklemeyi `textScaler` ile yönettiği için ayrı alan açılmadı. |
