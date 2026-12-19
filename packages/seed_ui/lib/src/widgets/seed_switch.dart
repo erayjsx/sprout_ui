@@ -70,6 +70,7 @@ class SeedSwitch extends StatefulWidget {
 class _SeedSwitchState extends State<SeedSwitch> {
   late bool _uncontrolledChecked;
   bool _pressed = false;
+  bool _focused = false;
   bool _focusVisible = false;
 
   bool get _isChecked => widget.checked ?? _uncontrolledChecked;
@@ -181,7 +182,7 @@ class _SeedSwitchState extends State<SeedSwitch> {
                 padding: EdgeInsets.only(top: metrics.labelMarginTop),
                 child: TweenAnimationBuilder<double>(
                   tween: Tween<double>(
-                    begin: 1,
+                    begin: disabled ? _seedDisabledLabelOpacity : 1,
                     end: disabled ? _seedDisabledLabelOpacity : 1,
                   ),
                   duration: reduceMotion ? Duration.zero : SeedMotion.d1,
@@ -235,20 +236,27 @@ class _SeedSwitchState extends State<SeedSwitch> {
         }
       },
       onFocusChange: (bool focused) {
-        if (!focused && _focusVisible) {
+        if (_focused != focused) {
           setState(() {
-            _focusVisible = false;
+            _focused = focused;
+            if (!focused) {
+              _focusVisible = false;
+            }
           });
         }
       },
       child: pointerRegion,
     );
 
+    final String? resolvedSemanticLabel = widget.semanticLabel ?? widget.label;
     return Semantics(
       container: true,
       enabled: !disabled,
       toggled: checked,
-      label: widget.semanticLabel,
+      focusable: !disabled,
+      focused: _focused,
+      label: resolvedSemanticLabel,
+      excludeSemantics: resolvedSemanticLabel != null,
       onTap: disabled ? null : _toggle,
       child: focusable,
     );

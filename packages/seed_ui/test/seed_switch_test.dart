@@ -474,6 +474,54 @@ void main() {
       expect(style.style.height, closeTo(19 / 14, 0.000001));
       expect(style.style.fontWeight, FontWeight.w500);
     });
+
+    testWidgets('exposes label on the switch semantics and excludes child text',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(_host(const SeedSwitch(label: 'Notifications')));
+      Semantics semantics = _switchSemantics(tester);
+      expect(semantics.properties.label, 'Notifications');
+      expect(semantics.excludeSemantics, isTrue);
+      expect(semantics.properties.focused, isFalse);
+
+      await tester.pumpWidget(
+        _host(
+          const SeedSwitch(
+            label: 'Notifications',
+            semanticLabel: 'Enable notifications',
+          ),
+        ),
+      );
+      semantics = _switchSemantics(tester);
+      expect(semantics.properties.label, 'Enable notifications');
+      expect(semantics.excludeSemantics, isTrue);
+
+      await tester.pumpWidget(
+        _host(
+          const SeedSwitch(
+            child: Text('Custom label'),
+            semanticLabel: 'Custom switch',
+          ),
+        ),
+      );
+      semantics = _switchSemantics(tester);
+      expect(semantics.properties.label, 'Custom switch');
+      expect(semantics.excludeSemantics, isTrue);
+    });
+
+    testWidgets('disabled label starts at source opacity without flashing',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedSwitch(
+            label: 'Disabled',
+            defaultChecked: true,
+            disabled: true,
+          ),
+        ),
+      );
+      expect(_labelOpacity(tester), closeTo(0.58, 0.000001));
+      expect(_markOpacity(tester), closeTo(0.38, 0.000001));
+    });
   });
 
   group('SeedSwitchMark', () {

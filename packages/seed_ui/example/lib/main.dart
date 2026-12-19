@@ -546,12 +546,6 @@ class ShowcasePage extends StatelessWidget {
                   const SeedSwitch(
                     label: 'Neutral tone',
                     tone: SeedSwitchTone.neutral,
-                    size: SeedSwitchSize.size24,
-                  ),
-                  const SizedBox(height: 12),
-                  const SeedSwitch(
-                    label: 'Compact',
-                    size: SeedSwitchSize.size16,
                     defaultChecked: true,
                   ),
                   const SizedBox(height: 12),
@@ -559,6 +553,24 @@ class ShowcasePage extends StatelessWidget {
                     label: 'Disabled',
                     defaultChecked: true,
                     disabled: true,
+                  ),
+                  const SizedBox(height: 16),
+                  const Wrap(
+                    spacing: 20,
+                    runSpacing: 12,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      SeedSwitch(
+                        label: 'Medium 24',
+                        size: SeedSwitchSize.size24,
+                        defaultChecked: true,
+                      ),
+                      SeedSwitch(
+                        label: 'Small 16',
+                        size: SeedSwitchSize.size16,
+                        defaultChecked: true,
+                      ),
+                    ],
                   ),
                 ],
               ),
