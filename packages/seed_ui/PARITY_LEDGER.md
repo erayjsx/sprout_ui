@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0, Faz 1, Faz 2 ve Faz 3 tamamlandı. Faz 4 kuyruğundaki `SeedTextField`, `SeedBadge`, `SeedChip` ve `SeedDialog` bileşenlerinin tamamı tamamlandı.
+- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider` tamamlandı; `SeedAvatar`, `SeedCheckbox`, `SeedSwitch` sırada.
 
 ## Durum Lejantı
 
@@ -582,13 +582,27 @@ Kaynak: `packages/rootage/components/dialog.yaml`, `dialog-close-button.yaml`, `
 
 Ertelenen dialog kapsamı: scroll fog maskesi, scrolled üst divider, `AlertDialog` ayrı bileşeni ve `ResponsiveDialog` (768 px altında otomatik bottom sheet'e dönüşüm).
 
+### 5.10 `SeedDivider`
+
+Kaynak: `packages/rootage/components/divider.yaml`, `packages/react/src/components/Divider/Divider.tsx`, `docs/content/components/divider.mdx`.
+
+| Özellik | Kaynak Değeri | Uygulama | Durum |
+| :--- | :--- | :--- | :--- |
+| Kalınlık | 1 px (`divider.yaml`) | `SeedDivider.thickness = 1` (override edilebilir, `>= 0`) | `Eşleşti` |
+| Ton / renk | `stroke.neutral-muted` (varsayılan) / `stroke.neutral-subtle` | `SeedDividerTone.neutralMuted` → `strokeNeutralMuted`; `neutralSubtle` → `strokeNeutralSubtle`; `color` override | `Eşleşti` |
+| Yön | horizontal / vertical | `SeedDividerOrientation.horizontal` (yükseklik = kalınlık) / `vertical` (genişlik = kalınlık); vertical sınırlı/yayılmış yükseklik ister | `Eşleşti` |
+| Inset | React `Divider.tsx`: gutter 16 px | `inset: true` → horizontal sol/sağ 16 px, vertical üst/alt 16 px (`insetSpacing = 16`) | `Eşleşti` |
+| Erişilebilirlik | Dekoratif kullanım / ayırıcı | Varsayılan `Semantics(container: true)`, `decorative: true` → `ExcludeSemantics`; Flutter'da separator rolü olmadığı için isteğe bağlı `semanticLabel` | `Eşleşti (uyarlama)` |
+
+Testler: `test/seed_divider_test.dart`.
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge ve SeedChip örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip ve SeedDivider örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog` ve `showSeedDialog` durumları/ölçüleri/etkileşimleri | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider` | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 

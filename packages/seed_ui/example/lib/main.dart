@@ -442,6 +442,33 @@ class ShowcasePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _SectionCard(
+              title: 'Divider',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    'Full-width muted divider',
+                    style: typography.bodySmall
+                        .copyWith(color: colors.fgNeutralMuted),
+                  ),
+                  const SizedBox(height: 12),
+                  const SeedDivider(),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Inset subtle divider',
+                    style: typography.bodySmall
+                        .copyWith(color: colors.fgNeutralMuted),
+                  ),
+                  const SizedBox(height: 12),
+                  const SeedDivider(
+                    tone: SeedDividerTone.neutralSubtle,
+                    inset: true,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
               title: 'Color tokens',
               child: Wrap(
                 spacing: 8,
