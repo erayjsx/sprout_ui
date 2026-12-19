@@ -1,0 +1,443 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:seed_ui/seed_ui.dart';
+
+void main() {
+  runApp(const SeedUiExampleApp());
+}
+
+class SeedUiExampleApp extends StatefulWidget {
+  const SeedUiExampleApp({super.key});
+
+  @override
+  State<SeedUiExampleApp> createState() => _SeedUiExampleAppState();
+}
+
+class _SeedUiExampleAppState extends State<SeedUiExampleApp> {
+  ThemeMode _themeMode = ThemeMode.light;
+
+  void _toggleTheme() {
+    setState(() {
+      _themeMode =
+          _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Sprout UI Showcase',
+      debugShowCheckedModeBanner: false,
+      theme: SeedTheme.light(),
+      darkTheme: SeedTheme.dark(),
+      themeMode: _themeMode,
+      home: ShowcasePage(
+        isDark: _themeMode == ThemeMode.dark,
+        onToggleTheme: _toggleTheme,
+      ),
+    );
+  }
+}
+
+class ShowcasePage extends StatelessWidget {
+  const ShowcasePage({
+    super.key,
+    required this.isDark,
+    required this.onToggleTheme,
+  });
+
+  final bool isDark;
+  final VoidCallback onToggleTheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final SeedColors colors = context.seedColors;
+    final SeedTypography typography = context.seedTypography;
+    final SeedRadii radii = context.seedRadii;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Sprout UI',
+            style: typography.title.copyWith(color: colors.fgNeutral)),
+        backgroundColor: colors.bgLayer,
+        foregroundColor: colors.fgNeutral,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        actions: <Widget>[
+          IconButton(
+            tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
+            onPressed: onToggleTheme,
+            icon: Icon(
+                isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          children: <Widget>[
+            Text(
+              'Design tokens and touch feedback, ported from design system.',
+              style: typography.body.copyWith(color: colors.fgNeutralMuted),
+            ),
+            const SizedBox(height: 16),
+            _SectionCard(
+              title: 'Action buttons',
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  SeedButton(
+                    label: 'Get started',
+                    variant: SeedButtonVariant.brandSolid,
+                    size: SeedButtonSize.large,
+                    prefixIcon: const Icon(Icons.rocket_launch_outlined),
+                    onPressed: () {},
+                  ),
+                  SeedButton(
+                    label: 'Continue',
+                    variant: SeedButtonVariant.neutralSolid,
+                    onPressed: () {},
+                  ),
+                  SeedButton(
+                    label: 'Cancel',
+                    variant: SeedButtonVariant.neutralWeak,
+                    onPressed: () {},
+                  ),
+                  SeedButton(
+                    label: 'Delete',
+                    variant: SeedButtonVariant.criticalSolid,
+                    prefixIcon: const Icon(Icons.delete_outline),
+                    onPressed: () {},
+                  ),
+                  SeedButton(
+                    label: 'Outline',
+                    variant: SeedButtonVariant.neutralOutline,
+                    onPressed: () {},
+                  ),
+                  SeedButton(
+                    label: 'Learn more',
+                    variant: SeedButtonVariant.brandOutline,
+                    suffixIcon: const Icon(Icons.arrow_forward),
+                    onPressed: () {},
+                  ),
+                  SeedButton(
+                    label: 'Skip',
+                    variant: SeedButtonVariant.ghost,
+                    onPressed: () {},
+                  ),
+                  const SeedButton(label: 'Disabled', onPressed: null),
+                  const _LoadingButtonDemo(),
+                  SeedButton(
+                    label: 'Small',
+                    size: SeedButtonSize.small,
+                    variant: SeedButtonVariant.neutralWeak,
+                    onPressed: () {},
+                  ),
+                  SeedButton(
+                    label: 'XSmall',
+                    size: SeedButtonSize.xsmall,
+                    variant: SeedButtonVariant.neutralWeak,
+                    onPressed: () {},
+                  ),
+                  SeedButton(
+                    icon: const Icon(Icons.add),
+                    layout: SeedButtonLayout.iconOnly,
+                    semanticLabel: 'Add item',
+                    variant: SeedButtonVariant.neutralWeak,
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            SeedCard(
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                      content:
+                          Text('Card pressed with dynamic scale feedback.')),
+                );
+              },
+              child: Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text('Tappable card',
+                            style: typography.title
+                                .copyWith(color: colors.fgNeutral)),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Uses SeedPressSurface with NoSplash, pressed color tokens, and a 2px dynamic shrink.',
+                          style: typography.bodySmall
+                              .copyWith(color: colors.fgNeutralMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Icon(Icons.chevron_right, color: colors.fgNeutralMuted),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
+              title: 'Bottom sheet',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  Text(
+                    'Header, scrollable body, footer, handle, and close button follow the design system bottom sheet spec.',
+                    style: typography.bodySmall
+                        .copyWith(color: colors.fgNeutralMuted),
+                  ),
+                  const SizedBox(height: 12),
+                  SeedButton(
+                    label: 'Open bottom sheet',
+                    variant: SeedButtonVariant.neutralSolid,
+                    onPressed: () {
+                      showSeedBottomSheet<void>(
+                        context: context,
+                        title: 'Bottom sheet',
+                        description:
+                            'Titles use t8 bold, descriptions use t5 regular, and the floating surface uses r6.',
+                        showHandle: true,
+                        body: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            Text(
+                              'The body scrolls independently when content exceeds the available height.',
+                              style: typography.body
+                                  .copyWith(color: colors.fgNeutral),
+                            ),
+                            const SizedBox(height: 12),
+                            SeedCard(
+                              backgroundColor: colors.bgLayer,
+                              child: Text(
+                                'Nested cards reuse the same layer and stroke tokens.',
+                                style: typography.bodySmall
+                                    .copyWith(color: colors.fgNeutralMuted),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            SeedCard(
+                              backgroundColor: colors.bgLayer,
+                              child: Text(
+                                'The sheet is capped at 480px wide and 90% of the viewport height.',
+                                style: typography.bodySmall
+                                    .copyWith(color: colors.fgNeutralMuted),
+                              ),
+                            ),
+                          ],
+                        ),
+                        footer: Builder(
+                          builder: (BuildContext footerContext) {
+                            return SeedButton(
+                              label: 'Confirm',
+                              variant: SeedButtonVariant.brandSolid,
+                              onPressed: () =>
+                                  Navigator.of(footerContext).pop(),
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
+              title: 'Color tokens',
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  _ColorSwatch(label: 'bg.layer', color: colors.bgLayer),
+                  _ColorSwatch(
+                      label: 'basement', color: colors.bgLayerBasement),
+                  _ColorSwatch(
+                      label: 'floating', color: colors.bgLayerFloating),
+                  _ColorSwatch(
+                      label: 'brand.solid', color: colors.bgBrandSolid),
+                  _ColorSwatch(
+                      label: 'neutral.weak', color: colors.bgNeutralWeak),
+                  _ColorSwatch(
+                      label: 'critical', color: colors.bgCriticalSolid),
+                  _ColorSwatch(label: 'fg.neutral', color: colors.fgNeutral),
+                  _ColorSwatch(label: 'fg.muted', color: colors.fgNeutralMuted),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
+              title: 'Radius and typography',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: <Widget>[
+                      _RadiusSample(label: 'r2', radius: radii.r2),
+                      _RadiusSample(label: 'r3', radius: radii.r3),
+                      _RadiusSample(label: 'r4', radius: radii.r4),
+                      _RadiusSample(label: 'r6', radius: radii.r6),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Text('Screen title',
+                      style: typography.screenTitle
+                          .copyWith(color: colors.fgNeutral)),
+                  const SizedBox(height: 4),
+                  Text('Section title',
+                      style: typography.sectionTitle
+                          .copyWith(color: colors.fgNeutral)),
+                  const SizedBox(height: 4),
+                  Text('Title',
+                      style:
+                          typography.title.copyWith(color: colors.fgNeutral)),
+                  const SizedBox(height: 4),
+                  Text('Body text',
+                      style: typography.body.copyWith(color: colors.fgNeutral)),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Caption text',
+                    style: typography.caption
+                        .copyWith(color: colors.fgNeutralMuted),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LoadingButtonDemo extends StatefulWidget {
+  const _LoadingButtonDemo();
+
+  @override
+  State<_LoadingButtonDemo> createState() => _LoadingButtonDemoState();
+}
+
+class _LoadingButtonDemoState extends State<_LoadingButtonDemo> {
+  bool _loading = false;
+
+  Future<void> _start() async {
+    if (_loading) {
+      return;
+    }
+    setState(() => _loading = true);
+    await Future<void>.delayed(const Duration(milliseconds: 1600));
+    if (mounted) {
+      setState(() => _loading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SeedButton(
+      label: _loading ? 'Saving' : 'Save',
+      variant: SeedButtonVariant.neutralSolid,
+      isLoading: _loading,
+      onPressed: () {
+        _start();
+      },
+    );
+  }
+}
+
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final SeedColors colors = context.seedColors;
+    final SeedTypography typography = context.seedTypography;
+    return SeedCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(title,
+              style: typography.title.copyWith(color: colors.fgNeutral)),
+          const SizedBox(height: 12),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _ColorSwatch extends StatelessWidget {
+  const _ColorSwatch({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final SeedColors colors = context.seedColors;
+    final SeedTypography typography = context.seedTypography;
+    return SizedBox(
+      width: 76,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Container(
+            height: 40,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(context.seedRadii.r2),
+              border: Border.all(color: colors.strokeNeutralWeak),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(label,
+              style: typography.caption.copyWith(color: colors.fgNeutralMuted)),
+        ],
+      ),
+    );
+  }
+}
+
+class _RadiusSample extends StatelessWidget {
+  const _RadiusSample({required this.label, required this.radius});
+
+  final String label;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    final SeedColors colors = context.seedColors;
+    final SeedTypography typography = context.seedTypography;
+    return Column(
+      children: <Widget>[
+        Container(
+          width: 52,
+          height: 52,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: colors.bgNeutralWeak,
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(color: colors.strokeNeutralWeak),
+          ),
+          child: Text(label,
+              style: typography.caption.copyWith(color: colors.fgNeutral)),
+        ),
+        const SizedBox(height: 4),
+        Text(radius.round().toString(),
+            style: typography.caption.copyWith(color: colors.fgNeutralMuted)),
+      ],
+    );
+  }
+}

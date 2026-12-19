@@ -1,0 +1,504 @@
+# Sprout UI Parity Ledger
+
+- **Tek durum kaynağı:** Bu dosya. Token eşleşmeleri, bileşen parity durumu ve kalan işler yalnızca burada tutulur.
+- **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
+- **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
+- **Son güncelleme:** 2026-12-19
+- **Genel durum:** Faz 0, Faz 1, Faz 2 ve Faz 3 tamamlandı. Faz 4 (opsiyonel ikincil bileşen kuyruğu) bu teslimatta ertelendi.
+
+## Durum Lejantı
+
+| Durum | Anlamı |
+| :--- | :--- |
+| `Eşleşti` | Kaynak değer birebir Flutter token/API karşılığına aktarıldı ve testle doğrulandı. |
+| `Eşleşti (deprecated)` | Kaynakta deprecated işaretli; geriye uyumluluk için değer birebir korundu. |
+| `Eşleşti (uyarlama)` | Kaynak davranış Flutter kısıtlarına göre uyarlanarak sağlandı; fark bu satırda açıklandı. |
+| `Kısmi` | Ana davranış eşleşti; belirtilen alt ayrıntı kaynaktan farklı veya ertelendi. |
+| `Ertelendi` | Opsiyonel Faz 4 veya gelişmiş ek kapsamda; bu teslimatta uygulanmadı. |
+| `TBD` | Kaynakta bulunamayan veya kararı verilmemiş değer. Bu teslimatta açık TBD yoktur. |
+
+## Sabit Mimari Sözleşmeler
+
+| Sözleşme | Uygulama | Durum |
+| :--- | :--- | :--- |
+| Paket yolu | `packages/seed_ui` | `Eşleşti` |
+| Public export | `lib/seed_ui.dart` tüm token ve widget API'sini export eder | `Eşleşti` |
+| Tema uzantıları | `SeedColors`, `SeedPalette`, `SeedRadii`, `SeedTypography` (`ThemeExtension`) | `Eşleşti` |
+| Hareket sabitleri | `SeedMotion.pressScale`, `pressDown`, `pressRelease`, `pressCurve`, `releaseCurve` | `Eşleşti` |
+| Etkileşim yüzeyi | `SeedPressSurface`; `NoSplash.splashFactory`, dinamik basma ölçeklenmesi ve eğri fiziği | `Eşleşti` |
+| Çekirdek bileşenler | `SeedButton`, `SeedCard`, `showSeedBottomSheet` | `Eşleşti` |
+| Tema kurulumu | `SeedTheme.light()`, `SeedTheme.dark()`, `SeedTheme.fromBrightness()`; `ThemeData.splashFactory = NoSplash.splashFactory` | `Eşleşti` |
+| Yorum yasağı | `lib`, `test` ve `example/lib` altındaki tüm Dart dosyalarında `//`, `/* */`, `///` yok | `Eşleşti` |
+| Değer uydurma yasağı | Tüm token değerleri kaynaktan alındı; şablon dışı ek değerler kaynak referansıyla belgelendi | `Eşleşti` |
+
+## 1. Renk Tokenları
+
+Kaynak CSS hex biçimi `#RRGGBBAA` (alfa sonda), Flutter `Color` biçimi `0xAARRGGBB` (alfa başta) kullanır. Aşağıdaki tablolarda Flutter ARGB hex değerleri `#AARRGGBB` olarak gösterilir.
+
+### 1.1 Semantic Colors (`fg`, `bg`, `stroke`, `manner-temp`, `banner`)
+
+Toplam **113** semantic renk tokenı `SeedColors.light` ve `SeedColors.dark` içinde birebir eşleşti. Plan sözleşmesi gereği `$color.bg.layer-default` alanı `SeedColors.bgLayer` adını taşır; ayrıca `bgLayerDefault` getter alias'ı vardır.
+
+| Kategori | Kaynak Token (`design-system`) | Flutter Karşılığı (`seed_ui`) | Light (`#AARRGGBB`) | Dark (`#AARRGGBB`) | Durum |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Color / fg | `$color.fg.brand` | `SeedColors.fgBrand` | `#FFFF6600` | `#FFFF6600` | `Eşleşti` |
+| Color / fg | `$color.fg.brand-contrast` | `SeedColors.fgBrandContrast` | `#FFE14D00` | `#FFFF6600` | `Eşleşti` |
+| Color / fg | `$color.fg.critical` | `SeedColors.fgCritical` | `#FFFA342C` | `#FFFF6E60` | `Eşleşti` |
+| Color / fg | `$color.fg.critical-contrast` | `SeedColors.fgCriticalContrast` | `#FF921708` | `#FFF8C5C3` | `Eşleşti` |
+| Color / fg | `$color.fg.disabled` | `SeedColors.fgDisabled` | `#FFD1D3D8` | `#FF5B606A` | `Eşleşti` |
+| Color / fg | `$color.fg.informative` | `SeedColors.fgInformative` | `#FF217CF9` | `#FF41A2F9` | `Eşleşti` |
+| Color / fg | `$color.fg.informative-contrast` | `SeedColors.fgInformativeContrast` | `#FF0B4596` | `#FFB9D7FB` | `Eşleşti` |
+| Color / fg | `$color.fg.neutral` | `SeedColors.fgNeutral` | `#FF1A1C20` | `#FFF3F4F5` | `Eşleşti` |
+| Color / fg | `$color.fg.neutral-inverted` | `SeedColors.fgNeutralInverted` | `#FFFFFFFF` | `#FF16171B` | `Eşleşti (deprecated)` |
+| Color / fg | `$color.fg.neutral-muted` | `SeedColors.fgNeutralMuted` | `#FF555D6D` | `#FFDCDEE3` | `Eşleşti` |
+| Color / fg | `$color.fg.neutral-subtle` | `SeedColors.fgNeutralSubtle` | `#FF868B94` | `#FFB0B3BA` | `Eşleşti` |
+| Color / fg | `$color.fg.on-brand-solid` | `SeedColors.fgOnBrandSolid` | `#FFFFFFFF` | `#FFFFFFFF` | `Eşleşti` |
+| Color / fg | `$color.fg.on-critical-solid` | `SeedColors.fgOnCriticalSolid` | `#FFFFFFFF` | `#FFFFFFFF` | `Eşleşti` |
+| Color / fg | `$color.fg.on-informative-solid` | `SeedColors.fgOnInformativeSolid` | `#FFFFFFFF` | `#FFFFFFFF` | `Eşleşti` |
+| Color / fg | `$color.fg.on-neutral-solid` | `SeedColors.fgOnNeutralSolid` | `#FFFFFFFF` | `#FF16171B` | `Eşleşti` |
+| Color / fg | `$color.fg.on-positive-solid` | `SeedColors.fgOnPositiveSolid` | `#FFFFFFFF` | `#FFFFFFFF` | `Eşleşti` |
+| Color / fg | `$color.fg.on-warning-solid` | `SeedColors.fgOnWarningSolid` | `#D0000000` | `#D0000000` | `Eşleşti` |
+| Color / fg | `$color.fg.placeholder` | `SeedColors.fgPlaceholder` | `#FFB0B3BA` | `#FF868B94` | `Eşleşti` |
+| Color / fg | `$color.fg.positive` | `SeedColors.fgPositive` | `#FF079171` | `#FF22B27F` | `Eşleşti` |
+| Color / fg | `$color.fg.positive-contrast` | `SeedColors.fgPositiveContrast` | `#FF075445` | `#FF93E5C0` | `Eşleşti` |
+| Color / fg | `$color.fg.warning` | `SeedColors.fgWarning` | `#FF9B7821` | `#FFCA901C` | `Eşleşti` |
+| Color / fg | `$color.fg.warning-contrast` | `SeedColors.fgWarningContrast` | `#FF4F3E1F` | `#FFE5D49B` | `Eşleşti` |
+| Color / bg | `$color.bg.brand-solid` | `SeedColors.bgBrandSolid` | `#FFFF6600` | `#FFFF6600` | `Eşleşti` |
+| Color / bg | `$color.bg.brand-solid-pressed` | `SeedColors.bgBrandSolidPressed` | `#FFE14D00` | `#FFFF9E65` | `Eşleşti` |
+| Color / bg | `$color.bg.brand-weak` | `SeedColors.bgBrandWeak` | `#FFFFF2EC` | `#FF31241F` | `Eşleşti` |
+| Color / bg | `$color.bg.brand-weak-pressed` | `SeedColors.bgBrandWeakPressed` | `#FFFFE8DB` | `#FF4B291C` | `Eşleşti` |
+| Color / bg | `$color.bg.critical-solid` | `SeedColors.bgCriticalSolid` | `#FFFA342C` | `#FFF73526` | `Eşleşti` |
+| Color / bg | `$color.bg.critical-solid-pressed` | `SeedColors.bgCriticalSolidPressed` | `#FFCA1D13` | `#FFFF6E60` | `Eşleşti` |
+| Color / bg | `$color.bg.critical-weak` | `SeedColors.bgCriticalWeak` | `#FFFDF0F0` | `#FF322323` | `Eşleşti` |
+| Color / bg | `$color.bg.critical-weak-pressed` | `SeedColors.bgCriticalWeakPressed` | `#FFFDE7E7` | `#FF4F2624` | `Eşleşti` |
+| Color / bg | `$color.bg.disabled` | `SeedColors.bgDisabled` | `#FFF3F4F5` | `#FF2B2E35` | `Eşleşti` |
+| Color / bg | `$color.bg.informative-solid` | `SeedColors.bgInformativeSolid` | `#FF217CF9` | `#FF1E82EB` | `Eşleşti` |
+| Color / bg | `$color.bg.informative-solid-pressed` | `SeedColors.bgInformativeSolidPressed` | `#FF135FCD` | `#FF41A2F9` | `Eşleşti` |
+| Color / bg | `$color.bg.informative-weak` | `SeedColors.bgInformativeWeak` | `#FFEFF6FF` | `#FF202742` | `Eşleşti` |
+| Color / bg | `$color.bg.informative-weak-pressed` | `SeedColors.bgInformativeWeakPressed` | `#FFE2EDFC` | `#FF1E3352` | `Eşleşti` |
+| Color / bg | `$color.bg.layer-basement` | `SeedColors.bgLayerBasement` | `#FFF3F4F5` | `#FF000000` | `Eşleşti` |
+| Color / bg | `$color.bg.layer-default` | `SeedColors.bgLayer` (alias: `SeedColors.bgLayerDefault`) | `#FFFFFFFF` | `#FF16171B` | `Eşleşti` |
+| Color / bg | `$color.bg.layer-default-pressed` | `SeedColors.bgLayerDefaultPressed` | `#FFF7F8F9` | `#FF2B2E35` | `Eşleşti` |
+| Color / bg | `$color.bg.layer-floating` | `SeedColors.bgLayerFloating` | `#FFFFFFFF` | `#FF1D2025` | `Eşleşti` |
+| Color / bg | `$color.bg.layer-floating-pressed` | `SeedColors.bgLayerFloatingPressed` | `#FFF7F8F9` | `#FF2B2E35` | `Eşleşti` |
+| Color / bg | `$color.bg.magic-weak` | `SeedColors.bgMagicWeak` | `#FFF9F2EE` | `#FF201F1F` | `Eşleşti` |
+| Color / bg | `$color.bg.neutral-inverted` | `SeedColors.bgNeutralInverted` | `#FF2A3038` | `#FFF3F4F5` | `Eşleşti (deprecated)` |
+| Color / bg | `$color.bg.neutral-inverted-pressed` | `SeedColors.bgNeutralInvertedPressed` | `#FF555D6D` | `#FFDCDEE3` | `Eşleşti (deprecated)` |
+| Color / bg | `$color.bg.neutral-muted` | `SeedColors.bgNeutralMuted` | `#FFF7F8F9` | `#FF1D2025` | `Eşleşti` |
+| Color / bg | `$color.bg.neutral-solid` | `SeedColors.bgNeutralSolid` | `#FF2A3038` | `#FFF3F4F5` | `Eşleşti` |
+| Color / bg | `$color.bg.neutral-solid-pressed` | `SeedColors.bgNeutralSolidPressed` | `#FF555D6D` | `#FFDCDEE3` | `Eşleşti` |
+| Color / bg | `$color.bg.neutral-solid-muted` | `SeedColors.bgNeutralSolidMuted` | `#FF555D6D` | `#FF393D46` | `Eşleşti (deprecated)` |
+| Color / bg | `$color.bg.neutral-solid-muted-pressed` | `SeedColors.bgNeutralSolidMutedPressed` | `#FF2A3038` | `#FF5B606A` | `Eşleşti (deprecated)` |
+| Color / bg | `$color.bg.neutral-subtle` | `SeedColors.bgNeutralSubtle` | `#FFFFFFFF` | `#FF16171B` | `Eşleşti` |
+| Color / bg | `$color.bg.neutral-weak` | `SeedColors.bgNeutralWeak` | `#FFF3F4F5` | `#FF2B2E35` | `Eşleşti` |
+| Color / bg | `$color.bg.neutral-weak-alpha` | `SeedColors.bgNeutralWeakAlpha` | `#0D14273B` | `#25C8DDFF` | `Eşleşti` |
+| Color / bg | `$color.bg.neutral-weak-alpha-pressed` | `SeedColors.bgNeutralWeakAlphaPressed` | `#11000F2D` | `#35CFDDFF` | `Eşleşti` |
+| Color / bg | `$color.bg.neutral-weak-pressed` | `SeedColors.bgNeutralWeakPressed` | `#FFEEEFF1` | `#FF393D46` | `Eşleşti` |
+| Color / bg | `$color.bg.overlay` | `SeedColors.bgOverlay` | `#74000000` | `#74000000` | `Eşleşti` |
+| Color / bg | `$color.bg.overlay-muted` | `SeedColors.bgOverlayMuted` | `#2C000000` | `#2C000000` | `Eşleşti` |
+| Color / bg | `$color.bg.positive-solid` | `SeedColors.bgPositiveSolid` | `#FF079171` | `#FF117956` | `Eşleşti` |
+| Color / bg | `$color.bg.positive-solid-pressed` | `SeedColors.bgPositiveSolidPressed` | `#FF00745F` | `#FF1B946D` | `Eşleşti` |
+| Color / bg | `$color.bg.positive-weak` | `SeedColors.bgPositiveWeak` | `#FFEDFAF6` | `#FF202926` | `Eşleşti` |
+| Color / bg | `$color.bg.positive-weak-pressed` | `SeedColors.bgPositiveWeakPressed` | `#FFD9F6E9` | `#FF20362E` | `Eşleşti` |
+| Color / bg | `$color.bg.transparent` | `SeedColors.bgTransparent` | `#00000000` | `#00FFFFFF` | `Eşleşti` |
+| Color / bg | `$color.bg.transparent-pressed` | `SeedColors.bgTransparentPressed` | `#07000000` | `#0DFFFFFF` | `Eşleşti` |
+| Color / bg | `$color.bg.transparent-selected` | `SeedColors.bgTransparentSelected` | `#0C000000` | `#17FFFFFF` | `Eşleşti` |
+| Color / bg | `$color.bg.transparent-selected-pressed` | `SeedColors.bgTransparentSelectedPressed` | `#10000000` | `#20FFFFFF` | `Eşleşti` |
+| Color / bg | `$color.bg.warning-solid` | `SeedColors.bgWarningSolid` | `#FFFBDC65` | `#FFDAB156` | `Eşleşti` |
+| Color / bg | `$color.bg.warning-solid-pressed` | `SeedColors.bgWarningSolidPressed` | `#FFE9C647` | `#FFE5D49B` | `Eşleşti` |
+| Color / bg | `$color.bg.warning-weak` | `SeedColors.bgWarningWeak` | `#FFFFF7DE` | `#FF302819` | `Eşleşti` |
+| Color / bg | `$color.bg.warning-weak-pressed` | `SeedColors.bgWarningWeakPressed` | `#FFFDEFB9` | `#FF413218` | `Eşleşti` |
+| Color / stroke | `$color.stroke.brand-solid` | `SeedColors.strokeBrandSolid` | `#FFE14D00` | `#FFFF6600` | `Eşleşti` |
+| Color / stroke | `$color.stroke.brand-weak` | `SeedColors.strokeBrandWeak` | `#FFFFD5C0` | `#FF6B311C` | `Eşleşti` |
+| Color / stroke | `$color.stroke.critical-solid` | `SeedColors.strokeCriticalSolid` | `#FFFA342C` | `#FFFF6E60` | `Eşleşti` |
+| Color / stroke | `$color.stroke.critical-weak` | `SeedColors.strokeCriticalWeak` | `#FFFED4D2` | `#FF742826` | `Eşleşti` |
+| Color / stroke | `$color.stroke.focus-ring` | `SeedColors.strokeFocusRing` | `#FF5E98FE` | `#FF1E82EB` | `Eşleşti` |
+| Color / stroke | `$color.stroke.informative-solid` | `SeedColors.strokeInformativeSolid` | `#FF217CF9` | `#FF41A2F9` | `Eşleşti` |
+| Color / stroke | `$color.stroke.informative-weak` | `SeedColors.strokeInformativeWeak` | `#FFCBDFFA` | `#FF1A4275` | `Eşleşti` |
+| Color / stroke | `$color.stroke.neutral-contrast` | `SeedColors.strokeNeutralContrast` | `#FF1A1C20` | `#FFF3F4F5` | `Eşleşti` |
+| Color / stroke | `$color.stroke.neutral-muted` | `SeedColors.strokeNeutralMuted` | `#10000000` | `#17FFFFFF` | `Eşleşti` |
+| Color / stroke | `$color.stroke.neutral-solid` | `SeedColors.strokeNeutralSolid` | `#FF555D6D` | `#FFDCDEE3` | `Eşleşti` |
+| Color / stroke | `$color.stroke.neutral-subtle` | `SeedColors.strokeNeutralSubtle` | `#0C000000` | `#0DFFFFFF` | `Eşleşti` |
+| Color / stroke | `$color.stroke.neutral-weak` | `SeedColors.strokeNeutralWeak` | `#23000F33` | `#46D0DEFF` | `Eşleşti` |
+| Color / stroke | `$color.stroke.positive-solid` | `SeedColors.strokePositiveSolid` | `#FF079171` | `#FF22B27F` | `Eşleşti` |
+| Color / stroke | `$color.stroke.positive-weak` | `SeedColors.strokePositiveWeak` | `#FFB9E9D2` | `#FF20493B` | `Eşleşti` |
+| Color / stroke | `$color.stroke.warning-solid` | `SeedColors.strokeWarningSolid` | `#FF9B7821` | `#FFCA901C` | `Eşleşti` |
+| Color / stroke | `$color.stroke.warning-weak` | `SeedColors.strokeWarningWeak` | `#FFFBDC65` | `#FF543E15` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l1.bg` | `SeedColors.mannerTempL1Bg` | `#FFF1F2F3` | `#FF292929` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l1.text` | `SeedColors.mannerTempL1Text` | `#FF757B85` | `#FFB8B8B9` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l10.bg` | `SeedColors.mannerTempL10Bg` | `#FFFFEBEE` | `#FF34040A` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l10.text` | `SeedColors.mannerTempL10Text` | `#FFCB0123` | `#FFFB6F82` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l2.bg` | `SeedColors.mannerTempL2Bg` | `#FFF8F4EC` | `#FF332605` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l2.text` | `SeedColors.mannerTempL2Text` | `#FFAB863F` | `#FFF5DB97` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l3.bg` | `SeedColors.mannerTempL3Bg` | `#FFFFF5E5` | `#FF372B01` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l3.text` | `SeedColors.mannerTempL3Text` | `#FFE08A00` | `#FFFDDA65` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l4.bg` | `SeedColors.mannerTempL4Bg` | `#FFFFF3E5` | `#FF372301` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l4.text` | `SeedColors.mannerTempL4Text` | `#FFF57E00` | `#FFFBBE55` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l5.bg` | `SeedColors.mannerTempL5Bg` | `#FFFFF1E5` | `#FF371F01` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l5.text` | `SeedColors.mannerTempL5Text` | `#FFFF7300` | `#FFFAAC4B` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l6.bg` | `SeedColors.mannerTempL6Bg` | `#FFFFF0E5` | `#FF351B03` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l6.text` | `SeedColors.mannerTempL6Text` | `#FFFF6600` | `#FFFC9855` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l7.bg` | `SeedColors.mannerTempL7Bg` | `#FFFFEFE5` | `#FF371701` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l7.text` | `SeedColors.mannerTempL7Text` | `#FFFF5100` | `#FFF97A25` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l8.bg` | `SeedColors.mannerTempL8Bg` | `#FFFFEEE5` | `#FF380F00` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l8.text` | `SeedColors.mannerTempL8Text` | `#FFFF3300` | `#FFFE6A34` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l9.bg` | `SeedColors.mannerTempL9Bg` | `#FFFDEDED` | `#FF380500` | `Eşleşti` |
+| Color / manner-temp | `$color.manner-temp.l9.text` | `SeedColors.mannerTempL9Text` | `#FFE82C45` | `#FFFE6A5D` | `Eşleşti` |
+| Color / banner | `$color.banner.blue` | `SeedColors.bannerBlue` | `#FFE1F7FF` | `#FF0D2A3A` | `Eşleşti` |
+| Color / banner | `$color.banner.cool-gray` | `SeedColors.bannerCoolGray` | `#FFEBF1F5` | `#FF242C33` | `Eşleşti` |
+| Color / banner | `$color.banner.green` | `SeedColors.bannerGreen` | `#FFF0FBE5` | `#FF1E361C` | `Eşleşti` |
+| Color / banner | `$color.banner.orange` | `SeedColors.bannerOrange` | `#FFFFF2E1` | `#FF42230A` | `Eşleşti` |
+| Color / banner | `$color.banner.pink` | `SeedColors.bannerPink` | `#FFFFEBF1` | `#FF3B172C` | `Eşleşti` |
+| Color / banner | `$color.banner.purple` | `SeedColors.bannerPurple` | `#FFF5ECFF` | `#FF2E1E45` | `Eşleşti` |
+| Color / banner | `$color.banner.red` | `SeedColors.bannerRed` | `#FFFFECEE` | `#FF3A0F15` | `Eşleşti` |
+| Color / banner | `$color.banner.teal` | `SeedColors.bannerTeal` | `#FFE6FAF6` | `#FF143633` | `Eşleşti` |
+| Color / banner | `$color.banner.warm-gray` | `SeedColors.bannerWarmGray` | `#FFF2F0EE` | `#FF2F2B27` | `Eşleşti` |
+| Color / banner | `$color.banner.yellow` | `SeedColors.bannerYellow` | `#FFFFFAE1` | `#FF3E2B00` | `Eşleşti` |
+
+### 1.2 Palette Colors (`SeedPalette`)
+
+Toplam **104** palette tokenı `SeedPalette.light` ve `SeedPalette.dark` içinde birebir eşleşti.
+
+| Kategori | Kaynak Token (`design-system`) | Flutter Karşılığı (`seed_ui`) | Light (`#AARRGGBB`) | Dark (`#AARRGGBB`) | Durum |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Color / palette | `$color.palette.gray-00` | `SeedPalette.gray00` | `#FFFFFFFF` | `#FF000000` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-100` | `SeedPalette.gray100` | `#FFF7F8F9` | `#FF16171B` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-200` | `SeedPalette.gray200` | `#FFF3F4F5` | `#FF1D2025` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-300` | `SeedPalette.gray300` | `#FFEEEFF1` | `#FF2B2E35` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-400` | `SeedPalette.gray400` | `#FFDCDEE3` | `#FF393D46` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-500` | `SeedPalette.gray500` | `#FFD1D3D8` | `#FF5B606A` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-600` | `SeedPalette.gray600` | `#FFB0B3BA` | `#FF868B94` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-700` | `SeedPalette.gray700` | `#FF868B94` | `#FFB0B3BA` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-800` | `SeedPalette.gray800` | `#FF555D6D` | `#FFDCDEE3` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-900` | `SeedPalette.gray900` | `#FF2A3038` | `#FFE9EAEC` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-1000` | `SeedPalette.gray1000` | `#FF1A1C20` | `#FFF3F4F5` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-alpha-100` | `SeedPalette.grayAlpha100` | `#08002040` | `#1BD0D9FF` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-alpha-200` | `SeedPalette.grayAlpha200` | `#0D14273B` | `#25C8DDFF` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-alpha-300` | `SeedPalette.grayAlpha300` | `#11000F2D` | `#35CFDDFF` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-alpha-400` | `SeedPalette.grayAlpha400` | `#23000F33` | `#46D0DEFF` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-alpha-500` | `SeedPalette.grayAlpha500` | `#2F05102B` | `#6ADBE7FF` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-alpha-600` | `SeedPalette.grayAlpha600` | `#4F000A20` | `#94E7EFFF` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-alpha-700` | `SeedPalette.grayAlpha700` | `#79000B1E` | `#BAF1F5FF` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-alpha-800` | `SeedPalette.grayAlpha800` | `#AB010D25` | `#E3F7F9FF` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-alpha-900` | `SeedPalette.grayAlpha900` | `#D5000711` | `#ECFCFDFF` | `Eşleşti` |
+| Color / palette | `$color.palette.gray-alpha-1000` | `SeedPalette.grayAlpha1000` | `#E5000207` | `#F5FDFEFF` | `Eşleşti` |
+| Color / palette | `$color.palette.carrot-100` | `SeedPalette.carrot100` | `#FFFFF2EC` | `#FF31241F` | `Eşleşti` |
+| Color / palette | `$color.palette.carrot-200` | `SeedPalette.carrot200` | `#FFFFE8DB` | `#FF4B291C` | `Eşleşti` |
+| Color / palette | `$color.palette.carrot-300` | `SeedPalette.carrot300` | `#FFFFD5C0` | `#FF6B311C` | `Eşleşti` |
+| Color / palette | `$color.palette.carrot-400` | `SeedPalette.carrot400` | `#FFFFB999` | `#FF923600` | `Eşleşti` |
+| Color / palette | `$color.palette.carrot-500` | `SeedPalette.carrot500` | `#FFFF9364` | `#FFBD4201` | `Eşleşti` |
+| Color / palette | `$color.palette.carrot-600` | `SeedPalette.carrot600` | `#FFFF6600` | `#FFE65200` | `Eşleşti` |
+| Color / palette | `$color.palette.carrot-700` | `SeedPalette.carrot700` | `#FFE14D00` | `#FFFF6600` | `Eşleşti` |
+| Color / palette | `$color.palette.carrot-800` | `SeedPalette.carrot800` | `#FFB93901` | `#FFFF9E65` | `Eşleşti` |
+| Color / palette | `$color.palette.carrot-900` | `SeedPalette.carrot900` | `#FF862B00` | `#FFEECEBC` | `Eşleşti` |
+| Color / palette | `$color.palette.carrot-1000` | `SeedPalette.carrot1000` | `#FF471601` | `#FFF4EEEA` | `Eşleşti` |
+| Color / palette | `$color.palette.blue-100` | `SeedPalette.blue100` | `#FFEFF6FF` | `#FF202742` | `Eşleşti` |
+| Color / palette | `$color.palette.blue-200` | `SeedPalette.blue200` | `#FFE2EDFC` | `#FF1E3352` | `Eşleşti` |
+| Color / palette | `$color.palette.blue-300` | `SeedPalette.blue300` | `#FFCBDFFA` | `#FF1A4275` | `Eşleşti` |
+| Color / palette | `$color.palette.blue-400` | `SeedPalette.blue400` | `#FFAACEFD` | `#FF0F559E` | `Eşleşti` |
+| Color / palette | `$color.palette.blue-500` | `SeedPalette.blue500` | `#FF85B8FD` | `#FF1964D8` | `Eşleşti` |
+| Color / palette | `$color.palette.blue-600` | `SeedPalette.blue600` | `#FF5E98FE` | `#FF1E82EB` | `Eşleşti` |
+| Color / palette | `$color.palette.blue-700` | `SeedPalette.blue700` | `#FF217CF9` | `#FF41A2F9` | `Eşleşti` |
+| Color / palette | `$color.palette.blue-800` | `SeedPalette.blue800` | `#FF135FCD` | `#FF83BCF9` | `Eşleşti` |
+| Color / palette | `$color.palette.blue-900` | `SeedPalette.blue900` | `#FF0B4596` | `#FFB9D7FB` | `Eşleşti` |
+| Color / palette | `$color.palette.blue-1000` | `SeedPalette.blue1000` | `#FF032451` | `#FFE5F0FE` | `Eşleşti` |
+| Color / palette | `$color.palette.red-100` | `SeedPalette.red100` | `#FFFDF0F0` | `#FF322323` | `Eşleşti` |
+| Color / palette | `$color.palette.red-200` | `SeedPalette.red200` | `#FFFDE7E7` | `#FF4F2624` | `Eşleşti` |
+| Color / palette | `$color.palette.red-300` | `SeedPalette.red300` | `#FFFED4D2` | `#FF742826` | `Eşleşti` |
+| Color / palette | `$color.palette.red-400` | `SeedPalette.red400` | `#FFFEB7B3` | `#FFA12621` | `Eşleşti` |
+| Color / palette | `$color.palette.red-500` | `SeedPalette.red500` | `#FFFE928D` | `#FFCA2319` | `Eşleşti` |
+| Color / palette | `$color.palette.red-600` | `SeedPalette.red600` | `#FFFC6A66` | `#FFF73526` | `Eşleşti` |
+| Color / palette | `$color.palette.red-700` | `SeedPalette.red700` | `#FFFA342C` | `#FFFF6E60` | `Eşleşti` |
+| Color / palette | `$color.palette.red-800` | `SeedPalette.red800` | `#FFCA1D13` | `#FFFFA299` | `Eşleşti` |
+| Color / palette | `$color.palette.red-900` | `SeedPalette.red900` | `#FF921708` | `#FFF8C5C3` | `Eşleşti` |
+| Color / palette | `$color.palette.red-1000` | `SeedPalette.red1000` | `#FF4A1209` | `#FFFDF2F2` | `Eşleşti` |
+| Color / palette | `$color.palette.green-100` | `SeedPalette.green100` | `#FFEDFAF6` | `#FF202926` | `Eşleşti` |
+| Color / palette | `$color.palette.green-200` | `SeedPalette.green200` | `#FFD9F6E9` | `#FF20362E` | `Eşleşti` |
+| Color / palette | `$color.palette.green-300` | `SeedPalette.green300` | `#FFB9E9D2` | `#FF20493B` | `Eşleşti` |
+| Color / palette | `$color.palette.green-400` | `SeedPalette.green400` | `#FF7DDCB3` | `#FF19604C` | `Eşleşti` |
+| Color / palette | `$color.palette.green-500` | `SeedPalette.green500` | `#FF42C593` | `#FF117956` | `Eşleşti` |
+| Color / palette | `$color.palette.green-600` | `SeedPalette.green600` | `#FF10AB7D` | `#FF1B946D` | `Eşleşti` |
+| Color / palette | `$color.palette.green-700` | `SeedPalette.green700` | `#FF079171` | `#FF22B27F` | `Eşleşti` |
+| Color / palette | `$color.palette.green-800` | `SeedPalette.green800` | `#FF00745F` | `#FF35CE9A` | `Eşleşti` |
+| Color / palette | `$color.palette.green-900` | `SeedPalette.green900` | `#FF075445` | `#FF93E5C0` | `Eşleşti` |
+| Color / palette | `$color.palette.green-1000` | `SeedPalette.green1000` | `#FF0A2B24` | `#FFD4F6EF` | `Eşleşti` |
+| Color / palette | `$color.palette.yellow-100` | `SeedPalette.yellow100` | `#FFFFF7DE` | `#FF302819` | `Eşleşti` |
+| Color / palette | `$color.palette.yellow-200` | `SeedPalette.yellow200` | `#FFFDEFB9` | `#FF413218` | `Eşleşti` |
+| Color / palette | `$color.palette.yellow-300` | `SeedPalette.yellow300` | `#FFFBDC65` | `#FF543E15` | `Eşleşti` |
+| Color / palette | `$color.palette.yellow-400` | `SeedPalette.yellow400` | `#FFE9C647` | `#FF714E15` | `Eşleşti` |
+| Color / palette | `$color.palette.yellow-500` | `SeedPalette.yellow500` | `#FFD4AB28` | `#FF91601B` | `Eşleşti` |
+| Color / palette | `$color.palette.yellow-600` | `SeedPalette.yellow600` | `#FFC49725` | `#FFB6720D` | `Eşleşti` |
+| Color / palette | `$color.palette.yellow-700` | `SeedPalette.yellow700` | `#FF9B7821` | `#FFCA901C` | `Eşleşti` |
+| Color / palette | `$color.palette.yellow-800` | `SeedPalette.yellow800` | `#FF755B22` | `#FFDAB156` | `Eşleşti` |
+| Color / palette | `$color.palette.yellow-900` | `SeedPalette.yellow900` | `#FF4F3E1F` | `#FFE5D49B` | `Eşleşti` |
+| Color / palette | `$color.palette.yellow-1000` | `SeedPalette.yellow1000` | `#FF2C2512` | `#FFF7F0CD` | `Eşleşti` |
+| Color / palette | `$color.palette.purple-100` | `SeedPalette.purple100` | `#FFF5F3FE` | `#FF28213B` | `Eşleşti` |
+| Color / palette | `$color.palette.purple-200` | `SeedPalette.purple200` | `#FFEFEAFE` | `#FF3B2873` | `Eşleşti` |
+| Color / palette | `$color.palette.purple-300` | `SeedPalette.purple300` | `#FFE1D8FF` | `#FF443081` | `Eşleşti` |
+| Color / palette | `$color.palette.purple-400` | `SeedPalette.purple400` | `#FFD0C0FF` | `#FF5A3BB1` | `Eşleşti` |
+| Color / palette | `$color.palette.purple-500` | `SeedPalette.purple500` | `#FFB8A1FF` | `#FF764FD9` | `Eşleşti` |
+| Color / palette | `$color.palette.purple-600` | `SeedPalette.purple600` | `#FF9F84FB` | `#FF8E6BEE` | `Eşleşti` |
+| Color / palette | `$color.palette.purple-700` | `SeedPalette.purple700` | `#FF8969EA` | `#FFA78DF0` | `Eşleşti` |
+| Color / palette | `$color.palette.purple-800` | `SeedPalette.purple800` | `#FF6D50CB` | `#FFBEADF2` | `Eşleşti` |
+| Color / palette | `$color.palette.purple-900` | `SeedPalette.purple900` | `#FF50379B` | `#FFD9CEFA` | `Eşleşti` |
+| Color / palette | `$color.palette.purple-1000` | `SeedPalette.purple1000` | `#FF29175D` | `#FFF0EDFC` | `Eşleşti` |
+| Color / palette | `$color.palette.static-black` | `SeedPalette.staticBlack` | `#FF000000` | `#FF000000` | `Eşleşti` |
+| Color / palette | `$color.palette.static-black-alpha-100` | `SeedPalette.staticBlackAlpha100` | `#07000000` | `#07000000` | `Eşleşti` |
+| Color / palette | `$color.palette.static-black-alpha-200` | `SeedPalette.staticBlackAlpha200` | `#0C000000` | `#0C000000` | `Eşleşti` |
+| Color / palette | `$color.palette.static-black-alpha-300` | `SeedPalette.staticBlackAlpha300` | `#10000000` | `#10000000` | `Eşleşti` |
+| Color / palette | `$color.palette.static-black-alpha-400` | `SeedPalette.staticBlackAlpha400` | `#21000000` | `#21000000` | `Eşleşti` |
+| Color / palette | `$color.palette.static-black-alpha-500` | `SeedPalette.staticBlackAlpha500` | `#2C000000` | `#2C000000` | `Eşleşti` |
+| Color / palette | `$color.palette.static-black-alpha-600` | `SeedPalette.staticBlackAlpha600` | `#4C000000` | `#4C000000` | `Eşleşti` |
+| Color / palette | `$color.palette.static-black-alpha-700` | `SeedPalette.staticBlackAlpha700` | `#74000000` | `#74000000` | `Eşleşti` |
+| Color / palette | `$color.palette.static-black-alpha-800` | `SeedPalette.staticBlackAlpha800` | `#A2000000` | `#A2000000` | `Eşleşti` |
+| Color / palette | `$color.palette.static-black-alpha-900` | `SeedPalette.staticBlackAlpha900` | `#D0000000` | `#D0000000` | `Eşleşti` |
+| Color / palette | `$color.palette.static-black-alpha-1000` | `SeedPalette.staticBlackAlpha1000` | `#E3000000` | `#E3000000` | `Eşleşti` |
+| Color / palette | `$color.palette.static-white` | `SeedPalette.staticWhite` | `#FFFFFFFF` | `#FFFFFFFF` | `Eşleşti` |
+| Color / palette | `$color.palette.static-white-alpha-50` | `SeedPalette.staticWhiteAlpha50` | `#0DFFFFFF` | `#0DFFFFFF` | `Eşleşti` |
+| Color / palette | `$color.palette.static-white-alpha-100` | `SeedPalette.staticWhiteAlpha100` | `#17FFFFFF` | `#17FFFFFF` | `Eşleşti` |
+| Color / palette | `$color.palette.static-white-alpha-200` | `SeedPalette.staticWhiteAlpha200` | `#20FFFFFF` | `#20FFFFFF` | `Eşleşti` |
+| Color / palette | `$color.palette.static-white-alpha-300` | `SeedPalette.staticWhiteAlpha300` | `#2EFFFFFF` | `#2EFFFFFF` | `Eşleşti` |
+| Color / palette | `$color.palette.static-white-alpha-400` | `SeedPalette.staticWhiteAlpha400` | `#3DFFFFFF` | `#3DFFFFFF` | `Eşleşti` |
+| Color / palette | `$color.palette.static-white-alpha-500` | `SeedPalette.staticWhiteAlpha500` | `#60FFFFFF` | `#60FFFFFF` | `Eşleşti` |
+| Color / palette | `$color.palette.static-white-alpha-600` | `SeedPalette.staticWhiteAlpha600` | `#8BFFFFFF` | `#8BFFFFFF` | `Eşleşti` |
+| Color / palette | `$color.palette.static-white-alpha-700` | `SeedPalette.staticWhiteAlpha700` | `#B3FFFFFF` | `#B3FFFFFF` | `Eşleşti` |
+| Color / palette | `$color.palette.static-white-alpha-800` | `SeedPalette.staticWhiteAlpha800` | `#DEFFFFFF` | `#DEFFFFFF` | `Eşleşti` |
+| Color / palette | `$color.palette.static-white-alpha-900` | `SeedPalette.staticWhiteAlpha900` | `#EAFFFFFF` | `#EAFFFFFF` | `Eşleşti` |
+| Color / palette | `$color.palette.static-white-alpha-1000` | `SeedPalette.staticWhiteAlpha1000` | `#F4FFFFFF` | `#F4FFFFFF` | `Eşleşti` |
+
+### 1.3 Renk Notları
+
+- `SeedColors`, `copyWith` ve `lerp` destekler; `lerp` hem semantic alanları hem `palette` alanını interpolate eder. Aynı davranış `SeedPalette` için de geçerlidir. Tüm tema uzantıları (`SeedColors`, `SeedPalette`, `SeedRadii`, `SeedTypography`) değer eşitliği (`==`) ve `hashCode` uygular.
+- `SeedColors.of(context)`, `SeedPalette.of(context)` ve `context.seedColors` / `context.seedPalette` erişimleri tema uzantısını okur, yoksa parlaklığa göre `light`/`dark` döner.
+- Deprecated kaynak tokenları (`fg.neutral-inverted`, `bg.neutral-inverted`, `bg.neutral-inverted-pressed`, `bg.neutral-solid-muted`, `bg.neutral-solid-muted-pressed`) kaldırılmadı; kaynak değerleriyle korunur ve `Eşleşti (deprecated)` olarak işaretlendi.
+- `manner-temp` ve `banner` semantic tokenları da kaynak değerleriyle `SeedColors` içine dahil edildi.
+- `SeedTheme`, Material `ColorScheme` alanlarını design system tokenlarından türetir (`primary = bg.brand-solid`, `surface = bg.layer-default`, `outline = stroke.neutral-weak`, `scrim = bg.overlay` vb.); bu bir yaklaşık Material eşlemesidir, design system tokenları tek doğruluk kaynağıdır.
+
+## 2. Radius Tokenları
+
+| Kategori | Kaynak Token (`design-system`) | Flutter Karşılığı (`seed_ui`) | Değer | Durum |
+| :--- | :--- | :--- | :--- | :--- |
+| Radius | `$radius.r0_5` | `SeedRadii.r05` | 2 px | `Eşleşti` |
+| Radius | `$radius.r1` | `SeedRadii.r1` | 4 px | `Eşleşti` |
+| Radius | `$radius.r1_5` | `SeedRadii.r15` | 6 px | `Eşleşti` |
+| Radius | `$radius.r2` | `SeedRadii.r2` | 8 px | `Eşleşti` |
+| Radius | `$radius.r2_5` | `SeedRadii.r25` | 10 px | `Eşleşti` |
+| Radius | `$radius.r3` | `SeedRadii.r3` | 12 px | `Eşleşti` |
+| Radius | `$radius.r3_5` | `SeedRadii.r35` | 14 px | `Eşleşti` |
+| Radius | `$radius.r4` | `SeedRadii.r4` | 16 px | `Eşleşti` |
+| Radius | `$radius.r5` | `SeedRadii.r5` | 20 px | `Eşleşti` |
+| Radius | `$radius.r6` | `SeedRadii.r6` | 24 px | `Eşleşti` |
+| Radius | `$radius.full` | `SeedRadii.full` | 9999 px | `Eşleşti` |
+| Radius (plan alias) | `$radius.r3` (plan şablonu: `radius.r3`) | `SeedRadii.md` | 12 px | `Eşleşti` |
+
+Ek alias getter'ları: `xxs = r05 (2)`, `xs = r1 (4)`, `sm = r2 (8)`, `md = r3 (12)`, `lg = r4 (16)`, `xl = r5 (20)`, `xxl = r6 (24)`. `SeedRadii.copyWith` ve `lerp` tüm kanonik alanları günceller; testlerde doğrulandı.
+
+## 3. Typography Tokenları
+
+### 3.1 Font Size ve Line Height Ölçeği (`t1`–`t14`)
+
+`SeedTypography.fromScale(step, weight: ...)` kaynak `tN` font-size ve `line-height` tokenlarını Flutter `TextStyle(fontSize, height = lineHeight / fontSize, fontWeight)` değerine dönüştürür.
+
+| Token | Font Size | Line Height | Flutter Karşılığı | Durum |
+| :--- | :--- | :--- | :--- | :--- |
+| `$font-size.t1` / `$line-height.t1` | 11 px | 15 px | `SeedTypography.fromScale(1)` | `Eşleşti` |
+| `$font-size.t2` / `$line-height.t2` | 12 px | 16 px | `SeedTypography.fromScale(2)` | `Eşleşti` |
+| `$font-size.t3` / `$line-height.t3` | 13 px | 18 px | `SeedTypography.fromScale(3)` | `Eşleşti` |
+| `$font-size.t4` / `$line-height.t4` | 14 px | 19 px | `SeedTypography.fromScale(4)` | `Eşleşti` |
+| `$font-size.t5` / `$line-height.t5` | 16 px | 22 px | `SeedTypography.fromScale(5)` | `Eşleşti` |
+| `$font-size.t6` / `$line-height.t6` | 18 px | 24 px | `SeedTypography.fromScale(6)` | `Eşleşti` |
+| `$font-size.t7` / `$line-height.t7` | 20 px | 27 px | `SeedTypography.fromScale(7)` | `Eşleşti` |
+| `$font-size.t8` / `$line-height.t8` | 22 px | 30 px | `SeedTypography.fromScale(8)` | `Eşleşti` |
+| `$font-size.t9` / `$line-height.t9` | 24 px | 32 px | `SeedTypography.fromScale(9)` | `Eşleşti` |
+| `$font-size.t10` / `$line-height.t10` | 26 px | 35 px | `SeedTypography.fromScale(10)` | `Eşleşti` |
+| `$font-size.t11` / `$line-height.t11` | 28 px | 38 px | `SeedTypography.fromScale(11)` | `Eşleşti` |
+| `$font-size.t12` / `$line-height.t12` | 32 px | 42 px | `SeedTypography.fromScale(12)` | `Eşleşti` |
+| `$font-size.t13` / `$line-height.t13` | 40 px | 52 px | `SeedTypography.fromScale(13)` | `Eşleşti` |
+| `$font-size.t14` / `$line-height.t14` | 48 px | 60 px | `SeedTypography.fromScale(14)` | `Eşleşti` |
+
+Kaynak `tN-static` ve `line-height-tN-static` tokenları 1x ölçekte aynı px değerlerini taşır (11–48 px / 15–60 px); Flutter metin ölçeklemesini `MediaQuery` / `textScaler` yönettiği için ayrı bir static TextStyle alanı açılmadı. Bu ayrı API ihtiyacı `Ertelendi`, değerler bilinir durumdadır.
+
+### 3.2 Font Weight Tokenları
+
+| Kaynak Token | Değer | Flutter Karşılığı | Durum |
+| :--- | :--- | :--- | :--- |
+| `$font-weight.regular` | 400 | `SeedTypography.regular` (`FontWeight.w400`) | `Eşleşti` |
+| `$font-weight.medium` | 500 | `SeedTypography.medium` (`FontWeight.w500`) | `Eşleşti` |
+| `$font-weight.bold` | 700 | `SeedTypography.bold` (`FontWeight.w700`) | `Eşleşti` |
+
+### 3.3 Semantic Text Style Eşleşmeleri
+
+| Kaynak Kompozisyon | Flutter Karşılığı | Font Size / Line Height / Weight | Durum |
+| :--- | :--- | :--- | :--- |
+| `textStyle=screenTitle` (`t10` + `t10` + bold) | `SeedTypography.screenTitle` | 26 px / 35 px / 700 | `Eşleşti` |
+| `t8Bold` (`t8` + `t8` + bold; bottom sheet title) | `SeedTypography.sectionTitle` | 22 px / 30 px / 700 | `Eşleşti` |
+| `t5.bold` (`t5` + `t5` + bold; plan şablonu) | `SeedTypography.title` | 16 px / 22 px / 700 | `Eşleşti` |
+| `textStyle=articleBody` (`t5` + `t6` + regular) | `SeedTypography.articleBody` | 16 px / 24 px / 400 | `Eşleşti` |
+| `textStyle=articleNote` (`t4` + `t5` + regular) | `SeedTypography.articleNote` | 14 px / 22 px / 400 | `Eşleşti` |
+| `t5Regular` (`t5` + `t5` + regular) | `SeedTypography.body` | 16 px / 22 px / 400 | `Eşleşti` |
+| `t4Regular` (`t4` + `t4` + regular) | `SeedTypography.bodySmall` | 14 px / 19 px / 400 | `Eşleşti` |
+| `t4Medium` (`t4` + `t4` + medium) | `SeedTypography.label` | 14 px / 19 px / 500 | `Eşleşti` |
+| `t4Bold` (`t4` + `t4` + bold) | `SeedTypography.labelStrong` | 14 px / 19 px / 700 | `Eşleşti` |
+| `t3Regular` (`t3` + `t3` + regular) | `SeedTypography.caption` | 13 px / 18 px / 400 | `Eşleşti` |
+| `t6Bold` (`t6` + `t6` + bold; large button label) | `SeedTypography.buttonLarge` | 18 px / 24 px / 700 | `Eşleşti` |
+| `t3Bold` (`t3` + `t3` + bold; xsmall button label) | `SeedTypography.buttonXSmall` | 13 px / 18 px / 700 | `Eşleşti` |
+
+`SeedTypography.copyWith` ve `lerp` tüm semantic stil alanlarını destekler; testlerde doğrulandı. `t5.bold` → `SeedTypography.title` plan sözleşmesidir.
+
+## 4. Motion Tokenları
+
+### 4.1 Duration Tokenları
+
+| Kaynak Token | Değer | Flutter Karşılığı | Durum |
+| :--- | :--- | :--- | :--- |
+| `$duration.d1` | 50 ms | `SeedMotion.d1` | `Eşleşti` |
+| `$duration.d2` | 100 ms | `SeedMotion.d2` | `Eşleşti` |
+| `$duration.d3` | 150 ms | `SeedMotion.d3` | `Eşleşti` |
+| `$duration.d4` | 200 ms | `SeedMotion.d4` | `Eşleşti` |
+| `$duration.d5` | 250 ms | `SeedMotion.d5` | `Eşleşti` |
+| `$duration.d6` | 300 ms | `SeedMotion.d6` | `Eşleşti` |
+| `$duration.color-transition` | 150 ms (`d3`) | `SeedMotion.colorTransition` = `d3` | `Eşleşti` |
+| `$duration.pressed-scale` | 150 ms (`d3`) | `SeedMotion.pressDown` = `pressRelease` = `d3` | `Eşleşti` |
+
+Not: Kaynakta bastırma ve bırakma için tek bir `$duration.pressed-scale` tokenı vardır (CSS transition her iki yönde aynı süreyi kullanır). Plan API'si `pressDown` ve `pressRelease` adlarını istediği için ikisi de kaynak değer olan 150 ms'ye eşlendi; uydurma ayrı bir süre yoktur. Bottom sheet süreleri: `sheetEnter`/`backdropEnter` = `d6` (300 ms), `sheetExit`/`backdropExit` = `d4` (200 ms).
+
+### 4.2 Timing Function Tokenları
+
+| Kaynak Token | Cubic Bezier | Flutter Karşılığı | Durum |
+| :--- | :--- | :--- | :--- |
+| `$timing-function.linear` | cubic-bezier(0, 0, 1, 1) | `SeedMotion.linear` | `Eşleşti` |
+| `$timing-function.easing` | cubic-bezier(0.35, 0, 0.35, 1) | `SeedMotion.easing` | `Eşleşti` |
+| `$timing-function.enter` | cubic-bezier(0, 0, 0.15, 1) | `SeedMotion.enter` | `Eşleşti` |
+| `$timing-function.exit` | cubic-bezier(0.35, 0, 1, 1) | `SeedMotion.exit` | `Eşleşti` |
+| `$timing-function.enter-expressive` | cubic-bezier(0.03, 0.4, 0.1, 1) | `SeedMotion.enterExpressive` | `Eşleşti` |
+| `$timing-function.exit-expressive` | cubic-bezier(0.35, 0, 0.95, 0.55) | `SeedMotion.exitExpressive` | `Eşleşti` |
+| `$timing-function.pressed-scale` | cubic-bezier(0, 0, 0.15, 1) | `SeedMotion.pressCurve` = `releaseCurve` | `Eşleşti` |
+
+Not: Kaynak `pressed-scale` transition'ı basma ve bırakmada aynı eğriyi kullanır; `pressCurve` ve `releaseCurve` ikisi de bu kaynak değere eşlendi. Bottom sheet `sheetAnimationStyle` için giriş `enterExpressive`, çıkış `exit` eğrilerini kullanır.
+
+### 4.3 Scale ve Press Feedback Tokenları
+
+| Kaynak / Kural | Değer | Flutter Karşılığı | Durum |
+| :--- | :--- | :--- | :--- |
+| `$scale.s95` (eski/legacy fallback; kaynak yorumunda kaldırılacak olarak işaretli) | 0.95 | `SeedMotion.pressScale` (fallback) | `Eşleşti` |
+| `$scale.s97` (legacy) | 0.97 | `SeedMotion.legacyScale97` | `Eşleşti` |
+| `$scale.s98` (legacy) | 0.98 | `SeedMotion.legacyScale98` | `Eşleşti` |
+| Dinamik basma formülü: `basis = max(height, width / 4, 24)`, `scale = (basis - 2) / basis` | `scaleDepth = 2`, `widthDivisor = 4`, `minBasis = 24` | `SeedMotion.scaleForSize(Size)` / `scaleForDimensions(...)`; `SeedPressSurface` basma anında gerçek render boyutunu ölçer | `Eşleşti` |
+| Azaltılmış hareket (`prefers-reduced-motion: reduce`) | Ölçek her zaman 1; renk geri bildirimi korunur | `MediaQuery.disableAnimationsOf(context)` true iken ölçek 1'e sabitlenir | `Eşleşti` |
+| Plan şablonu `press.scale` | Kaynakta birebir bu adla token yok | `$scale.s95` + dinamik formül ile eşlendi; `SeedMotion.pressScale = 0.95` | `Eşleşti` |
+
+## 5. Bileşen Parity Durumu
+
+### 5.1 `SeedPressSurface`
+
+| Özellik | Kaynak / Karar | Uygulama | Durum |
+| :--- | :--- | :--- | :--- |
+| Ripple | Material varsayılan ripple yasak; `NoSplash.splashFactory` | `InkWell.splashFactory = NoSplash.splashFactory`, tüm splash/highlight/hover/focus/overlay renkleri şeffaf | `Eşleşti` |
+| Basma ölçeği | Dinamik formül (2 px mesafe) | Basma anında `RenderBox.size` ölçülür, `scaleForSize` uygulanır; `pressedScale` ile override edilebilir | `Eşleşti` |
+| Basma / bırakma hareketi | `$duration.pressed-scale` 150 ms, `cubic-bezier(0,0,0.15,1)` | `SeedMotion.pressDown` / `pressRelease` + `pressCurve` / `releaseCurve` | `Eşleşti` |
+| Renk geçişi | `$duration.color-transition` (`d3`, 150 ms), `$timing-function.easing` | `AnimatedContainer` 150 ms / `SeedMotion.easing` | `Eşleşti` |
+| Kapalı / disabled | Ölçek ve tıklama yok | `enabled: false` veya callback yoksa `onTap` null, ölçek hedefi 1 | `Eşleşti` |
+| Azaltılmış hareket | `disableAnimations` | Ölçek 1, basılı renk hedefi yine çalışır | `Eşleşti` |
+| Odak halkası | `focus-visible`: 2 px `stroke.focus-ring`, 2 px offset | Odaklanınca `CustomPaint` ile 2 px `strokeFocusRing` halkası, 2 px dışa offset; blur olunca kaldırılır | `Eşleşti` |
+| Basılı durum bildirimi | — | Opsiyonel `onPressStateChanged` callback'i ile üst bileşenlere basılı durum bildirilir (bottom sheet close button rengi için kullanılır) | `Eşleşti` |
+
+### 5.2 `SeedButton` (Action Button Parity)
+
+Kaynak: `packages/rootage/components/action-button.yaml` ve `packages/css/recipes/action-button.css`. Varsayılanlar: `variant = brandSolid`, `size = medium`, `layout = withText`.
+
+| Boyut | Yükseklik / iconOnly min genişlik | Radius | withText padding (X/Y) | Gap | Prefix/suffix ikon | iconOnly ikon | Label stili | Spinner (boyut / kalınlık) | Durum |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `xsmall` | 32 px | full (9999) | 14 / 6 px | 4 px | 14 px | 14 px | t3 bold: 13/18 | 14 / 2 px | `Eşleşti` |
+| `small` | 36 px | r2 (8) | 14 / 8 px | 4 px | 14 px | 16 px | t4 bold: 14/19 | 14 / 2 px | `Eşleşti` |
+| `medium` | 40 px | r2 (8) | 16 / 10 px | 6 px | 16 px | 18 px | t4 bold: 14/19 | 16 / 2 px | `Eşleşti` |
+| `large` | 52 px | r3 (12) | 20 / 14 px | 8 px | 22 px | 22 px | t6 bold: 18/24 | 18 / 2 px | `Eşleşti` |
+
+| Variant | Enabled arka plan | Pressed arka plan | Loading arka plan | Disabled arka plan | İçerik (enabled / disabled) | Kenarlık | Spinner track / range | Durum |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `brandSolid` | `bg.brand-solid` | `bg.brand-solid-pressed` | `bg.brand-solid-pressed` | `bg.disabled` | `fg.on-brand-solid / fg.disabled` | yok | `palette.static-white-alpha-300 / fg.on-brand-solid` | `Eşleşti` |
+| `neutralSolid` | `bg.neutral-solid` | `bg.neutral-solid-pressed` | `bg.neutral-solid-pressed` | `bg.disabled` | `fg.on-neutral-solid / fg.disabled` | yok | `palette.static-white-alpha-300 / fg.on-neutral-solid` | `Eşleşti` |
+| `neutralWeak` | `bg.neutral-weak` | `bg.neutral-weak-pressed` | `bg.neutral-weak-pressed` | `bg.disabled` | `fg.neutral / fg.disabled` | yok | `palette.gray-500 / fg.neutral` | `Eşleşti` |
+| `criticalSolid` | `bg.critical-solid` | `bg.critical-solid-pressed` | `bg.critical-solid-pressed` | `bg.disabled` | `fg.on-critical-solid / fg.disabled` | yok | `palette.static-white-alpha-300 / fg.on-critical-solid` | `Eşleşti` |
+| `neutralOutline` | `bg.transparent` | `bg.transparent-pressed` | `bg.transparent` | `bg.transparent` | `fg.neutral / fg.disabled` | 1 px stroke.neutral-weak | `palette.gray-500 / fg.neutral` | `Eşleşti` |
+| `brandOutline` | `bg.transparent` | `bg.transparent-pressed` | `bg.transparent` | `bg.transparent` | `fg.brand / fg.disabled` | 1 px stroke.neutral-weak | `palette.carrot-200 / bg.brand-solid` | `Eşleşti` |
+| `ghost` | `bg.transparent` | `bg.transparent-pressed` | `bg.transparent-pressed` | `bg.transparent` | `fg.neutral / fg.disabled` | yok | `palette.gray-500 / fg.neutral` | `Eşleşti` |
+
+Durum ve erişilebilirlik notları:
+
+- Tüm varyantlarda label ağırlığı bold (700) kaynak varsayılanıdır; `fontWeight` parametresi açık override sağlar. Ghost varyantı kaynakta override izin verir.
+- Basma anında tüm kök yüzey dinamik ölçeklenir; disabled düğmeler ölçeklenmez ve tıklanamaz.
+- Loading durumu, kaynak registry wrapper'ındaki gibi mevcut içeriği `Opacity(0)` ile koruyup ortasına spinner koyar; böylece genişlik zıplamaz. Spinner `CircularProgressIndicator` ile belirsiz (`value: null`, `StrokeCap.round`) dönen halka olarak her boyutun spinner ölçüsü/kalınlığı ve varyant track/range renkleriyle çizilir; sabit bir yay oranı uydurulmadı. Kaynak ActionButton yalnızca `data-loading` işaretler; dokümanlardaki “Loading — ölçeklenmez / ek giriş alma” kuralı ve plan kapanış kriteri gereği yükleme sırasında etkileşim durdurulur, arka plan varyantın loading (pressed) rengidir. `enabled: false` + `isLoading: true` birlikteyken de spinner görünür kalır, yüzey/renkler disabled önceliğini kullanır; `onPressed: null` + loading durumunda loading görünümü ve spinner korunur.
+- `SeedButtonLayout.iconOnly` için `semanticLabel` önerilir; `icon` dışında label/child verilmezse layout otomatik `iconOnly` seçilir.
+- `prefixIcon` / `suffixIcon` ve `icon` alanları `IconTheme` ile içerik rengi ve boyutuna bağlanır; `label` yerine özel `child` da kabul edilir. Kaynak spec gereği `prefixIcon` ve `suffixIcon` birlikte verilemez (assert).
+- Tıklama callback'i `onPressed`; `enabled: false`, `onPressed: null` veya `isLoading`/`loading: true` etkileşimi kapatır.
+- Tüm bu davranışlar `test/seed_widgets_test.dart` içinde test edilir (varyantlar, boyutlar, layout, disabled, loading, basma ölçeği, tema geçişi).
+
+### 5.3 `SeedCard`
+
+Kaynakta ayrı bir Card bileşeni/component spec'i yoktur. Plan kapsamındaki `SeedCard`, design system token açıklamalarına ve doküman örneklerine dayanan kaynak destekli minimal bir yüzeydir:
+
+| Özellik | Kaynak Referansı | Varsayılan | Durum |
+| :--- | :--- | :--- | :--- |
+| Yüzey | `$color.bg.layer-default` (varsayılan katman yüzeyi) | `SeedColors.bgLayer` (light `#FFFFFF`, dark `#16171B`) | `Eşleşti` |
+| Basılı yüzey | `$color.bg.layer-default-pressed` | `SeedColors.bgLayerDefaultPressed` | `Eşleşti` |
+| Kenarlık | `$color.stroke.neutral-weak` (token açıklaması: kart/input/outline sınırı) | 1 px `strokeNeutralWeak` | `Eşleşti` |
+| Köşe yarıçapı | `$radius.r4` (design system custom pressable card örneği `rounded-r4`) | 16 px | `Eşleşti` |
+| İç boşluk | `$dimension.x4` (`spacing-x.global-gutter`) | 16 px | `Eşleşti` |
+| Etkileşim | `SeedPressSurface`; `onTap`/`onLongPress` yoksa düz `Container` | Tıklanabilir kartta NoSplash, basılı renk, varsayılan ölçek açık (`scaleOnPress: true`, kapatılabilir) | `Eşleşti` |
+
+Not: Kaynak `scale-feedback` dokümanı, içinde eş düzeyde ayrı eylemler barındıran kartlarda tüm kartın ölçeklenmemesi gerektiğini söyler. `SeedCard.scaleOnPress: false` bu senaryo için sağlanmıştır.
+
+### 5.4 `showSeedBottomSheet`
+
+Kaynak: `packages/rootage/components/bottom-sheet.yaml`, `bottom-sheet-handle.yaml`, `bottom-sheet-close-button.yaml`, `packages/css/recipes/bottom-sheet.css` ve registry wrapper.
+
+| Özellik | Kaynak Değeri | Uygulama | Durum |
+| :--- | :--- | :--- | :--- |
+| Backdrop | `bg.overlay` (`#00000074`), giriş `d6` + `enter`, çıkış `d4` + `exit` | `barrierColor = colors.bgOverlay`; süreler `d6`/`d4` eşleşir, ancak `showModalBottomSheet` barrier eğrisi Material varsayılanı `Curves.ease` kullanır; `enter`/`exit` eğri farkı Faz 4'e ertelendi | `Kısmi` |
+| Yüzey | `bg.layer-floating`, üst köşe `r6 = 24 px` | `Material(color: colors.bgLayerFloating, shape: RoundedRectangleBorder(topRadius 24))` | `Eşleşti` |
+| Maksimum genişlik / yükseklik | 480 px; `min(0.9 × yükseklik, yükseklik − üst güvenli alan)` | `constraints: BoxConstraints(maxWidth: 480)`, `ConstrainedBox(maxHeight: min(...))`; atribütler `maxWidth`, `maxHeightFraction` ile override edilebilir | `Eşleşti` |
+| Giriş / çıkış hareketi | İçerik `d6` (300 ms) `enter-expressive`; çıkış `d4` (200 ms) `exit` | `AnimationStyle(duration: d6, reverseDuration: d4, curve: enterExpressive, reverseCurve: exit)` | `Eşleşti` |
+| Header | Padding top 24, bottom 16; gap 8; sola hizalı veya ortalanmış | `Padding(top: 24, bottom: 16)`, `SizedBox(height: 8)`, `headerAlign`; header yoksa çakışmayı önlemek için kaynak ölçülerden türetilen üst boşluk (close için 24 + 28, handle için 16) | `Eşleşti` |
+| Title | `fg.neutral`, `t8` bold (22/30/700); close button varsa yan padding 16/56 veya 56/56 | `typography.sectionTitle`, `colors.fgNeutral`, padding kuralları birebir | `Eşleşti` |
+| Description | `fg.neutral-muted`, `t5` regular (16/22/400), yatay padding 16 | `typography.body`, `colors.fgNeutralMuted`, `EdgeInsets.symmetric(horizontal: 16)` | `Eşleşti` |
+| Body / scroll | Dikey scroll, yatay padding 16 | Header + body + footer tek `SingleChildScrollView` içinde, `ConstrainedBox(maxHeight)` ile sınırlanır; içerik kısaysa sheet içeriğe göre boyutlanır. Böylece küçük yükseklik ve klavye insetinde RenderFlex taşması oluşmaz; kaynakta header/footer sabit kalırken burada gerektiğinde birlikte kayar | `Eşleşti (uyarlama)` |
+| Footer | Yatay padding 16, top 12, bottom 16 | `Padding(fromLTRB(16, 12, 16, 16))` | `Eşleşti` |
+| Handle | 36×4 px görsel, üstten 6 px, ortada, `palette.gray-400`; basılı/hover `palette.gray-500`, renk geçişi `d3`/`easing`; 44×44 hedef alan | 44×44 `Listener`/`MouseRegion` hedef alanı içinde üstten 6 px'te 36×4 `AnimatedContainer`; basılı/hover durumda `gray-500`, 150 ms `easing`; `showHandle` | `Eşleşti` |
+| Close button | Görsel 28×28 circle, hedef 44×44, üst 24 / sağ 16, `bg.neutral-weak` → basılı `bg.neutral-weak-pressed`, ikon 14 `fg.neutral`, görsel 28 px üzerinden basma ölçeği (`26/28`) | 44×44 `SeedPressSurface` (`pressedScale = 26/28`) içinde 28×28 `AnimatedContainer`; `Positioned(top: 16, right: 8)` görsel konumu 24/16'ya denk gelir; `Icons.close(14)`; basılı renk `onPressStateChanged` ile sürülür | `Eşleşti` |
+| Kapatma davranışları | Backdrop dokunuşu, aşağı sürükleme, Escape, close button | `isDismissible`, `enableDrag`, `showModalBottomSheet` route davranışları; `showCloseButton` | `Eşleşti` |
+| Güvenli alanlar / klavye | Alt safe-area içerik altına eklenir; klavye açılınca yükseklik değişir | Alt `media.padding.bottom` yükseklik eklenir, `viewInsets.bottom` dış padding ve azaltılmış max yükseklik | `Eşleşti` |
+| Snap point'ler / scroll fog | Gelişmiş opsiyonel davranışlar | Uygulanmadı | `Ertelendi` |
+
+### 5.5 `SeedTheme`
+
+| Özellik | Uygulama | Durum |
+| :--- | :--- | :--- |
+| `ThemeData.splashFactory` | `NoSplash.splashFactory` | `Eşleşti` |
+| Splash / highlight / hover | Şeffaf | `Eşleşti` |
+| ThemeExtension kaydı | `SeedColors`, `SeedPalette`, `SeedRadii`, `SeedTypography` | `Eşleşti` |
+| TextTheme | design system semantic stillerinden türetilir, `fg.neutral` uygulanır | `Eşleşti` |
+| ColorScheme | design system tokenlarından türetilir | `Eşleşti` |
+| Açık / koyu tema | `SeedTheme.light()` / `SeedTheme.dark()`; `ThemeMode` geçişi example vitrininde | `Eşleşti` |
+
+## 6. Vitrin ve Doğrulama
+
+| Öğe | Uygulama | Durum |
+| :--- | :--- | :--- |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; disabled/loading/basma/tema/erişilebilirlik davranışları | `Eşleşti` |
+| Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
+| Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
+
+## 7. Kalan Eksikler (TBD) ve Faz 4 Kuyruğu
+
+| Öğe | Durum | Not |
+| :--- | :--- | :--- |
+| `SeedTextField` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `text-input.yaml` mevcut. |
+| `SeedBadge` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `badge.yaml` mevcut. |
+| `SeedChip` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `chip.yaml` mevcut. |
+| `SeedDialog` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `dialog.yaml` mevcut. |
+| Bottom sheet snap points / scroll fog | `Ertelendi` | Gelişmiş opsiyonel davranış; temel bottom sheet parity'si tamam. |
+| Backdrop `enter`/`exit` eğri parity'si | `Ertelendi` | `showModalBottomSheet` barrier eğrisi Material `Curves.ease`; süreler `d6`/`d4` eşleşir. Kaynak eğrileri için özel route Faz 4'e bırakıldı. |
+| Static typography ayrı API | `Ertelendi` | Kaynak static px değerleri tabloda bilinir; Flutter ölçeklemeyi `textScaler` ile yönettiği için ayrı alan açılmadı. |
+| Açık `TBD` token değeri | Yok | Kaynakta bulunamayan değer uydurulmadı. Plan şablonundaki soyut `press.scale` adı, gerçek kaynak `$scale.s95` + dinamik formülle eşlendi. |

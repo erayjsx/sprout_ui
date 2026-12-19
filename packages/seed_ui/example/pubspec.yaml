@@ -1,0 +1,17 @@
+name: seed_ui_example
+description: Interactive showcase for the seed_ui Flutter package.
+publish_to: none
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.47.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  seed_ui:
+    path: ..
+
+flutter:
+  uses-material-design: true
