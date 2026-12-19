@@ -602,6 +602,30 @@ class ShowcasePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _SectionCard(
+              title: 'Progress circle',
+              child: Wrap(
+                spacing: 16,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: const <Widget>[
+                  SeedProgressCircle(value: 0, semanticLabel: 'Zero progress'),
+                  SeedProgressCircle(value: 35, semanticLabel: '35 percent'),
+                  SeedProgressCircle(
+                    value: 70,
+                    tone: SeedProgressCircleTone.brand,
+                    semanticLabel: '70 percent',
+                  ),
+                  SeedProgressCircle(
+                    value: 100,
+                    size: SeedProgressCircleSize.size24,
+                    tone: SeedProgressCircleTone.brand,
+                    semanticLabel: 'Complete',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
               title: 'Color tokens',
               child: Wrap(
                 spacing: 8,

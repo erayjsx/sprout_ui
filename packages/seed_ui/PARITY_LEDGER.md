@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar`, `SeedSwitch` ve `SeedCheckbox` tamamlandı; `SeedRadio`, `SeedCallout`, `SeedSnackbar`, `SeedProgressCircle` sırada.
+- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar`, `SeedSwitch`, `SeedCheckbox` ve `SeedProgressCircle` tamamlandı; `SeedRadio`, `SeedCallout`, `SeedSnackbar`, `SeedMenuSheet` sırada.
 
 ## Durum Lejantı
 
@@ -655,13 +655,28 @@ Kaynak: `packages/rootage/components/checkbox.yaml`, `checkmark.yaml`, `packages
 
 `SeedCheckbox` API'si: `checked`, `defaultChecked`, `indeterminate`, `onChanged`, `label`/`child`, `variant`, `tone`, `size`, `weight`, `enabled`, `invalid`, `required`, `focusNode`, `autofocus`, `semanticLabel`, `semanticHint`; bağımsız `SeedCheckmark` sunum bileşeni de dışa açılır. Not: focus ring her odakta gösterilir (`focus-visible` ayrımı yok); `invalid` yalnız semantik doğrulama sağlar (kaynak CSS'te görsel invalid kuralı yok). Testler: `test/seed_checkbox_test.dart`.
 
+### 5.14 `SeedProgressCircle`
+
+Kaynak: `packages/rootage/components/progress-circle.yaml`, `packages/css/recipes/progress-circle.css`, React LoadingIndicator/ProgressCircle kaynakları ve `docs/content/components/progress-circle.mdx`.
+
+| Özellik | Kaynak Değeri | Uygulama | Durum |
+| :--- | :--- | :--- | :--- |
+| Boyutlar | `size40` = 40 px / kalınlık 5 px (varsayılan); `size24` = 24 px / kalınlık 3 px | `SeedProgressCircleSize.size40`/`size24`, `CustomPainter` merkezli stroke yarıçapı `size / 2 - thickness / 2` | `Eşleşti` |
+| Tonlar | neutral: track `bg.neutral-weak-alpha` + range `palette.gray-500`; brand: `palette.carrot-200` + `bg.brand-solid`; staticWhite: `palette.static-white-alpha-300` + `palette.static-white` | `SeedProgressCircleTone.neutral` (varsayılan) / `brand` / `staticWhite`; `trackColor`/`rangeColor` override | `Eşleşti` |
+| Determinant değer | `value`, `minValue`, `maxValue`; yüzde 0–100 aralığına kenetlenir | `value != null`; yüzde `(value - min) / (max - min) * 100` clamp; `value == null` belirsiz mod | `Eşleşti` |
+| Determinant hareket | `d6` (300 ms) + `enter` eğrisi; range üstten başlar saat yönünde dolar; `value == 0` iken range gizli | `TweenAnimationBuilder` 300 ms / `SeedMotion.enter`, `drawArc` `-π/2` başlangıç, `StrokeCap.round` | `Eşleşti` |
+| Belirsiz hareket | 1.2 s sonsuz dönüş `cubic-bezier(0.35,0.25,0.65,0.75)`; head `cubic-bezier(0.35,0,0.65,1)`, tail `cubic-bezier(0.35,0,0.65,0.6)`, kaynak keyframe kırılımları | `AnimationController` repeat 1200 ms, `Transform.rotate` + `drawArc` head/tail eğrileri (1/3, 3/4 kırılımları) | `Eşleşti` |
+| Erişilebilirlik | `aria-valuetext` eşdeğeri | `Semantics(label, value: "loading..." veya "<percent> percent")`; görsel `ExcludeSemantics` | `Eşleşti (uyarlama)` |
+
+Not: `LoadingIndicator` kaynakta `ProgressCircle` üzerine kurulu ayrı bir kompozisyon sarmalayıcısıdır; bu turda yalnız `SeedProgressCircle` eklendi. Flutter semantiğinde ayrı progressbar rolü/min-max metadata'sı yoktur. Testler: `test/seed_progress_circle_test.dart`.
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar, SeedSwitch ve SeedCheckbox örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar, SeedSwitch, SeedCheckbox ve SeedProgressCircle örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark` | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark`; `test/seed_progress_circle_test.dart`: `SeedProgressCircle` | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 
