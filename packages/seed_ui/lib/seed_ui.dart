@@ -21,6 +21,7 @@ export 'src/widgets/seed_divider.dart';
 export 'src/widgets/seed_press_surface.dart';
 export 'src/widgets/seed_progress_circle.dart';
 export 'src/widgets/seed_radio.dart';
+export 'src/widgets/seed_snackbar.dart';
 export 'src/widgets/seed_switch.dart';
 export 'src/widgets/seed_text_field.dart';
 

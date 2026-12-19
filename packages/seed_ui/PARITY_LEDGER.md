@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar`, `SeedSwitch`, `SeedCheckbox`, `SeedProgressCircle`, `SeedRadio` ve `SeedCallout` tamamlandı; `SeedSnackbar`, `SeedMenuSheet` sırada.
+- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar`, `SeedSwitch`, `SeedCheckbox`, `SeedProgressCircle`, `SeedRadio`, `SeedCallout` ve `SeedSnackbar` tamamlandı; `SeedMenuSheet` sırada.
 
 ## Durum Lejantı
 
@@ -703,13 +703,27 @@ Kaynak: `packages/rootage/components/callout.yaml` (ve ilgili close button spec'
 
 Not: `SeedCallout` kaynak slot'larını (`title`, `description`, `content`/`child`, `prefixIcon`, `linkLabel`, `suffixIcon`, close ikonu) ve tone/variant durumlarını destekler; hover→pressed renk geçişi kökte ayrıca uygulanmadı (basma durumu vardır), kontrollü açık/kapalı prop'u yoktur. Testler: `test/seed_callout_test.dart`.
 
+### 5.17 `SeedSnackbar`
+
+Kaynak: `packages/rootage/components/snackbar.yaml` (ve close button spec'i), `packages/css/recipes/snackbar.css`, React Snackbar kaynakları, `docs/content/components/snackbar.mdx`. Varyantlar: `default`, `positive`, `critical`; stratejiler: `immediate`, `queued`.
+
+| Özellik | Kaynak Değeri | Uygulama | Durum |
+| :--- | :--- | :--- | :--- |
+| Kök | zemin `bg.neutral-solid`, radius `r2` (8), min yükseklik 44 px, max genişlik 464 px, paddingX 10 px; giriş opacity 0 / scale 0.8 / `d3` (150 ms) / `enter`; çıkış opacity 0 / scale 0.8 / `d2` (100 ms) / `exit` | `SeedSnackbar` `Material`/`Container` + `AnimationController` 150/100 ms, `SeedMotion.enter`/`exit`, scale 0.8→1 ve opacity; azaltılmış harekette animasyon atlanır | `Eşleşti` |
+| İçerik | paddingX 6 px, gap 10 px; mesaj `fg.on-neutral-solid` 14/19 regular; aksiyon `fg.brand` 14/19 bold, hedef paddingX 8 px / min yükseklik 44 px, focus radius `r1` (4) | `Padding(horizontal: 6)`, `Row(gap: 10)`, `SeedTypography.fromScale(4, weight: regular/bold)`, aksiyon `SeedPressSurface`/`InkWell` 44 px hedef | `Eşleşti` |
+| Prefix ikon | 24×24 px, sağ padding 2 px; positive `fg.positive` + check; critical `fg.critical` + error; default özel slot veya gizli | `IconTheme` 24 px; `Icons.check_circle`/`Icons.error` (design system SVG karşılıklarına yaklaşım) | `Eşleşti (uyarlama)` |
+| Bölge | safe-area uyumlu sol/sağ/alt + 8 px padding, alt merkez hizalama, offset geçişi `d4` (200 ms) `easing` | `SeedSnackbarRegion` `MediaQuery` safe-area + 8 px; `AnimatedSlide`/offset `d4` `easing` | `Eşleşti` |
+| Zamanlama / etkileşim | otomatik kapanma varsayılan 4000 ms, remove delay 200 ms; hover/basılı tutma/odakta duraklama; aksiyon tıklaması kapatır; ekran okuyucu için gizli kapatma butonu (varsayılan `닫기`); live-region semantiği | `timeout`, `removeDelay`, `pauseOnInteraction`, `SeedSnackbarController.dismiss`, `SeedSnackbarStrategy`, `showSeedSnackbar` overlay yöneticisi, `Semantics(liveRegion: true)` | `Eşleşti` |
+
+`SeedSnackbar` API'si: `message`, `variant`, `prefixIcon`, `actionLabel`, `onAction`, `timeout`, `removeDelay`, `pauseOnInteraction`, `closeButtonLabel`, `semanticLabel`, `onClose`, `controller`; `SeedSnackbarRegion` (`child`, `offset`); `showSeedSnackbar(...)` yardımcısı (`strategy`, `useRootOverlay`, `onClose`, `timeout` vb.). Ertelenen kapsam: `SnackbarAvoidOverlap` çakışma takibi (bölge açık `offset` ile konumlanır), React kalıcı sağlayıcı bağlamı ve ayrı `:focus-visible` sezgisi. Testler: `test/seed_snackbar_test.dart`.
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar, SeedSwitch, SeedCheckbox, SeedProgressCircle, SeedRadio ve SeedCallout örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar, SeedSwitch, SeedCheckbox, SeedProgressCircle, SeedRadio, SeedCallout ve SeedSnackbar örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark`; `test/seed_progress_circle_test.dart`: `SeedProgressCircle`; `test/seed_radio_test.dart`: `SeedRadio`/`SeedRadioGroup`/`SeedRadiomark`; `test/seed_callout_test.dart`: `SeedCallout` | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark`; `test/seed_progress_circle_test.dart`: `SeedProgressCircle`; `test/seed_radio_test.dart`: `SeedRadio`/`SeedRadioGroup`/`SeedRadiomark`; `test/seed_callout_test.dart`: `SeedCallout`; `test/seed_snackbar_test.dart`: `SeedSnackbar`/`SeedSnackbarRegion`/`showSeedSnackbar` | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 

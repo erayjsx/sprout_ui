@@ -688,6 +688,40 @@ class ShowcasePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _SectionCard(
+              title: 'Snackbar',
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: <Widget>[
+                  SeedButton(
+                    label: 'Show snackbar',
+                    variant: SeedButtonVariant.neutralSolid,
+                    onPressed: () {
+                      showSeedSnackbar(
+                        context: context,
+                        message: 'Profile saved',
+                        variant: SeedSnackbarVariant.positive,
+                        actionLabel: 'Undo',
+                        onAction: () {},
+                      );
+                    },
+                  ),
+                  SeedButton(
+                    label: 'Show error',
+                    variant: SeedButtonVariant.criticalSolid,
+                    onPressed: () {
+                      showSeedSnackbar(
+                        context: context,
+                        message: 'Could not update settings',
+                        variant: SeedSnackbarVariant.critical,
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
               title: 'Color tokens',
               child: Wrap(
                 spacing: 8,
