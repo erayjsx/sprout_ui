@@ -294,6 +294,75 @@ void main() {
       expect(tester.getSize(find.byType(Icon)), const Size(14, 14));
     });
 
+    testWidgets('sizes prefix and action icons from slot metrics by default',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedBadge(
+            label: 'New',
+            prefix: Icon(Icons.star_outline),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(Icon)), const Size(12, 12));
+      final IconTheme prefixTheme = tester.widget<IconTheme>(
+        find
+            .ancestor(
+              of: find.byType(Icon),
+              matching: find.byType(IconTheme),
+            )
+            .first,
+      );
+      expect(prefixTheme.data.size, 12);
+      expect(prefixTheme.data.color, SeedColors.light.fgOnNeutralSolid);
+      expect(
+        tester.getTopLeft(find.text('New')).dx -
+            tester.getTopRight(find.byType(Icon)).dx,
+        closeTo(2, 0.01),
+      );
+
+      await tester.pumpWidget(
+        _host(
+          const SeedBadge(
+            label: 'Large',
+            size: SeedBadgeSize.large,
+            prefix: Icon(Icons.star_outline),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(Icon)), const Size(14, 14));
+      expect(
+        tester.getTopLeft(find.text('Large')).dx -
+            tester.getTopRight(find.byType(Icon)).dx,
+        closeTo(2, 0.01),
+      );
+
+      await tester.pumpWidget(
+        _host(
+          SeedBadge(
+            label: 'Help',
+            action: const Icon(Icons.help),
+            onAction: () {},
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byType(Icon)), const Size(12, 12));
+      final IconTheme actionTheme = tester.widget<IconTheme>(
+        find
+            .ancestor(
+              of: find.byType(Icon),
+              matching: find.byType(IconTheme),
+            )
+            .first,
+      );
+      expect(actionTheme.data.size, 12);
+      expect(
+        tester.getTopLeft(find.byType(Icon)).dx -
+            tester.getTopRight(find.text('Help')).dx,
+        closeTo(2, 0.01),
+      );
+    });
+
     testWidgets('renders the action after the label',
         (WidgetTester tester) async {
       var taps = 0;

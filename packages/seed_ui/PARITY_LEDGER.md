@@ -545,7 +545,7 @@ Kaynak: `packages/rootage/components/badge.yaml`, `packages/css/recipes/badge.cs
 | `outline` (neutral) | şeffaf | `fg.neutral-muted` | 1 px `stroke.neutral-weak` | bold (700) | `Eşleşti` |
 | `outline` (diğer tonlar) | şeffaf | `fg.<tone>` | 1 px `stroke.<tone>-weak` | bold (700) | `Eşleşti` |
 
-Notlar: Outline kenarlığı, kaynak CSS `box-shadow: inset` davranışına uygun olarak layout boyutunu değiştirmeyen `foregroundDecoration` ile çizilir. Prefix ve action slot'ları kaynak dokümandaki ayrı seçenekler olduğu için birlikte verilemez (assert). `action` yalnız `onAction` verildiğinde `SeedPressSurface` ile tıklanabilir olur (NoSplash + basma ölçeği). Kaynakta disabled durum tanımlı değildir. Kök CSS `overflow: hidden` ayrıca uygulanmadı. Testler: `test/seed_badge_test.dart`.
+Notlar: Outline kenarlığı, kaynak CSS `box-shadow: inset` davranışına uygun olarak layout boyutunu değiştirmeyen `foregroundDecoration` ile çizilir. Prefix ve action slot'ları kaynak dokümandaki ayrı seçenekler olduğu için birlikte verilemez (assert). `action` yalnız `onAction` verildiğinde `SeedPressSurface` ile tıklanabilir olur (NoSplash + basma ölçeği). Kaynakta disabled durum tanımlı değildir. Prefix/action ikonlarına `IconThemeData.size` ile slot boyutu (12/14 px) verilir; varsayılan 24 px ikon taşması engellenir. Kök CSS `overflow: hidden` ayrıca uygulanmadı. Testler: `test/seed_badge_test.dart`.
 
 ### 5.8 `SeedChip`
 

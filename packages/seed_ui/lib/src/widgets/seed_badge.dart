@@ -75,7 +75,10 @@ class SeedBadge extends StatelessWidget {
           height: metrics.prefixSize,
           child: Center(
             child: IconTheme(
-              data: IconThemeData(color: palette.contentColor),
+              data: IconThemeData(
+                color: palette.contentColor,
+                size: metrics.prefixSize,
+              ),
               child: prefixValue,
             ),
           ),
@@ -91,16 +94,23 @@ class SeedBadge extends StatelessWidget {
           width: metrics.actionSize,
           height: metrics.actionSize,
           child: Center(
-            child: onAction == null
-                ? actionValue
-                : SeedPressSurface(
-                    onTap: onAction,
-                    enabled: true,
-                    isButton: true,
-                    minWidth: metrics.actionSize,
-                    minHeight: metrics.actionSize,
-                    child: actionValue,
-                  ),
+            child: IconTheme(
+              data: IconThemeData(
+                color: palette.contentColor,
+                size: metrics.actionSize,
+              ),
+              child: onAction == null
+                  ? actionValue
+                  : SeedPressSurface(
+                      onTap: onAction,
+                      enabled: true,
+                      isButton: true,
+                      minWidth: metrics.actionSize,
+                      minHeight: metrics.actionSize,
+                      padding: EdgeInsets.zero,
+                      child: actionValue,
+                    ),
+            ),
           ),
         ),
       );
