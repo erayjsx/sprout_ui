@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0, Faz 1, Faz 2 ve Faz 3 tamamlandı. Faz 4 kuyruğunda `SeedTextField` tamamlandı; `SeedBadge`, `SeedChip`, `SeedDialog` sırada.
+- **Genel durum:** Faz 0, Faz 1, Faz 2 ve Faz 3 tamamlandı. Faz 4 kuyruğunda `SeedTextField` ve `SeedBadge` tamamlandı; `SeedChip`, `SeedDialog` sırada.
 
 ## Durum Lejantı
 
@@ -513,13 +513,32 @@ Multiline (`type=multiline`) kaynak değerleri: `large` min yükseklik 94 px + d
 
 `SeedTextField` API'si: `controller`, `initialValue`, `focusNode`, `onChanged`, `onSubmitted`, `onEditingComplete`, `onTap`, `onTapOutside`, `onClear`, `label`, `labelWeight`, `required`, `showRequiredIndicator`, `indicator`, `description`, `errorMessage`, `invalid`, `enabled`, `readOnly`, `placeholder`, `prefixIcon`, `prefix`, `suffixIcon`, `suffix`, `showClearButton`, `maxLength`, `hideCharacterCount`, `multiline`, `minLines`, `maxLines`, `obscureText`, `keyboardType`, `textInputAction`, `textCapitalization`, `inputFormatters`, `autocorrect`, `enableSuggestions`, `autofillHints`, `variant`, `size`, `semanticsLabel`, `textAlign`, `cursorColor`, `scrollPhysics`, `style`. Testler: `test/seed_text_field_test.dart`.
 
+### 5.7 `SeedBadge`
+
+Kaynak: `packages/rootage/components/badge.yaml`, `packages/css/recipes/badge.css`, React `Badge.tsx`. Varyantlar: `solid`, `outline`, `weak`; tonlar: `neutral`, `brand`, `informative`, `positive`, `warning`, `critical`; boyutlar: `medium`, `large`.
+
+| Boyut | Min yükseklik | Padding X / Y | Gap | Radius | Prefix/action ikon | Label | Durum |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `medium` | 20 px (`x5`) | 6 px (`x1_5`) / 2 px (`x0_5`) | 2 px (`x0_5`) | `r1` (4) | 12 px (`x3`) | t1 11/15 (`fromScale(1)`) | `Eşleşti` |
+| `large` | 24 px (`x6`) | 8 px (`x2`) / 4 px (`x1`) | 2 px (`x0_5`) | `r1_5` (6) | 14 px (`x3_5`) | t2 12/16 (`fromScale(2)`) | `Eşleşti` |
+
+| Varyant / Ton | Arka plan | İçerik | Kenarlık | Label ağırlığı | Durum |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `weak` (tüm tonlar) | `bg.<tone>-weak` | `fg.<tone>-contrast` | yok | medium (500) | `Eşleşti` |
+| `solid` (neutral) | `palette.gray-800` | `fg.on-neutral-solid` | yok | bold (700) | `Eşleşti` |
+| `solid` (diğer tonlar) | `bg.<tone>-solid` | `fg.on-<tone>-solid` | yok | bold (700) | `Eşleşti` |
+| `outline` (neutral) | şeffaf | `fg.neutral-muted` | 1 px `stroke.neutral-weak` | bold (700) | `Eşleşti` |
+| `outline` (diğer tonlar) | şeffaf | `fg.<tone>` | 1 px `stroke.<tone>-weak` | bold (700) | `Eşleşti` |
+
+Notlar: Outline kenarlığı, kaynak CSS `box-shadow: inset` davranışına uygun olarak layout boyutunu değiştirmeyen `foregroundDecoration` ile çizilir. Prefix ve action slot'ları kaynak dokümandaki ayrı seçenekler olduğu için birlikte verilemez (assert). `action` yalnız `onAction` verildiğinde `SeedPressSurface` ile tıklanabilir olur (NoSplash + basma ölçeği). Kaynakta disabled durum tanımlı değildir. Kök CSS `overflow: hidden` ayrıca uygulanmadı. Testler: `test/seed_badge_test.dart`.
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedTextField örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedTextField ve SeedBadge örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField` durumları/ölçüleri/etkileşimleri | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge` durumları/ölçüleri/renkleri | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 
@@ -528,7 +547,7 @@ Multiline (`type=multiline`) kaynak değerleri: `large` min yükseklik 94 px + d
 | Öğe | Durum | Not |
 | :--- | :--- | :--- |
 | `SeedTextField` | `Eşleşti` | Faz 4 ilk bileşen; ayrıntılar 5.6'da. Responsive size, AI Loading, auto-grow ve design system SVG ikon birebirliği ertelendi. |
-| `SeedBadge` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `badge.yaml` mevcut. |
+| `SeedBadge` | `Eşleşti` | Faz 4 ikinci bileşen; ayrıntılar 5.7'de. Kaynak doğrultusunda disabled durum yok. |
 | `SeedChip` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `chip.yaml` mevcut. |
 | `SeedDialog` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `dialog.yaml` mevcut. |
 | Bottom sheet snap points / scroll fog | `Ertelendi` | Gelişmiş opsiyonel davranış; temel bottom sheet parity'si tamam. |

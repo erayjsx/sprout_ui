@@ -300,6 +300,49 @@ class ShowcasePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _SectionCard(
+              title: 'Badges',
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  const SeedBadge(label: 'New'),
+                  const SeedBadge(
+                    label: 'Beta',
+                    tone: SeedBadgeTone.brand,
+                    variant: SeedBadgeVariant.weak,
+                  ),
+                  const SeedBadge(
+                    label: 'Info',
+                    tone: SeedBadgeTone.informative,
+                    variant: SeedBadgeVariant.outline,
+                  ),
+                  const SeedBadge(
+                    label: 'Done',
+                    tone: SeedBadgeTone.positive,
+                  ),
+                  const SeedBadge(
+                    label: 'Soon',
+                    tone: SeedBadgeTone.warning,
+                    variant: SeedBadgeVariant.weak,
+                  ),
+                  const SeedBadge(
+                    label: 'Failed',
+                    tone: SeedBadgeTone.critical,
+                    variant: SeedBadgeVariant.outline,
+                  ),
+                  const SeedBadge(
+                    label: 'Large',
+                    size: SeedBadgeSize.large,
+                    tone: SeedBadgeTone.brand,
+                    variant: SeedBadgeVariant.weak,
+                    prefix: Icon(Icons.star_outline),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
               title: 'Color tokens',
               child: Wrap(
                 spacing: 8,
