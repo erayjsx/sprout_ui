@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar`, `SeedSwitch`, `SeedCheckbox`, `SeedProgressCircle`, `SeedRadio`, `SeedCallout` ve `SeedSnackbar` tamamlandı; `SeedMenuSheet` sırada.
+- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar`, `SeedSwitch`, `SeedCheckbox`, `SeedProgressCircle`, `SeedRadio`, `SeedCallout`, `SeedSnackbar` ve `SeedMenuSheet` bileşenlerinin tamamı tamamlandı.
 
 ## Durum Lejantı
 
@@ -717,13 +717,30 @@ Kaynak: `packages/rootage/components/snackbar.yaml` (ve close button spec'i), `p
 
 `SeedSnackbar` API'si: `message`, `variant`, `prefixIcon`, `actionLabel`, `onAction`, `timeout`, `removeDelay`, `pauseOnInteraction`, `closeButtonLabel`, `semanticLabel`, `onClose`, `controller`; `SeedSnackbarRegion` (`child`, `offset`); `showSeedSnackbar(...)` yardımcısı (`strategy`, `useRootOverlay`, `onClose`, `timeout` vb.). Ertelenen kapsam: `SnackbarAvoidOverlap` çakışma takibi (bölge açık `offset` ile konumlanır), React kalıcı sağlayıcı bağlamı ve ayrı `:focus-visible` sezgisi. Testler: `test/seed_snackbar_test.dart`.
 
+### 5.18 `SeedMenuSheet`
+
+Kaynak: `packages/rootage/components/menu-sheet.yaml`, `menu-sheet-item.yaml`, `menu-sheet-close-button.yaml` (ve drawer/menu-item ortak token'ları), `packages/css/recipes/menu-sheet.css`, `menu-sheet-item.css`, `menu-sheet-close-button.css`, React MenuSheet kaynakları ve `docs/content/components/menu-sheet.mdx`.
+
+| Özellik | Kaynak Değeri | Uygulama | Durum |
+| :--- | :--- | :--- | :--- |
+| Backdrop | `bg.overlay` (`#00000074`); kaynak backdrop giriş/çıkış `d2`/`d2` | `showSeedMenuSheet` `showModalBottomSheet` barrier rengi `bgOverlay`; barrier ve sheet ortak rota animasyonu (`d6`/`d4`) kullanır; kaynak backdrop süresi farkı ertelendi | `Kısmi` |
+| Yüzey | `bg.layer-floating`, max genişlik 480 px, max yükseklik `min(0.9 × yükseklik, yükseklik − üst inset − klavye inset)`, paddingX 16 px, paddingTop 24 px (`x6`), paddingBottom 16 px + alt safe alan, üst köşe `r5` (20 px) | `SeedMenuSheet` `Material(color: bgLayerFloating)` + dairesel üst köşe 20; `maxWidth`/`maxHeightFraction` override; `d6` 300 ms `enterExpressive` giriş, `d4` 200 ms `exit` çıkış | `Eşleşti` |
+| Header | Ortalanmış; gap 4 px (`x1`), paddingBottom 16 px (`x4`); başlık `t6` 18/24 bold `fg.neutral`; açıklama `t4` 14/19 regular `fg.neutral-muted` | `Semantics(header: true)` başlık; `typography.buttonLarge`/`fromScale(3)` ve token renkleri; başlık/açıklama ortalı | `Eşleşti` |
+| Gruplar / liste | Liste gap 10 px (`x2_5`); grup radius `r4` (16); öğe ayırıcı 1 px `stroke.neutral-muted` (son hariç); ilk/son öğe dış köşeleri `r4` | `SeedMenuSheetGroup` `ClipRRect(r4)` + `Column`; `SeedMenuSheetItem` aralarında `Divider` 1 px `strokeNeutralMuted`; ilk/son öğelerde köşe kırpma | `Eşleşti` |
+| Öğe | Zemin `bg.neutral-weak` → basılı/hover `bg.neutral-weak-pressed`; min yükseklik 52 px; paddingX 16 px, paddingY 14 px; gap 14 px; içerik gap 2 px; prefix ikon 22 px tone rengi; başlık `t5` 16/22 regular (neutral `fg.neutral`, critical `fg.critical`); açıklama `t3` 13/18 medium `fg.neutral-subtle`; basma ölçeği yalnız içerikte (`scaleForSize`) | `SeedMenuSheetItem` `SeedPressSurface` + `scaleOnPress`/içerik ölçekleme; prefix ikon `IconTheme`; metin stilleri `t5`/`t3`; `tone` neutral/critical | `Eşleşti` |
+| Close button | Footer paddingTop 10 px; zemin `bg.neutral-weak` → pressed/hover `bg.neutral-weak-pressed`; min yükseklik 52 px; paddingX 20 px, paddingY 14 px; radius `r3` (12); etiket `t5` 16/22 medium `fg.neutral`; varsayılan görünür etiket `닫기`; kendi üzerinde basma ölçeği | `_SeedMenuSheetCloseButton` `SeedPressSurface`; footer yoksa ve `showCloseButton` true ise otomatik footer; `closeButtonLabel`, `closeButtonSemanticLabel`, `onClose` | `Eşleşti` |
+
+`SeedMenuSheet` API'si: `title`, `description`, `groups`, `labelAlign` (`left`/`center`), `showCloseButton` (varsayılan true), `closeButtonLabel` (`닫기`), `closeButtonSemanticLabel`, `onClose`, `footer`, `semanticLabel`, `maxWidth` (480), `maxHeightFraction` (0.9), `backgroundColor`. `SeedMenuSheetGroup({children, labelAlign})`; `SeedMenuSheetItem({label, description, prefixIcon, tone, labelAlign, onTap, enabled, selected, semanticLabel, focusNode, autofocus})`; `showSeedMenuSheet<T>({context, builder, ...})` aynı slot argümanlarıyla veya builder ile açma sağlar. Testler: `test/seed_menu_sheet_test.dart`.
+
+Ertelenen / uyarlama notları: `SeedMenuSheetItem` kaynak spec'inde suffix ikon veya görsel disabled/selected durumu tanımlı değildir; `enabled: false` `menu-item` içindeki `fgDisabled` token'ını kullanır, `selected` yalnız semantiktir. Öğe odak halkası `SeedPressSurface` ile 2 px dışarıda çizilir (kaynak inset 2 px outline yerine). design system SVG ikonları paketlenmedi; `prefixIcon` çağıran tarafından verilir. Header üst padding'i rootage/drawer CSS'ine göre 24 px'tir (drawer dışı CSS fallback 16 px).
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar, SeedSwitch, SeedCheckbox, SeedProgressCircle, SeedRadio, SeedCallout ve SeedSnackbar örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar, SeedSwitch, SeedCheckbox, SeedProgressCircle, SeedRadio, SeedCallout, SeedSnackbar ve SeedMenuSheet örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark`; `test/seed_progress_circle_test.dart`: `SeedProgressCircle`; `test/seed_radio_test.dart`: `SeedRadio`/`SeedRadioGroup`/`SeedRadiomark`; `test/seed_callout_test.dart`: `SeedCallout`; `test/seed_snackbar_test.dart`: `SeedSnackbar`/`SeedSnackbarRegion`/`showSeedSnackbar` | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark`; `test/seed_progress_circle_test.dart`: `SeedProgressCircle`; `test/seed_radio_test.dart`: `SeedRadio`/`SeedRadioGroup`/`SeedRadiomark`; `test/seed_callout_test.dart`: `SeedCallout`; `test/seed_snackbar_test.dart`: `SeedSnackbar`/`SeedSnackbarRegion`/`showSeedSnackbar`; `test/seed_menu_sheet_test.dart`: `SeedMenuSheet`/`SeedMenuSheetGroup`/`SeedMenuSheetItem`/`showSeedMenuSheet` | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 

@@ -722,6 +722,57 @@ class ShowcasePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _SectionCard(
+              title: 'Menu sheet',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  SeedButton(
+                    label: 'Open menu sheet',
+                    variant: SeedButtonVariant.neutralSolid,
+                    onPressed: () {
+                      showSeedMenuSheet<void>(
+                        context: context,
+                        title: 'Menu sheet',
+                        description: 'Choose an action from the list.',
+                        closeButtonLabel: 'Close',
+                        closeButtonSemanticLabel: 'Close menu',
+                        groups: <Widget>[
+                          SeedMenuSheetGroup(
+                            children: <Widget>[
+                              SeedMenuSheetItem(
+                                label: 'Share',
+                                description: 'Send this item to a friend',
+                                prefixIcon: const Icon(Icons.ios_share),
+                                onTap: () => Navigator.of(context).pop(),
+                              ),
+                              SeedMenuSheetItem(
+                                label: 'Copy link',
+                                description: 'Copy the link to clipboard',
+                                prefixIcon: const Icon(Icons.link),
+                                onTap: () => Navigator.of(context).pop(),
+                              ),
+                            ],
+                          ),
+                          SeedMenuSheetGroup(
+                            children: <Widget>[
+                              SeedMenuSheetItem(
+                                label: 'Delete',
+                                description: 'Remove this item permanently',
+                                prefixIcon: const Icon(Icons.delete_outline),
+                                tone: SeedMenuSheetTone.critical,
+                                onTap: () => Navigator.of(context).pop(),
+                              ),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
               title: 'Color tokens',
               child: Wrap(
                 spacing: 8,

@@ -18,6 +18,7 @@ export 'src/widgets/seed_card.dart';
 export 'src/widgets/seed_chip.dart';
 export 'src/widgets/seed_dialog.dart';
 export 'src/widgets/seed_divider.dart';
+export 'src/widgets/seed_menu_sheet.dart';
 export 'src/widgets/seed_press_surface.dart';
 export 'src/widgets/seed_progress_circle.dart';
 export 'src/widgets/seed_radio.dart';
