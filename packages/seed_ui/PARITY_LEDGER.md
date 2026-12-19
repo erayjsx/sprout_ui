@@ -394,8 +394,8 @@ Not: Kaynak `pressed-scale` transition'ı basma ve bırakmada aynı eğriyi kull
 | Özellik | Kaynak / Karar | Uygulama | Durum |
 | :--- | :--- | :--- | :--- |
 | Ripple | Material varsayılan ripple yasak; `NoSplash.splashFactory` | `InkWell.splashFactory = NoSplash.splashFactory`, tüm splash/highlight/hover/focus/overlay renkleri şeffaf | `Eşleşti` |
-| Basma ölçeği | Dinamik formül (2 px mesafe) | Basma anında `RenderBox.size` ölçülür, `scaleForSize` uygulanır; `pressedScale` ile override edilebilir | `Eşleşti` |
-| Basma / bırakma hareketi | `$duration.pressed-scale` 150 ms, `cubic-bezier(0,0,0.15,1)` | `SeedMotion.pressDown` / `pressRelease` + `pressCurve` / `releaseCurve` | `Eşleşti` |
+| Basma ölçeği | Dinamik formül (2 px mesafe) | Basma anında `RenderBox.size` ölçülür, `scaleForSize` uygulanır; `pressedScale` ile override edilebilir; `Listener` pointer down ile CSS `:active` gibi beklemesiz başlar | `Eşleşti` |
+| Basma / bırakma hareketi | `$duration.pressed-scale` 150 ms, `cubic-bezier(0,0,0.15,1)` | `SeedMotion.pressDown` / `pressRelease` + `pressCurve` / `releaseCurve`; pointer up/cancel veya gesture iptalinde bırakma animasyonu | `Eşleşti` |
 | Renk geçişi | `$duration.color-transition` (`d3`, 150 ms), `$timing-function.easing` | `AnimatedContainer` 150 ms / `SeedMotion.easing` | `Eşleşti` |
 | Kapalı / disabled | Ölçek ve tıklama yok | `enabled: false` veya callback yoksa `onTap` null, ölçek hedefi 1 | `Eşleşti` |
 | Azaltılmış hareket | `disableAnimations` | Ölçek 1, basılı renk hedefi yine çalışır | `Eşleşti` |

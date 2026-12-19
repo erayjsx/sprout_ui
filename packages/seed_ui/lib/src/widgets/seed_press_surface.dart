@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/seed_colors.dart';
@@ -57,6 +58,7 @@ class _SeedPressSurfaceState extends State<SeedPressSurface> {
   bool _pressed = false;
   bool _focused = false;
   double _targetScale = 1;
+  int? _activePointer;
 
   bool get _interactive =>
       widget.enabled && (widget.onTap != null || widget.onLongPress != null);
@@ -67,13 +69,11 @@ class _SeedPressSurfaceState extends State<SeedPressSurface> {
     if (!_interactive && _pressed) {
       _pressed = false;
       _targetScale = 1;
+      _activePointer = null;
     }
   }
 
-  void _handleTapDown(TapDownDetails details) {
-    if (!_interactive) {
-      return;
-    }
+  void _startPress() {
     double scale = 1;
     if (widget.scaleOnPress && !MediaQuery.disableAnimationsOf(context)) {
       if (widget.pressedScale != null) {
@@ -95,6 +95,33 @@ class _SeedPressSurfaceState extends State<SeedPressSurface> {
     if (!wasPressed) {
       widget.onPressStateChanged?.call(true);
     }
+  }
+
+  void _handlePointerDown(PointerDownEvent event) {
+    if (!_interactive || _activePointer != null) {
+      return;
+    }
+    if ((event.buttons & kPrimaryButton) == 0) {
+      return;
+    }
+    _activePointer = event.pointer;
+    _startPress();
+  }
+
+  void _handlePointerUp(PointerUpEvent event) {
+    if (_activePointer != event.pointer) {
+      return;
+    }
+    _activePointer = null;
+    _release();
+  }
+
+  void _handlePointerCancel(PointerCancelEvent event) {
+    if (_activePointer != event.pointer) {
+      return;
+    }
+    _activePointer = null;
+    _release();
   }
 
   void _release() {
@@ -141,37 +168,43 @@ class _SeedPressSurfaceState extends State<SeedPressSurface> {
         minHeight: widget.minHeight ?? 0,
       ),
       decoration: decoration,
-      child: Material(
-        type: MaterialType.transparency,
-        child: InkWell(
-          focusNode: widget.focusNode,
-          autofocus: widget.autofocus,
-          onTap: interactive ? widget.onTap : null,
-          onLongPress: interactive && widget.onLongPress != null
-              ? _handleLongPress
-              : null,
-          onTapDown: interactive ? _handleTapDown : null,
-          onTapUp: interactive ? (_) => _release() : null,
-          onTapCancel: interactive ? _release : null,
-          onFocusChange: (bool focused) {
-            if (_focused != focused) {
-              setState(() => _focused = focused);
-            }
-          },
-          splashFactory: NoSplash.splashFactory,
-          splashColor: Colors.transparent,
-          highlightColor: Colors.transparent,
-          hoverColor: Colors.transparent,
-          focusColor: Colors.transparent,
-          overlayColor: const WidgetStatePropertyAll<Color>(Colors.transparent),
-          mouseCursor: widget.cursor ??
-              (interactive
-                  ? SystemMouseCursors.click
-                  : SystemMouseCursors.basic),
-          borderRadius: widget.borderRadius,
-          child: Padding(
-            padding: widget.padding ?? EdgeInsets.zero,
-            child: widget.child,
+      child: Listener(
+        behavior: HitTestBehavior.opaque,
+        onPointerDown: _handlePointerDown,
+        onPointerUp: _handlePointerUp,
+        onPointerCancel: _handlePointerCancel,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            focusNode: widget.focusNode,
+            autofocus: widget.autofocus,
+            onTap: interactive ? widget.onTap : null,
+            onLongPress: interactive && widget.onLongPress != null
+                ? _handleLongPress
+                : null,
+            onTapUp: interactive ? (_) => _release() : null,
+            onTapCancel: interactive ? _release : null,
+            onFocusChange: (bool focused) {
+              if (_focused != focused) {
+                setState(() => _focused = focused);
+              }
+            },
+            splashFactory: NoSplash.splashFactory,
+            splashColor: Colors.transparent,
+            highlightColor: Colors.transparent,
+            hoverColor: Colors.transparent,
+            focusColor: Colors.transparent,
+            overlayColor:
+                const WidgetStatePropertyAll<Color>(Colors.transparent),
+            mouseCursor: widget.cursor ??
+                (interactive
+                    ? SystemMouseCursors.click
+                    : SystemMouseCursors.basic),
+            borderRadius: widget.borderRadius,
+            child: Padding(
+              padding: widget.padding ?? EdgeInsets.zero,
+              child: widget.child,
+            ),
           ),
         ),
       ),

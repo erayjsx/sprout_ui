@@ -205,6 +205,38 @@ void main() {
       expect(tapped, isTrue);
     });
 
+    testWidgets('starts press scale immediately inside a scroll view',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: SeedTheme.light(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Column(
+                children: <Widget>[
+                  const SizedBox(height: 300),
+                  SeedPressSurface(
+                    onTap: () {},
+                    child: const SizedBox(width: 120, height: 48),
+                  ),
+                  const SizedBox(height: 900),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final TestGesture gesture = await tester
+          .startGesture(tester.getCenter(find.byType(SeedPressSurface)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 32));
+      expect(_surfaceScale(tester), lessThan(1));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(_surfaceScale(tester), closeTo(1, 0.0001));
+    });
+
     testWidgets('supports explicit pressed scale override',
         (WidgetTester tester) async {
       await tester.pumpWidget(
