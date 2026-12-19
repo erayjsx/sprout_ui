@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
 
+import 'more_components.dart';
+
 void main() {
   runApp(const SeedUiExampleApp());
 }
@@ -837,6 +839,7 @@ class ShowcasePage extends StatelessWidget {
                 ],
               ),
             ),
+            ...moreComponentSections(context),
           ],
         ),
       ),
