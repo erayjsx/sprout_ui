@@ -79,7 +79,7 @@ void main() {
       final SeedColors colors = _colors(tester);
       expect(const SeedAppBar(title: 'Title').preferredSize.height, 56);
       expect(tester.getSize(find.byType(SeedAppBar)), const Size(402, 80));
-      expect(_background(tester), colors.bgLayer);
+      expect(_background(tester), colors.bgNeutralWeak);
 
       final Text title = tester.widget<Text>(find.text('Title'));
       expect(title.style?.fontSize, 18);
@@ -265,7 +265,7 @@ void main() {
         ),
       );
       final SeedColors layerColors = _colors(tester);
-      expect(_background(tester), layerColors.bgLayer);
+      expect(_background(tester), layerColors.bgNeutralWeak);
       expect(tester.widget<Text>(find.text('Title')).style?.color,
           layerColors.fgNeutral);
       expect(tester.widget<Text>(find.text('Subtitle')).style?.color,
@@ -314,7 +314,7 @@ void main() {
         theme: SeedTheme.dark(),
       );
       final SeedColors colors = _colors(tester);
-      expect(_background(tester), colors.bgLayer);
+      expect(_background(tester), colors.bgNeutralWeak);
       expect(tester.widget<Text>(find.text('Title')).style?.color,
           colors.fgNeutral);
 
@@ -391,7 +391,7 @@ void main() {
         }),
       );
       expect(gradientFinder, findsNothing);
-      expect(_background(tester), _colors(tester).bgLayer);
+      expect(_background(tester), _colors(tester).bgNeutralWeak);
     });
   });
 
