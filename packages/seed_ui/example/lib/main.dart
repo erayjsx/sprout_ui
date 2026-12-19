@@ -343,6 +343,54 @@ class ShowcasePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _SectionCard(
+              title: 'Chips',
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  SeedChip(
+                    label: 'Chip',
+                    onPressed: () {},
+                  ),
+                  SeedChip(
+                    label: 'Selected',
+                    selected: true,
+                    onPressed: () {},
+                  ),
+                  SeedChip(
+                    label: 'Outline',
+                    variant: SeedChipVariant.outlineStrong,
+                    onPressed: () {},
+                  ),
+                  SeedChip(
+                    label: 'Filter',
+                    variant: SeedChipVariant.outlineWeak,
+                    selected: true,
+                    prefixIcon: const Icon(Icons.check),
+                    onPressed: () {},
+                  ),
+                  const SeedChip(label: 'Disabled', enabled: false),
+                  SeedChip(
+                    label: 'Large',
+                    size: SeedChipSize.large,
+                    prefixAvatar: const CircleAvatar(
+                      child: Text('S', style: TextStyle(fontSize: 12)),
+                    ),
+                    onPressed: () {},
+                  ),
+                  SeedChip(
+                    icon: const Icon(Icons.add),
+                    layout: SeedChipLayout.iconOnly,
+                    semanticLabel: 'Add chip',
+                    variant: SeedChipVariant.outlineStrong,
+                    onPressed: () {},
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
               title: 'Color tokens',
               child: Wrap(
                 spacing: 8,

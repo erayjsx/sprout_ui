@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0, Faz 1, Faz 2 ve Faz 3 tamamlandı. Faz 4 kuyruğunda `SeedTextField` ve `SeedBadge` tamamlandı; `SeedChip`, `SeedDialog` sırada.
+- **Genel durum:** Faz 0, Faz 1, Faz 2 ve Faz 3 tamamlandı. Faz 4 kuyruğunda `SeedTextField`, `SeedBadge` ve `SeedChip` tamamlandı; `SeedDialog` sırada.
 
 ## Durum Lejantı
 
@@ -532,13 +532,41 @@ Kaynak: `packages/rootage/components/badge.yaml`, `packages/css/recipes/badge.cs
 
 Notlar: Outline kenarlığı, kaynak CSS `box-shadow: inset` davranışına uygun olarak layout boyutunu değiştirmeyen `foregroundDecoration` ile çizilir. Prefix ve action slot'ları kaynak dokümandaki ayrı seçenekler olduğu için birlikte verilemez (assert). `action` yalnız `onAction` verildiğinde `SeedPressSurface` ile tıklanabilir olur (NoSplash + basma ölçeği). Kaynakta disabled durum tanımlı değildir. Kök CSS `overflow: hidden` ayrıca uygulanmadı. Testler: `test/seed_badge_test.dart`.
 
+### 5.8 `SeedChip`
+
+Kaynak: `packages/rootage/components/chip.yaml`, `packages/css/recipes/chip.css`, React `Chip` kaynakları. Varyantlar: `solid`, `outlineStrong`, `outlineWeak`; boyutlar: `small`, `medium`, `large`; layout: `withText`, `iconOnly`.
+
+| Boyut | Yükseklik | Root paddingX | Min genişlik (withText / iconOnly) | Prefix ikon | Suffix ikon | IconOnly ikon | Prefix avatar | Label | Durum |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `small` | 32 px (`x8`) | 6 px (`x1_5`) | 44 / 32 px | 14 px (`x3_5`) | 14 px (`x3_5`) | 14 px | 20 px (`x5`) | t4 14/19 medium (500) + yatay 6 px | `Eşleşti` |
+| `medium` | 36 px (`x9`) | 8 px (`x2`) | 48 px (`x12`) / 36 px (`x9`) | 16 px (`x4`) | 14 px | 16 px | 24 px (`x6`) | t4 14/19 medium + yatay 6 px | `Eşleşti` |
+| `large` | 40 px (`x10`) | 10 px (`x2_5`) | 52 px (`x13`) / 40 px (`x10`) | 16 px (`x4`) | 16 px | 16 px | 28 px (`x7`) | t4 14/19 medium + yatay 6 px | `Eşleşti` |
+
+| Varyant | Durum | Arka plan | İçerik | Kenarlık | Opacity | Durum |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `solid` | enabled / unselected | `bg.neutral-weak-alpha` | `fg.neutral` | yok | 1 | `Eşleşti` |
+| `solid` | pressed | `bg.neutral-weak-alpha-pressed` | değişmez | yok | 1 | `Eşleşti` |
+| `solid` | selected | `bg.neutral-solid` | `fg.on-neutral-solid` | yok | 1 | `Eşleşti` |
+| `solid` | selected + pressed | `bg.neutral-solid-pressed` | `fg.on-neutral-solid` | yok | 1 | `Eşleşti` |
+| `outlineStrong` | enabled / unselected | `bg.transparent` | `fg.neutral` | 1 px `stroke.neutral-weak` | 1 | `Eşleşti` |
+| `outlineStrong` | pressed | `bg.transparent-pressed` | değişmez | 1 px `stroke.neutral-weak` | 1 | `Eşleşti` |
+| `outlineStrong` | selected | `bg.neutral-solid` | `fg.on-neutral-solid` | 1 px `stroke.neutral-weak` | 1 | `Eşleşti` |
+| `outlineStrong` | selected + pressed | `bg.neutral-solid-pressed` | `fg.on-neutral-solid` | 1 px `stroke.neutral-weak` | 1 | `Eşleşti` |
+| `outlineWeak` | enabled / unselected | `bg.transparent` | `fg.neutral` | 1 px `stroke.neutral-weak` | 1 | `Eşleşti` |
+| `outlineWeak` | pressed | `bg.transparent-pressed` | değişmez | 1 px `stroke.neutral-weak` | 1 | `Eşleşti` |
+| `outlineWeak` | selected | `bg.neutral-weak` | `fg.neutral` | 1 px `stroke.neutral-contrast` | 1 | `Eşleşti` |
+| `outlineWeak` | selected + pressed | `bg.neutral-weak-pressed` | `fg.neutral` | 1 px `stroke.neutral-contrast` | 1 | `Eşleşti` |
+| tüm varyantlar | disabled | enabled rengi korunur | enabled içerik | enabled kenarlık | 0.5 | `Eşleşti` |
+
+Etkileşim: kök `SeedPressSurface` ile `NoSplash.splashFactory`, dinamik basma ölçeği (`scaleScope: self`), renk geçişi `d3`/`easing` ve odak halkası (2 px `stroke.focus-ring`, 2 px offset) kullanır; radius `full` (9999). Kenarlık `SeedPressSurface` foreground katmanında çizilir, layout boyutunu değiştirmez. `withText` ve `iconOnly` layout'ları otomatik seçilir; `label`/`child`, `prefixIcon`/`icon`, `prefixAvatar`, `suffixIcon` slot'ları desteklenir. `selected`, `enabled`, `onPressed`, `semanticLabel`, `focusNode`, `autofocus` API'si kaynak durumlarını karşılar. Testler: `test/seed_chip_test.dart`.
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedTextField ve SeedBadge örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedTextField, SeedBadge ve SeedChip örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge` durumları/ölçüleri/renkleri | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip` durumları/ölçüleri/renkleri | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 
@@ -548,7 +576,7 @@ Notlar: Outline kenarlığı, kaynak CSS `box-shadow: inset` davranışına uygu
 | :--- | :--- | :--- |
 | `SeedTextField` | `Eşleşti` | Faz 4 ilk bileşen; ayrıntılar 5.6'da. Responsive size, AI Loading, auto-grow ve design system SVG ikon birebirliği ertelendi. |
 | `SeedBadge` | `Eşleşti` | Faz 4 ikinci bileşen; ayrıntılar 5.7'de. Kaynak doğrultusunda disabled durum yok. |
-| `SeedChip` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `chip.yaml` mevcut. |
+| `SeedChip` | `Eşleşti` | Faz 4 üçüncü bileşen; ayrıntılar 5.8'de. Kaynak doğrultusunda selected/disabled/pressed durumları ve üç layout boyutu tamam. |
 | `SeedDialog` | `Ertelendi` | Faz 4 opsiyonel ikincil bileşen kuyruğu; bu teslimatta uygulanmadı. Kaynak `dialog.yaml` mevcut. |
 | Bottom sheet snap points / scroll fog | `Ertelendi` | Gelişmiş opsiyonel davranış; temel bottom sheet parity'si tamam. |
 | Backdrop `enter`/`exit` eğri parity'si | `Ertelendi` | `showModalBottomSheet` barrier eğrisi Material `Curves.ease`; süreler `d6`/`d4` eşleşir. Kaynak eğrileri için özel route Faz 4'e bırakıldı. |

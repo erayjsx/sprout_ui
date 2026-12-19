@@ -12,6 +12,7 @@ export 'src/widgets/seed_badge.dart';
 export 'src/widgets/seed_bottom_sheet.dart';
 export 'src/widgets/seed_button.dart';
 export 'src/widgets/seed_card.dart';
+export 'src/widgets/seed_chip.dart';
 export 'src/widgets/seed_press_surface.dart';
 export 'src/widgets/seed_text_field.dart';
 
