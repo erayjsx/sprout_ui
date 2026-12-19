@@ -8,6 +8,7 @@ export 'src/tokens/seed_colors.dart';
 export 'src/tokens/seed_motion.dart';
 export 'src/tokens/seed_radii.dart';
 export 'src/tokens/seed_typography.dart';
+export 'src/widgets/seed_app_bar.dart';
 export 'src/widgets/seed_avatar.dart';
 export 'src/widgets/seed_badge.dart';
 export 'src/widgets/seed_bottom_sheet.dart';

@@ -55,20 +55,15 @@ class ShowcasePage extends StatelessWidget {
     final SeedRadii radii = context.seedRadii;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Sprout UI',
-            style: typography.title.copyWith(color: colors.fgNeutral)),
-        backgroundColor: colors.bgLayer,
-        foregroundColor: colors.fgNeutral,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        surfaceTintColor: Colors.transparent,
+      appBar: SeedAppBar(
+        title: 'Sprout UI',
         actions: <Widget>[
-          IconButton(
-            tooltip: isDark ? 'Switch to light theme' : 'Switch to dark theme',
-            onPressed: onToggleTheme,
+          SeedAppBarIconButton(
             icon: Icon(
                 isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
+            semanticLabel:
+                isDark ? 'Switch to light theme' : 'Switch to dark theme',
+            onPressed: onToggleTheme,
           ),
         ],
       ),
