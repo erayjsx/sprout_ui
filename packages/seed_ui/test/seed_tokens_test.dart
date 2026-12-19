@@ -282,7 +282,7 @@ void main() {
       expect(theme.extension<SeedRadii>(), SeedRadii.standard);
       expect(theme.extension<SeedTypography>(), SeedTypography.standard);
       expect(theme.extension<SeedPalette>(), SeedPalette.light);
-      expect(theme.scaffoldBackgroundColor, SeedColors.light.bgLayerBasement);
+      expect(theme.scaffoldBackgroundColor, SeedColors.light.bgNeutralWeak);
       expect(theme.colorScheme.primary, SeedColors.light.bgBrandSolid);
       expect(theme.colorScheme.surface, SeedColors.light.bgLayer);
       expect(theme.textTheme.bodyMedium?.letterSpacing, 0);
@@ -295,7 +295,7 @@ void main() {
       expect(theme.brightness, Brightness.dark);
       expect(theme.extension<SeedColors>(), SeedColors.dark);
       expect(theme.extension<SeedPalette>(), SeedPalette.dark);
-      expect(theme.scaffoldBackgroundColor, SeedColors.dark.bgLayerBasement);
+      expect(theme.scaffoldBackgroundColor, SeedColors.dark.bgNeutralWeak);
       expect(SeedTheme.fromBrightness(Brightness.dark).brightness,
           Brightness.dark);
     });

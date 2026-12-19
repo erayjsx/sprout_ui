@@ -453,14 +453,14 @@ Kaynakta ayrı bir Card bileşeni/component spec'i yoktur. Plan kapsamındaki `S
 
 | Özellik | Kaynak Referansı | Varsayılan | Durum |
 | :--- | :--- | :--- | :--- |
-| Yüzey | `$color.bg.layer-default` (varsayılan katman yüzeyi) | `SeedColors.bgLayer` (light `#FFFFFF`, dark `#16171B`) | `Eşleşti` |
-| Basılı yüzey | `$color.bg.layer-default-pressed` | `SeedColors.bgLayerDefaultPressed` | `Eşleşti` |
+| Yüzey | Kullanıcı geri bildirimi: kart zemini Sheet/MenuSheet yüzeyiyle aynı token'ı kullanır (`$color.bg.layer-floating`) | `SeedColors.bgLayerFloating` (light `#FFFFFF`, dark `#1D2025`); sayfa zemini `bgNeutralWeak` (Sheet menü öğe zemini) üzerinde kontrast oluşturur | `Eşleşti (uyarlama)` |
+| Basılı yüzey | Sheet yüzey basılı zemini (`$color.bg.layer-floating-pressed`) | `SeedColors.bgLayerFloatingPressed` | `Eşleşti (uyarlama)` |
 | Kenarlık (varsayılan) | Kullanıcı geri bildirimi: varsayılan kart border'ı fazla belirgin; outline varyantlar hariç kaldırıldı | `borderWidth = 0`, varsayılan border yok; yalnız `borderWidth > 0` verilirse `borderColor` (varsayılan `strokeNeutralWeak`) foreground katmanında çizilir | `Eşleşti (uyarlama)` |
 | Köşe yarıçapı | `$radius.r4` (design system custom pressable card örneği `rounded-r4`) | 16 px | `Eşleşti` |
 | İç boşluk | `$dimension.x4` (`spacing-x.global-gutter`) | 16 px | `Eşleşti` |
 | Etkileşim | `SeedPressSurface`; `onTap`/`onLongPress` yoksa düz `Container` | Tıklanabilir kartta NoSplash, basılı renk, varsayılan ölçek açık (`scaleOnPress: true`, kapatılabilir) | `Eşleşti` |
 
-Not: Kaynak `scale-feedback` dokümanı, içinde eş düzeyde ayrı eylemler barındıran kartlarda tüm kartın ölçeklenmemesi gerektiğini söyler. `SeedCard.scaleOnPress: false` bu senaryo için sağlanmıştır. Kullanıcı geri bildirimiyle varsayılan kart border'ı kaldırıldı; `outline` varyantları (`SeedButton`, `SeedBadge`, `SeedChip`, `SeedTextField` outline) border'larını korur, `SeedCard` ise yalnız açıkça `borderWidth > 0` verilirse border çizer.
+Not: Kaynak `scale-feedback` dokümanı, içinde eş düzeyde ayrı eylemler barındıran kartlarda tüm kartın ölçeklenmemesi gerektiğini söyler. `SeedCard.scaleOnPress: false` bu senaryo için sağlanmıştır. Kullanıcı geri bildirimiyle varsayılan kart border'ı kaldırıldı; `outline` varyantları (`SeedButton`, `SeedBadge`, `SeedChip`, `SeedTextField` outline) border'larını korur, `SeedCard` ise yalnız açıkça `borderWidth > 0` verilirse border çizer. Kullanıcı geri bildirimiyle sayfa arkaplanı MenuSheet öğe zemini olan `bgNeutralWeak`, kart zemini ise Sheet/MenuSheet yüzeyi olan `bgLayerFloating` token'larına taşındı; böylece light tema `#F3F4F5` zemin + `#FFFFFF` kart, dark tema `#2B2E35` zemin + `#1D2025` kart kullanır.
 
 ### 5.4 `showSeedBottomSheet`
 
@@ -492,6 +492,7 @@ Kaynak: `packages/rootage/components/bottom-sheet.yaml`, `bottom-sheet-handle.ya
 | ThemeExtension kaydı | `SeedColors`, `SeedPalette`, `SeedRadii`, `SeedTypography` | `Eşleşti` |
 | TextTheme | design system semantic stillerinden türetilir, `fg.neutral` uygulanır | `Eşleşti` |
 | ColorScheme | design system tokenlarından türetilir | `Eşleşti` |
+| Scaffold zemini | Kullanıcı geri bildirimi: sayfa arkaplanı MenuSheet öğe zemini tokenı `$color.bg.neutral-weak` kullanır | `ThemeData.scaffoldBackgroundColor = SeedColors.bgNeutralWeak` (light `#F3F4F5`, dark `#2B2E35`); kart zemini `bgLayerFloating` ile eşleşir | `Eşleşti (uyarlama)` |
 | Açık / koyu tema | `SeedTheme.light()` / `SeedTheme.dark()`; `ThemeMode` geçişi example vitrininde | `Eşleşti` |
 
 ### 5.6 `SeedTextField`
