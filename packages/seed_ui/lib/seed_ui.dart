@@ -5,6 +5,7 @@ import 'src/tokens/seed_radii.dart';
 import 'src/tokens/seed_typography.dart';
 
 export 'src/tokens/seed_colors.dart';
+export 'src/tokens/seed_haptics.dart';
 export 'src/tokens/seed_motion.dart';
 export 'src/tokens/seed_radii.dart';
 export 'src/tokens/seed_typography.dart';

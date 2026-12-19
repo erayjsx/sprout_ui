@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/seed_colors.dart';
+import '../tokens/seed_haptics.dart';
 import '../tokens/seed_motion.dart';
 
 class SeedPressSurface extends StatefulWidget {
@@ -135,6 +136,11 @@ class _SeedPressSurfaceState extends State<SeedPressSurface> {
     widget.onPressStateChanged?.call(false);
   }
 
+  void _handleTap() {
+    SeedHaptics.tap();
+    widget.onTap?.call();
+  }
+
   void _handleLongPress() {
     _release();
     widget.onLongPress?.call();
@@ -178,7 +184,7 @@ class _SeedPressSurfaceState extends State<SeedPressSurface> {
           child: InkWell(
             focusNode: widget.focusNode,
             autofocus: widget.autofocus,
-            onTap: interactive ? widget.onTap : null,
+            onTap: interactive ? _handleTap : null,
             onLongPress: interactive && widget.onLongPress != null
                 ? _handleLongPress
                 : null,

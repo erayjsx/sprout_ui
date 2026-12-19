@@ -3,6 +3,7 @@ import 'package:flutter/services.dart'
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/seed_colors.dart';
+import '../tokens/seed_haptics.dart';
 import '../tokens/seed_motion.dart';
 import '../tokens/seed_radii.dart';
 import '../tokens/seed_typography.dart';
@@ -334,7 +335,12 @@ class _SeedTextFieldState extends State<SeedTextField> {
       onChanged: widget.onChanged,
       onSubmitted: widget.onSubmitted,
       onEditingComplete: widget.onEditingComplete,
-      onTap: widget.onTap,
+      onTap: () {
+        if (widget.enabled) {
+          SeedHaptics.tap();
+        }
+        widget.onTap?.call();
+      },
       onTapOutside: widget.onTapOutside,
       scrollPhysics: widget.scrollPhysics,
       cursorColor: widget.cursorColor,

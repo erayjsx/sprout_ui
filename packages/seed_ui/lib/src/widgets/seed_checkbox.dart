@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/seed_colors.dart';
+import '../tokens/seed_haptics.dart';
 import '../tokens/seed_motion.dart';
 import '../tokens/seed_radii.dart';
 import '../tokens/seed_typography.dart';
@@ -106,6 +107,7 @@ class _SeedCheckboxState extends State<SeedCheckbox> {
     if (!widget.enabled) {
       return;
     }
+    SeedHaptics.selection();
     final bool next = !_resolvedChecked;
     if (widget.checked == null) {
       setState(() {

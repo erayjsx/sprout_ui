@@ -387,6 +387,20 @@ Not: Kaynak `pressed-scale` transition'ı basma ve bırakmada aynı eğriyi kull
 | Azaltılmış hareket (`prefers-reduced-motion: reduce`) | Ölçek her zaman 1; renk geri bildirimi korunur | `MediaQuery.disableAnimationsOf(context)` true iken ölçek 1'e sabitlenir | `Eşleşti` |
 | Plan şablonu `press.scale` | Kaynakta birebir bu adla token yok | `$scale.s95` + dinamik formül ile eşlendi; `SeedMotion.pressScale = 0.95` | `Eşleşti` |
 
+### 4.4 Haptic Tokenları ve Dokunma Geri Bildirimi
+
+Kaynak: `packages/rootage/haptic.yaml`, `docs/content/foundations/feedback/haptic.mdx`.
+
+| Kaynak Token / Kural | Kaynak Değeri | Flutter Karşılığı | Durum |
+| :--- | :--- | :--- | :--- |
+| `$haptic.preset.selection` | `{ system: selection }` | `SeedHaptics.selection()` → `HapticFeedback.selectionClick()` | `Eşleşti` |
+| `$haptic.preset.success` | `{ system: success }` | `SeedHaptics.success()` → `HapticFeedback.successNotification()` | `Eşleşti` |
+| `$haptic.preset.error` | `{ system: error }` | `SeedHaptics.error()` → `HapticFeedback.errorNotification()` | `Eşleşti` |
+| `$haptic.primitive.*` (9 sharpness/intensity kombinasyonu) | `sharpness` 0.15/0.50/0.90, `intensity` 0.30/0.60/1.00 | Flutter `HapticFeedback` özel sharpness/intensity API'si sunmaz; native özel motor gerektirir, sistem presetleri kullanıldı | `Ertelendi` |
+| Tüm tıklamalara haptic (kullanıcı isteği) | Kaynak bileşenlerde zorunlu değil; foundation seçim/sonraki değer değişimi presetlerini tanımlar | `SeedPressSurface` tabanlı tüm buton/kart/chip/badge/menü/dialog/sheet/appbar/snackbar aksiyonları + callout linki + text field dokunuşu `SeedHaptics.tap()` (`HapticFeedback.lightImpact()`); checkbox, switch ve radio seçimleri `SeedHaptics.selection()` (`selectionClick`); disabled veya callback'siz kontroller sessiz; `SeedHaptics.enabled = false` global kapatma | `Eşleşti (uyarlama)` |
+
+`SeedHaptics` API'si: `enabled` (varsayılan `true`), `tap()`, `selection()`, `success()`, `error()`. Testler: `test/seed_haptics_test.dart`.
+
 ## 5. Bileşen Parity Durumu
 
 ### 5.1 `SeedPressSurface`
@@ -760,7 +774,7 @@ Uyarlama notları: Stackflow geçiş animasyonları / AppScreen katmanı bu widg
 | :--- | :--- | :--- |
 | Vitrin ekranı | `example/lib/main.dart`: SeedAppBar üst çubuğu, açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar, SeedSwitch, SeedCheckbox, SeedProgressCircle, SeedRadio, SeedCallout, SeedSnackbar ve SeedMenuSheet örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark`; `test/seed_progress_circle_test.dart`: `SeedProgressCircle`; `test/seed_radio_test.dart`: `SeedRadio`/`SeedRadioGroup`/`SeedRadiomark`; `test/seed_callout_test.dart`: `SeedCallout`; `test/seed_snackbar_test.dart`: `SeedSnackbar`/`SeedSnackbarRegion`/`showSeedSnackbar`; `test/seed_menu_sheet_test.dart`: `SeedMenuSheet`/`SeedMenuSheetGroup`/`SeedMenuSheetItem`/`showSeedMenuSheet`; `test/seed_app_bar_test.dart`: `SeedAppBar`/`SeedAppBarIconButton`/`SeedAppBarTextButton`/`SeedAppBarBackButton`/`SeedAppBarCloseButton` | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark`; `test/seed_progress_circle_test.dart`: `SeedProgressCircle`; `test/seed_radio_test.dart`: `SeedRadio`/`SeedRadioGroup`/`SeedRadiomark`; `test/seed_callout_test.dart`: `SeedCallout`; `test/seed_snackbar_test.dart`: `SeedSnackbar`/`SeedSnackbarRegion`/`showSeedSnackbar`; `test/seed_menu_sheet_test.dart`: `SeedMenuSheet`/`SeedMenuSheetGroup`/`SeedMenuSheetItem`/`showSeedMenuSheet`; `test/seed_app_bar_test.dart`: `SeedAppBar`/`SeedAppBarIconButton`/`SeedAppBarTextButton`/`SeedAppBarBackButton`/`SeedAppBarCloseButton`; `test/seed_haptics_test.dart`: `SeedHaptics` ve tıklama/seçim haptic kablolaması | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 

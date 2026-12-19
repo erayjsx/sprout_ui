@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/seed_colors.dart';
+import '../tokens/seed_haptics.dart';
 import '../tokens/seed_motion.dart';
 import '../tokens/seed_radii.dart';
 import '../tokens/seed_typography.dart';
@@ -487,6 +488,14 @@ class _SeedCalloutLinkState extends State<_SeedCalloutLink> {
     }
   }
 
+  void _handlePressed() {
+    if (widget.onPressed == null) {
+      return;
+    }
+    SeedHaptics.tap();
+    widget.onPressed!();
+  }
+
   @override
   Widget build(BuildContext context) {
     final SeedColors colors = SeedColors.of(context);
@@ -503,20 +512,20 @@ class _SeedCalloutLinkState extends State<_SeedCalloutLink> {
         actions: <Type, Action<Intent>>{
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (ActivateIntent intent) {
-              widget.onPressed?.call();
+              _handlePressed();
               return null;
             },
           ),
           ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
             onInvoke: (ButtonActivateIntent intent) {
-              widget.onPressed?.call();
+              _handlePressed();
               return null;
             },
           ),
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: widget.onPressed,
+          onTap: enabled ? _handlePressed : null,
           child: CustomPaint(
             foregroundPainter: _focused && enabled
                 ? _SeedCalloutFocusRingPainter(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/seed_colors.dart';
+import '../tokens/seed_haptics.dart';
 import '../tokens/seed_motion.dart';
 import '../tokens/seed_radii.dart';
 import '../tokens/seed_typography.dart';
@@ -378,7 +379,10 @@ class _SeedSnackbarState extends State<SeedSnackbar>
       container: true,
       button: true,
       label: widget.closeButtonLabel,
-      onTap: _dismiss,
+      onTap: () {
+        SeedHaptics.tap();
+        _dismiss();
+      },
       child: const SizedBox(
         width: _hiddenCloseSize,
         height: _hiddenCloseSize,
