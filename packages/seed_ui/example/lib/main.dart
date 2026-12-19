@@ -565,6 +565,43 @@ class ShowcasePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _SectionCard(
+              title: 'Checkbox',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const SeedCheckbox(
+                    label: 'Agree to terms',
+                    defaultChecked: true,
+                  ),
+                  const SizedBox(height: 12),
+                  const SeedCheckbox(
+                    label: 'Neutral brand',
+                    tone: SeedCheckboxTone.neutral,
+                    weight: SeedCheckboxWeight.bold,
+                    size: SeedCheckboxSize.large,
+                  ),
+                  const SizedBox(height: 12),
+                  const SeedCheckbox(
+                    label: 'Partially selected',
+                    indeterminate: true,
+                  ),
+                  const SizedBox(height: 12),
+                  const SeedCheckbox(
+                    label: 'Ghost option',
+                    variant: SeedCheckboxVariant.ghost,
+                    defaultChecked: true,
+                  ),
+                  const SizedBox(height: 12),
+                  const SeedCheckbox(
+                    label: 'Disabled',
+                    defaultChecked: true,
+                    enabled: false,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
               title: 'Color tokens',
               child: Wrap(
                 spacing: 8,

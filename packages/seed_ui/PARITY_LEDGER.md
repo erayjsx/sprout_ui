@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar` ve `SeedSwitch` tamamlandı; `SeedCheckbox` sırada.
+- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar`, `SeedSwitch` ve `SeedCheckbox` tamamlandı; `SeedRadio`, `SeedCallout`, `SeedSnackbar`, `SeedProgressCircle` sırada.
 
 ## Durum Lejantı
 
@@ -637,13 +637,31 @@ Hareket ve etkileşim: renk geçişi `d1` (50 ms) + 20 ms gecikme + `easing`; th
 
 Ertelenen switch kapsamı: React `required`/`invalid` prop'ları, gizli input event hook'ları ve CSS `--seed-switchmark-feedback-scale` override'ı.
 
+### 5.13 `SeedCheckbox`
+
+Kaynak: `packages/rootage/components/checkbox.yaml`, `checkmark.yaml`, `packages/css/recipes/checkbox.css`, `checkmark.css`, React Checkbox/Checkmark kaynakları. Varyantlar: `square`, `ghost`; tonlar: `brand` (varsayılan), `neutral`; boyutlar: `medium` (varsayılan), `large`; ağırlık: `regular` (varsayılan), `bold`.
+
+| Özellik | Kaynak Değeri | Uygulama | Durum |
+| :--- | :--- | :--- | :--- |
+| Kök | gap 8 px (`x2`); min yükseklik medium 32 px (`x8`), large 36 px (`x9`) | `gap 8`, `minHeight 32/36`; etiket üst margin 6.5/7 px, checkmark üst margin 6 px | `Eşleşti` |
+| Etiket | medium t4 14/19, large t5 16/22; regular 400 / bold 700; enabled `fg.neutral`, disabled `fg.disabled` | `SeedTypography.fromScale(4/5, weight: regular/bold)` + renk tokenları | `Eşleşti` |
+| Checkmark kutusu | 20×20 medium (`x5`), 24×24 large (`x6`); radius `r1` (4); unselected square 1 px `stroke.neutral-weak`; selected square border 0 | `Container` + `BoxDecoration`; selected border kaldırılır; checkbox CSS inset border davranışı | `Eşleşti` |
+| İkon boyutları | square 12/14 px; ghost 14/18 px; SVG checkmark/minus yolları 24×24 | `CustomPainter` kaynak SVG path'leri | `Eşleşti` |
+| Square renkleri | selected brand `bg.brand-solid` → pressed `bg.brand-solid-pressed`, ikon `fg.on-brand-solid`; selected neutral `bg.neutral-solid` → pressed `bg.neutral-solid-pressed`, ikon `fg.on-neutral-solid`; unselected şeffaf → pressed/hover `bg.transparent-pressed` | token eşlemesi birebir | `Eşleşti` |
+| Disabled square | zemin `bg.disabled`; seçili ikon `fg.disabled`; seçili değilse border `stroke.neutral-weak` | token eşlemesi | `Eşleşti` |
+| Ghost renkleri | unselected ikon `fg.placeholder`; selected brand `fg.brand`, selected neutral `fg.neutral`; disabled ikon `fg.disabled`; selected pressed/hover brand `palette.carrot-200`, neutral `palette.gray-200`; unselected pressed/hover `bg.transparent-pressed` | token eşlemesi | `Eşleşti` |
+| Basma / odak | dinamik basma ölçeği (22/24), `d3` 150 ms, renk `d3`/`easing`, basma `pressCurve`; focus ring 2 px `stroke.focus-ring` offset 2 | `SeedPressSurface` ile aynı fizik; `CustomPaint` focus ring; basılı/hover durumları | `Eşleşti` |
+| Erişilebilirlik | checkbox rolü, checked/mixed/disabled/invalid/required, klavye Space/Enter | `Semantics` checked, enabled, invalid, required; `FocusableActionDetector`; `onChanged` kontrollü/kontrolsüz; `indeterminate` | `Eşleşti` |
+
+`SeedCheckbox` API'si: `checked`, `defaultChecked`, `indeterminate`, `onChanged`, `label`/`child`, `variant`, `tone`, `size`, `weight`, `enabled`, `invalid`, `required`, `focusNode`, `autofocus`, `semanticLabel`, `semanticHint`; bağımsız `SeedCheckmark` sunum bileşeni de dışa açılır. Not: focus ring her odakta gösterilir (`focus-visible` ayrımı yok); `invalid` yalnız semantik doğrulama sağlar (kaynak CSS'te görsel invalid kuralı yok). Testler: `test/seed_checkbox_test.dart`.
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar ve SeedSwitch örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar, SeedSwitch ve SeedCheckbox örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark` | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark` | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 
