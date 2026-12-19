@@ -5,61 +5,73 @@ class SeedTypography extends ThemeExtension<SeedTypography> {
   const SeedTypography({
     this.screenTitle = const TextStyle(
       fontSize: 26,
+      letterSpacing: 0,
       height: 35 / 26,
       fontWeight: SeedTypography.bold,
     ),
     this.sectionTitle = const TextStyle(
       fontSize: 22,
+      letterSpacing: 0,
       height: 30 / 22,
       fontWeight: SeedTypography.bold,
     ),
     this.title = const TextStyle(
       fontSize: 16,
+      letterSpacing: 0,
       height: 22 / 16,
       fontWeight: SeedTypography.bold,
     ),
     this.articleBody = const TextStyle(
       fontSize: 16,
+      letterSpacing: 0,
       height: 24 / 16,
       fontWeight: SeedTypography.regular,
     ),
     this.articleNote = const TextStyle(
       fontSize: 14,
+      letterSpacing: 0,
       height: 22 / 14,
       fontWeight: SeedTypography.regular,
     ),
     this.body = const TextStyle(
       fontSize: 16,
+      letterSpacing: 0,
       height: 22 / 16,
       fontWeight: SeedTypography.regular,
     ),
     this.bodySmall = const TextStyle(
       fontSize: 14,
+      letterSpacing: 0,
       height: 19 / 14,
       fontWeight: SeedTypography.regular,
     ),
     this.label = const TextStyle(
       fontSize: 14,
+      letterSpacing: 0,
       height: 19 / 14,
       fontWeight: SeedTypography.medium,
     ),
     this.labelStrong = const TextStyle(
       fontSize: 14,
+      letterSpacing: 0,
       height: 19 / 14,
       fontWeight: SeedTypography.bold,
     ),
     this.caption = const TextStyle(
       fontSize: 13,
+      letterSpacing: 0,
       height: 18 / 13,
       fontWeight: SeedTypography.regular,
     ),
     this.buttonLarge = const TextStyle(
       fontSize: 18,
+      letterSpacing: 0,
       height: 24 / 18,
       fontWeight: SeedTypography.bold,
     ),
     this.buttonXSmall = const TextStyle(
       fontSize: 13,
+      letterSpacing: 0,
       height: 18 / 13,
       fontWeight: SeedTypography.bold,
     ),
@@ -111,6 +123,7 @@ class SeedTypography extends ThemeExtension<SeedTypography> {
     final double lineHeight = _lineHeights[scale - 1];
     return TextStyle(
       fontSize: fontSize,
+      letterSpacing: 0,
       height: lineHeight / fontSize,
       fontWeight: weight,
     );

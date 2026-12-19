@@ -165,6 +165,23 @@ void main() {
       expect(SeedTypography.regular, FontWeight.w400);
       expect(SeedTypography.medium, FontWeight.w500);
       expect(SeedTypography.bold, FontWeight.w700);
+      final Map<String, TextStyle> styles = <String, TextStyle>{
+        'screenTitle': typography.screenTitle,
+        'sectionTitle': typography.sectionTitle,
+        'title': typography.title,
+        'articleBody': typography.articleBody,
+        'articleNote': typography.articleNote,
+        'body': typography.body,
+        'bodySmall': typography.bodySmall,
+        'label': typography.label,
+        'labelStrong': typography.labelStrong,
+        'caption': typography.caption,
+        'buttonLarge': typography.buttonLarge,
+        'buttonXSmall': typography.buttonXSmall,
+      };
+      for (final MapEntry<String, TextStyle> entry in styles.entries) {
+        expect(entry.value.letterSpacing, 0, reason: entry.key);
+      }
     });
 
     test('fromScale covers t1 through t14', () {
@@ -172,9 +189,11 @@ void main() {
       expect(t1.fontSize, 11);
       expect(t1.height, closeTo(15 / 11, 0.000001));
       expect(t1.fontWeight, FontWeight.w400);
+      expect(t1.letterSpacing, 0);
       final TextStyle t14 =
           SeedTypography.fromScale(14, weight: SeedTypography.bold);
       expect(t14.fontSize, 48);
+      expect(t14.letterSpacing, 0);
       expect(t14.height, closeTo(60 / 48, 0.000001));
       expect(t14.fontWeight, FontWeight.w700);
       final TextStyle t5 =
@@ -266,6 +285,9 @@ void main() {
       expect(theme.scaffoldBackgroundColor, SeedColors.light.bgLayerBasement);
       expect(theme.colorScheme.primary, SeedColors.light.bgBrandSolid);
       expect(theme.colorScheme.surface, SeedColors.light.bgLayer);
+      expect(theme.textTheme.bodyMedium?.letterSpacing, 0);
+      expect(theme.textTheme.titleMedium?.letterSpacing, 0);
+      expect(theme.textTheme.labelLarge?.letterSpacing, 0);
     });
 
     test('builds dark theme with dark tokens', () {

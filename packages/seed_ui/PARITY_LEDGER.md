@@ -343,7 +343,7 @@ Kaynak `tN-static` ve `line-height-tN-static` tokenları 1x ölçekte aynı px d
 | `t6Bold` (`t6` + `t6` + bold; large button label) | `SeedTypography.buttonLarge` | 18 px / 24 px / 700 | `Eşleşti` |
 | `t3Bold` (`t3` + `t3` + bold; xsmall button label) | `SeedTypography.buttonXSmall` | 13 px / 18 px / 700 | `Eşleşti` |
 
-`SeedTypography.copyWith` ve `lerp` tüm semantic stil alanlarını destekler; testlerde doğrulandı. `t5.bold` → `SeedTypography.title` plan sözleşmesidir.
+`SeedTypography.copyWith` ve `lerp` tüm semantic stil alanlarını destekler; testlerde doğrulandı. `t5.bold` → `SeedTypography.title` plan sözleşmesidir. Tüm `SeedTypography` stilleri ve `fromScale` sonuçları `letterSpacing: 0` taşır; böylece Material varsayılan harf aralığı (ör. 0.25) miras alınmaz ve yazılar design system kaynağındaki gibi normal aralıkta durur.
 
 ## 4. Motion Tokenları
 
