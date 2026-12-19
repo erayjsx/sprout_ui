@@ -29,6 +29,10 @@ const double _closeButtonPaddingY = 14;
 const double _closeButtonContentHeight = 24;
 const double _dividerWidth = 1;
 const double _compactScrollThreshold = 220;
+const double _handleVisualWidth = 36;
+const double _handleVisualHeight = 4;
+const double _handleVisualTop = 6;
+const double _handleTargetSize = 44;
 
 enum SeedMenuSheetTone { neutral, critical }
 
@@ -41,6 +45,7 @@ Future<T?> showSeedMenuSheet<T>({
   String? description,
   List<Widget> groups = const <Widget>[],
   SeedMenuSheetLabelAlign labelAlign = SeedMenuSheetLabelAlign.left,
+  bool showHandle = false,
   bool showCloseButton = true,
   String closeButtonLabel = '닫기',
   String? closeButtonSemanticLabel,
@@ -91,6 +96,7 @@ Future<T?> showSeedMenuSheet<T>({
         description: description,
         groups: groups,
         labelAlign: labelAlign,
+        showHandle: showHandle,
         showCloseButton: showCloseButton,
         closeButtonLabel: closeButtonLabel,
         closeButtonSemanticLabel: closeButtonSemanticLabel,
@@ -112,6 +118,7 @@ class SeedMenuSheet extends StatelessWidget {
     this.description,
     this.groups = const <Widget>[],
     this.labelAlign = SeedMenuSheetLabelAlign.left,
+    this.showHandle = false,
     this.showCloseButton = true,
     this.closeButtonLabel = '닫기',
     this.closeButtonSemanticLabel,
@@ -128,6 +135,7 @@ class SeedMenuSheet extends StatelessWidget {
   final String? description;
   final List<Widget> groups;
   final SeedMenuSheetLabelAlign labelAlign;
+  final bool showHandle;
   final bool showCloseButton;
   final String closeButtonLabel;
   final String? closeButtonSemanticLabel;
@@ -259,6 +267,23 @@ class SeedMenuSheet extends StatelessWidget {
       );
     }
 
+    final Widget sheetBody = Padding(
+      padding: EdgeInsets.fromLTRB(
+        _contentPaddingX,
+        _contentPaddingTop,
+        _contentPaddingX,
+        _contentPaddingBottom + media.padding.bottom,
+      ),
+      child: Semantics(
+        container: true,
+        explicitChildNodes: true,
+        label: semanticLabel,
+        child: _SeedMenuSheetLabelAlignScope(
+          labelAlign: labelAlign,
+          child: content,
+        ),
+      ),
+    );
     final Widget sheet = Material(
       color: backgroundColor ?? colors.bgLayerFloating,
       clipBehavior: Clip.antiAlias,
@@ -267,22 +292,17 @@ class SeedMenuSheet extends StatelessWidget {
           top: Radius.circular(radii.r5),
         ),
       ),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          _contentPaddingX,
-          _contentPaddingTop,
-          _contentPaddingX,
-          _contentPaddingBottom + media.padding.bottom,
-        ),
-        child: Semantics(
-          container: true,
-          explicitChildNodes: true,
-          label: semanticLabel,
-          child: _SeedMenuSheetLabelAlignScope(
-            labelAlign: labelAlign,
-            child: content,
-          ),
-        ),
+      child: Stack(
+        children: <Widget>[
+          sheetBody,
+          if (showHandle)
+            const Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: Center(child: _SeedMenuSheetHandle()),
+            ),
+        ],
       ),
     );
 
@@ -298,6 +318,69 @@ class SeedMenuSheet extends StatelessWidget {
           maxHeight: resolvedMaxHeight,
         ),
         child: sheet,
+      ),
+    );
+  }
+}
+
+class _SeedMenuSheetHandle extends StatefulWidget {
+  const _SeedMenuSheetHandle();
+
+  @override
+  State<_SeedMenuSheetHandle> createState() => _SeedMenuSheetHandleState();
+}
+
+class _SeedMenuSheetHandleState extends State<_SeedMenuSheetHandle> {
+  bool _pressed = false;
+  bool _hovered = false;
+
+  void _setPressed(bool value) {
+    if (_pressed != value) {
+      setState(() => _pressed = value);
+    }
+  }
+
+  void _setHovered(bool value) {
+    if (_hovered != value) {
+      setState(() => _hovered = value);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final SeedColors colors = SeedColors.of(context);
+    final SeedRadii radii = SeedRadii.of(context);
+    final Color handleColor = (_pressed || _hovered)
+        ? colors.palette.gray500
+        : colors.palette.gray400;
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: (_) => _setPressed(true),
+      onPointerUp: (_) => _setPressed(false),
+      onPointerCancel: (_) => _setPressed(false),
+      child: MouseRegion(
+        onEnter: (_) => _setHovered(true),
+        onExit: (_) => _setHovered(false),
+        child: SizedBox(
+          width: _handleTargetSize,
+          height: _handleTargetSize,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(top: _handleVisualTop),
+              child: AnimatedContainer(
+                duration: SeedMotion.colorTransition,
+                curve: SeedMotion.easing,
+                width: _handleVisualWidth,
+                height: _handleVisualHeight,
+                decoration: BoxDecoration(
+                  color: handleColor,
+                  borderRadius: BorderRadius.circular(radii.full),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

@@ -734,6 +734,7 @@ class ShowcasePage extends StatelessWidget {
                         context: context,
                         title: 'Menu sheet',
                         description: 'Choose an action from the list.',
+                        showHandle: true,
                         closeButtonLabel: 'Close',
                         closeButtonSemanticLabel: 'Close menu',
                         groups: <Widget>[

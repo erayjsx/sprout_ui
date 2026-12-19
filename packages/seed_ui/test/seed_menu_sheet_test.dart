@@ -91,11 +91,13 @@ class _MenuSheetHost extends StatefulWidget {
     this.isDismissible = true,
     this.enableDrag = true,
     this.useBuilder = false,
+    this.showHandle = false,
   });
 
   final bool isDismissible;
   final bool enableDrag;
   final bool useBuilder;
+  final bool showHandle;
 
   @override
   State<_MenuSheetHost> createState() => _MenuSheetHostState();
@@ -131,6 +133,7 @@ class _MenuSheetHostState extends State<_MenuSheetHost> {
       description: 'Menu description',
       isDismissible: widget.isDismissible,
       enableDrag: widget.enableDrag,
+      showHandle: widget.showHandle,
       closeButtonLabel: 'Close',
       onClose: () => closeCalls++,
       groups: <Widget>[
@@ -312,6 +315,64 @@ void main() {
       await tester.tap(find.text('닫기'));
       await tester.pump();
       expect(closeCalls, 1);
+    });
+
+    testWidgets('supports bottom-sheet-style handle when showHandle is true',
+        (WidgetTester tester) async {
+      Finder handleBar(Color color) => find.byWidgetPredicate(
+            (Widget widget) =>
+                widget is AnimatedContainer &&
+                widget.decoration is BoxDecoration &&
+                (widget.decoration! as BoxDecoration).color == color,
+          );
+
+      await tester.pumpWidget(
+        _host(
+          const SeedMenuSheet(
+            title: 'No handle',
+            groups: <Widget>[
+              SeedMenuSheetGroup(
+                children: <Widget>[SeedMenuSheetItem(label: 'Action')],
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(handleBar(SeedColors.light.palette.gray400), findsNothing);
+
+      await tester.pumpWidget(
+        _host(
+          const SeedMenuSheet(
+            key: ValueKey<String>('with-handle'),
+            title: 'With handle',
+            showHandle: true,
+            groups: <Widget>[
+              SeedMenuSheetGroup(
+                children: <Widget>[SeedMenuSheetItem(label: 'Action')],
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final Finder handleFinder = handleBar(SeedColors.light.palette.gray400);
+      expect(handleFinder, findsOneWidget);
+      expect(tester.getSize(handleFinder), const Size(36, 4));
+      final Material material =
+          _sheetMaterial(tester, find.text('With handle'));
+      final Rect sheetRect = tester.getRect(find.byWidget(material));
+      final Rect barRect = tester.getRect(handleFinder);
+      expect(barRect.top - sheetRect.top, closeTo(6, 0.01));
+      expect(barRect.center.dx, closeTo(sheetRect.center.dx, 0.01));
+
+      final TestGesture gesture =
+          await tester.startGesture(tester.getCenter(handleFinder));
+      await tester.pump();
+      expect(handleBar(SeedColors.light.palette.gray500), findsOneWidget);
+      await gesture.cancel();
+      await tester.pumpAndSettle();
+      expect(handleFinder, findsOneWidget);
     });
 
     testWidgets('supports custom close label, hidden close button, and footer',
@@ -1114,6 +1175,28 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Menu title'), findsNothing);
       expect(await key.currentState!.result, 'edit');
+    });
+
+    testWidgets('showSeedMenuSheet passes showHandle to the sheet',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: SeedTheme.light(),
+          home: const _MenuSheetHost(showHandle: true),
+        ),
+      );
+      await tester.tap(find.text('Open menu'));
+      await tester.pumpAndSettle();
+      final Finder handleFinder = find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is AnimatedContainer &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration! as BoxDecoration).color ==
+                SeedColors.light.palette.gray400,
+      );
+      expect(handleFinder, findsOneWidget);
+      expect(tester.getSize(handleFinder), const Size(36, 4));
     });
 
     testWidgets('closes with close button callback and barrier tap',
