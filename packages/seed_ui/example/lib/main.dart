@@ -626,6 +626,29 @@ class ShowcasePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _SectionCard(
+              title: 'Radio',
+              child: const SeedRadioGroup(
+                defaultValue: 'weekly',
+                children: <Widget>[
+                  SeedRadio(value: 'daily', label: 'Daily'),
+                  SeedRadio(value: 'weekly', label: 'Weekly'),
+                  SeedRadio(
+                    value: 'monthly',
+                    label: 'Monthly',
+                    tone: SeedRadioTone.neutral,
+                    size: SeedRadioSize.large,
+                    weight: SeedRadioWeight.bold,
+                  ),
+                  SeedRadio(
+                    value: 'never',
+                    label: 'Never',
+                    disabled: true,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
               title: 'Color tokens',
               child: Wrap(
                 spacing: 8,

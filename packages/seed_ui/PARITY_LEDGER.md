@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar`, `SeedSwitch`, `SeedCheckbox` ve `SeedProgressCircle` tamamlandı; `SeedRadio`, `SeedCallout`, `SeedSnackbar`, `SeedMenuSheet` sırada.
+- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar`, `SeedSwitch`, `SeedCheckbox`, `SeedProgressCircle` ve `SeedRadio` tamamlandı; `SeedCallout`, `SeedSnackbar`, `SeedMenuSheet` sırada.
 
 ## Durum Lejantı
 
@@ -670,13 +670,31 @@ Kaynak: `packages/rootage/components/progress-circle.yaml`, `packages/css/recipe
 
 Not: `LoadingIndicator` kaynakta `ProgressCircle` üzerine kurulu ayrı bir kompozisyon sarmalayıcısıdır; bu turda yalnız `SeedProgressCircle` eklendi. Flutter semantiğinde ayrı progressbar rolü/min-max metadata'sı yoktur. Testler: `test/seed_progress_circle_test.dart`.
 
+### 5.15 `SeedRadio` / `SeedRadioGroup`
+
+Kaynak: `packages/rootage/components/radio-group.yaml`, `radio.yaml`, `radiomark.yaml`, `packages/css/recipes/radio-group.css`, `radio.css`, `radiomark.css`, React RadioGroup/Radio kaynakları. Tonlar: `brand` (varsayılan), `neutral`; boyutlar: `medium` (varsayılan), `large`; ağırlık: `regular` (varsayılan), `bold`.
+
+| Özellik | Kaynak Değeri | Uygulama | Durum |
+| :--- | :--- | :--- | :--- |
+| Grup kökü | Dikey kolon, gap 4 px (`x1`) | `SeedRadioGroup` `Column(spacing: 4)`; kontrollü `value`/`onValueChange`, kontrolsüz `defaultValue`, `disabled`, `invalid`, `semanticLabel`; grup disabled'i çocuklara miras kalır | `Eşleşti` |
+| Radio kökü | gap 8 px (`x2`); min yükseklik medium 32 px (`x8`), large 36 px (`x9`); mark üst margin 6 px | `SeedRadio` `Row` + `ConstrainedBox`; etiket üst margin 6.5/7 px | `Eşleşti` |
+| Etiket | medium t4 14/19, large t5 16/22; regular 400 / bold 700; `fg.neutral`, disabled `fg.disabled` | `SeedTypography.fromScale(4/5, weight: ...)` + token renkleri | `Eşleşti` |
+| Radiomark | 20×20 medium (`x5`), 24×24 large (`x6`); radius `full`; unselected 1 px `stroke.neutral-weak`; selected enabled border 0; ikon 8/10 px, disabled ikon 10/12 px; disabled unselected zemin `palette.gray-300`, disabled selected şeffaf + 1 px `palette.gray-300` | `SeedRadiomark` `CustomPainter`/decorated daire; ikon çapı boyut ve duruma göre | `Eşleşti` |
+| Renkler | selected brand `bg.brand-solid` → pressed `bg.brand-solid-pressed`, ikon `fg.on-brand-solid`; neutral `bg.neutral-solid` → pressed `bg.neutral-solid-pressed`, ikon `fg.on-neutral-solid`; enabled unselected hover/active `bg.transparent-pressed`; disabled ikon/border `palette.gray-300` | token eşlemesi birebir | `Eşleşti` |
+| Hareket / odak | renk `d3` (150 ms) + `easing`; basma ölçeği dinamik `22/24` (`0.9167`), `pressDown`/`pressCurve`; azaltılmış harekette ölçek yok; focus ring 2 px `stroke.focus-ring` offset 2 | radyo kökünde basma algılama, radiomark'ta `Transform.scale`; `CustomPaint` focus ring (renk geçişi anlık) | `Eşleşti (uyarlama)` |
+| Erişilebilirlik | checked, inMutuallyExclusiveGroup, disabled, hint, Space/Enter | `Semantics(checked, inMutuallyExclusiveGroup, enabled, hint, onTap)`; `FocusableActionDetector`; klavye Space/Enter | `Eşleşti` |
+
+`SeedRadioGroup` API'si: `value`, `defaultValue`, `onValueChange`, `disabled`, `invalid`, `semanticLabel`, `children`. `SeedRadio` API'si: grup içinde `value`; bağımsız `checked`/`onChanged` veya `defaultChecked`; `disabled`, `label`/`child`, `tone`, `size`, `weight`, `focusNode`, `autofocus`, `semanticLabel`, `semanticHint`; bağımsız `SeedRadiomark` sunum bileşeni. Testler: `test/seed_radio_test.dart`.
+
+Ertelenen radyo kapsamı: gizli native form input/submission, form-field header/footer sarmalayıcısı, ok tuşlarıyla roving navigasyon/type-ahead ve focus ring renk animasyonu.
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar, SeedSwitch, SeedCheckbox ve SeedProgressCircle örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar, SeedSwitch, SeedCheckbox, SeedProgressCircle ve SeedRadio örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark`; `test/seed_progress_circle_test.dart`: `SeedProgressCircle` | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark`; `test/seed_progress_circle_test.dart`: `SeedProgressCircle`; `test/seed_radio_test.dart`: `SeedRadio`/`SeedRadioGroup`/`SeedRadiomark` | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 
