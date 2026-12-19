@@ -46,9 +46,9 @@ class SeedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final SeedColors colors = SeedColors.of(context);
     final SeedRadii radii = SeedRadii.of(context);
-    final Color resolvedBackground = backgroundColor ?? colors.bgLayerFloating;
+    final Color resolvedBackground = backgroundColor ?? colors.bgNeutralWeak;
     final Color resolvedPressedBackground =
-        pressedBackgroundColor ?? colors.bgLayerFloatingPressed;
+        pressedBackgroundColor ?? colors.bgNeutralWeakPressed;
     final Color resolvedBorder = borderColor ?? colors.strokeNeutralWeak;
     final BorderRadius resolvedRadius =
         borderRadius ?? BorderRadius.circular(radii.r4);

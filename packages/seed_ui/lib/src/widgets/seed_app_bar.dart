@@ -77,7 +77,7 @@ class SeedAppBar extends StatelessWidget implements PreferredSizeWidget {
     final bool transparent = tone == SeedAppBarTone.transparent;
     final bool showGradient = transparent && gradient;
     final Color resolvedBackground = backgroundColor ??
-        (transparent ? colors.bgTransparent : colors.bgNeutralWeak);
+        (transparent ? colors.bgTransparent : colors.bgLayerFloating);
     final Color titleColor =
         transparent ? colors.palette.staticWhite : colors.fgNeutral;
     final Color subtitleColor =

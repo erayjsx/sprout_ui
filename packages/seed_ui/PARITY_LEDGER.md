@@ -453,14 +453,14 @@ Kaynakta ayrı bir Card bileşeni/component spec'i yoktur. Plan kapsamındaki `S
 
 | Özellik | Kaynak Referansı | Varsayılan | Durum |
 | :--- | :--- | :--- | :--- |
-| Yüzey | Kullanıcı geri bildirimi: kart zemini Sheet/MenuSheet yüzeyiyle aynı token'ı kullanır (`$color.bg.layer-floating`) | `SeedColors.bgLayerFloating` (light `#FFFFFF`, dark `#1D2025`); sayfa zemini `bgNeutralWeak` (Sheet menü öğe zemini) üzerinde kontrast oluşturur | `Eşleşti (uyarlama)` |
-| Basılı yüzey | Sheet yüzey basılı zemini (`$color.bg.layer-floating-pressed`) | `SeedColors.bgLayerFloatingPressed` | `Eşleşti (uyarlama)` |
+| Yüzey | Kullanıcı geri bildirimi: kart zemini MenuSheet öğe/group zeminiyle aynı token'ı kullanır (`$color.bg.neutral-weak`) | `SeedColors.bgNeutralWeak` (light `#F3F4F5`, dark `#2B2E35`); sayfa zemini `bgLayerFloating` üzerinde kontrast oluşturur | `Eşleşti (uyarlama)` |
+| Basılı yüzey | MenuSheet öğe basılı zemini (`$color.bg.neutral-weak-pressed`) | `SeedColors.bgNeutralWeakPressed` | `Eşleşti (uyarlama)` |
 | Kenarlık (varsayılan) | Kullanıcı geri bildirimi: varsayılan kart border'ı fazla belirgin; outline varyantlar hariç kaldırıldı | `borderWidth = 0`, varsayılan border yok; yalnız `borderWidth > 0` verilirse `borderColor` (varsayılan `strokeNeutralWeak`) foreground katmanında çizilir | `Eşleşti (uyarlama)` |
 | Köşe yarıçapı | `$radius.r4` (design system custom pressable card örneği `rounded-r4`) | 16 px | `Eşleşti` |
 | İç boşluk | `$dimension.x4` (`spacing-x.global-gutter`) | 16 px | `Eşleşti` |
 | Etkileşim | `SeedPressSurface`; `onTap`/`onLongPress` yoksa düz `Container` | Tıklanabilir kartta NoSplash, basılı renk, varsayılan ölçek açık (`scaleOnPress: true`, kapatılabilir) | `Eşleşti` |
 
-Not: Kaynak `scale-feedback` dokümanı, içinde eş düzeyde ayrı eylemler barındıran kartlarda tüm kartın ölçeklenmemesi gerektiğini söyler. `SeedCard.scaleOnPress: false` bu senaryo için sağlanmıştır. Kullanıcı geri bildirimiyle varsayılan kart border'ı kaldırıldı; `outline` varyantları (`SeedButton`, `SeedBadge`, `SeedChip`, `SeedTextField` outline) border'larını korur, `SeedCard` ise yalnız açıkça `borderWidth > 0` verilirse border çizer. Kullanıcı geri bildirimiyle sayfa arkaplanı MenuSheet öğe zemini olan `bgNeutralWeak`, kart zemini ise Sheet/MenuSheet yüzeyi olan `bgLayerFloating` token'larına taşındı; böylece light tema `#F3F4F5` zemin + `#FFFFFF` kart, dark tema `#2B2E35` zemin + `#1D2025` kart kullanır.
+Not: Kaynak `scale-feedback` dokümanı, içinde eş düzeyde ayrı eylemler barındıran kartlarda tüm kartın ölçeklenmemesi gerektiğini söyler. `SeedCard.scaleOnPress: false` bu senaryo için sağlanmıştır. Kullanıcı geri bildirimiyle varsayılan kart border'ı kaldırıldı; `outline` varyantları (`SeedButton`, `SeedBadge`, `SeedChip`, `SeedTextField` outline) border'larını korur, `SeedCard` ise yalnız açıkça `borderWidth > 0` verilirse border çizer. Kullanıcı geri bildirimiyle sayfa arkaplanı Sheet/MenuSheet yüzeyi olan `bgLayerFloating`, kart zemini ise MenuSheet öğe zemini olan `bgNeutralWeak` token'larına taşındı; böylece light tema `#FFFFFF` zemin + `#F3F4F5` kart, dark tema `#1D2025` zemin + `#2B2E35` kart kullanır.
 
 ### 5.4 `showSeedBottomSheet`
 
@@ -492,7 +492,7 @@ Kaynak: `packages/rootage/components/bottom-sheet.yaml`, `bottom-sheet-handle.ya
 | ThemeExtension kaydı | `SeedColors`, `SeedPalette`, `SeedRadii`, `SeedTypography` | `Eşleşti` |
 | TextTheme | design system semantic stillerinden türetilir, `fg.neutral` uygulanır | `Eşleşti` |
 | ColorScheme | design system tokenlarından türetilir | `Eşleşti` |
-| Scaffold zemini | Kullanıcı geri bildirimi: sayfa arkaplanı MenuSheet öğe zemini tokenı `$color.bg.neutral-weak` kullanır | `ThemeData.scaffoldBackgroundColor = SeedColors.bgNeutralWeak` (light `#F3F4F5`, dark `#2B2E35`); kart zemini `bgLayerFloating` ile eşleşir | `Eşleşti (uyarlama)` |
+| Scaffold zemini | Kullanıcı geri bildirimi: sayfa arkaplanı Sheet/MenuSheet yüzey token'ı `$color.bg.layer-floating` kullanır | `ThemeData.scaffoldBackgroundColor = SeedColors.bgLayerFloating` (light `#FFFFFF`, dark `#1D2025`); kart zemini `bgNeutralWeak` ile eşleşir | `Eşleşti (uyarlama)` |
 | Açık / koyu tema | `SeedTheme.light()` / `SeedTheme.dark()`; `ThemeMode` geçişi example vitrininde | `Eşleşti` |
 
 ### 5.6 `SeedTextField`
@@ -757,7 +757,7 @@ Kaynak: `packages/rootage/components/top-navigation.yaml`, `top-navigation-icon-
 
 | Özellik | Kaynak Değeri | Uygulama | Durum |
 | :--- | :--- | :--- | :--- |
-| Kök / güvenli alan | Yükseklik 56 px + üst safe-area; yatay padding rootage `x1_5` (6 px) + sol/sağ safe-area; layer zemini kaynakta `bg.layer-default`; transparent zemin şeffaf | `PreferredSizeWidget` (`preferredSize.height` 56); gerçek yükseklik `MediaQuery.padding.top` eklenerek 56 + üst inset; yatay `safe-left/right + 6`; `Material(transparency)` + `Semantics(container)`; durum çubuğu `AnnotatedRegion<SystemUiOverlayStyle>` (layer açık/koyu parlaklıktan, transparent daima light); kullanıcı geri bildirimiyle layer zemini sayfa arkaplanıyla aynı `bgNeutralWeak` token'ını kullanır | `Eşleşti (uyarlama)` |
+| Kök / güvenli alan | Yükseklik 56 px + üst safe-area; yatay padding rootage `x1_5` (6 px) + sol/sağ safe-area; layer zemini kaynakta `bg.layer-default`; transparent zemin şeffaf | `PreferredSizeWidget` (`preferredSize.height` 56); gerçek yükseklik `MediaQuery.padding.top` eklenerek 56 + üst inset; yatay `safe-left/right + 6`; `Material(transparency)` + `Semantics(container)`; durum çubuğu `AnnotatedRegion<SystemUiOverlayStyle>` (layer açık/koyu parlaklıktan, transparent daima light); kullanıcı geri bildirimiyle layer zemini sayfa arkaplanıyla aynı `bgLayerFloating` token'ını kullanır | `Eşleşti (uyarlama)` |
 | Tema / yerleşim | `cupertino`: başlık yatay ortada, `titleMinGap` `x2` (8 px); `android`: başlık solda, `main.paddingLeft` `x1_5` (6 px); sol/sağ slotlar | `SeedAppBarTheme?` verilmezse platforma göre seçilir (`TargetPlatform.android` → android, diğerleri cupertino); `CustomMultiChildLayout` başlığı cupertino'da `max(sol, sağ) + 8` simetrik alanla ortalar, android'de sol slot + 6 px sonrasına yaslar; title/subtitle/maxLines 1/ellipsis | `Eşleşti` |
 | Tipografi | titleOnly `t6` 18/24 bold; withSubtitle `t5` 16/22 bold + alt başlık `t2` 12/16 regular; ölçek 1.0–1.2 clamp; layer başlık `fg.neutral`, alt başlık `fg.neutral-muted`; transparent ikisi `palette.static-white` | `SeedTypography.fromScale(6/5/2)` + `MediaQuery.withClampedTextScaling(1.0, 1.2)`; alt başlık varlığında otomatik withSubtitle; token renkleri | `Eşleşti` |
 | Gradient | Yalnız `tone=transparent` ve `gradient=true`: `#00000059` → `#00000000`, `bleedBottom` `x5` (20 px) | `Stack(clipBehavior: Clip.none)` içinde bar yüksekliği + 20 px uzayan `LinearGradient`; `gradient=true` layer tonunda yok sayılır | `Eşleşti (uyarlama)` |
@@ -767,7 +767,7 @@ Kaynak: `packages/rootage/components/top-navigation.yaml`, `top-navigation-icon-
 
 `SeedAppBar` API'si: `title`, `subtitle`, `leading`, `actions`, `theme`, `tone`, `gradient`, `height`, `backgroundColor`, `semanticLabel`, `systemOverlayStyle`; `SeedAppBarIconButton` (`icon`, `onPressed`, `enabled`, `semanticLabel`, `focusNode`, `autofocus`), `SeedAppBarTextButton` (`label`, `onPressed`, `enabled`, `semanticLabel`, `focusNode`, `autofocus`), `SeedAppBarBackButton` ve `SeedAppBarCloseButton` (`onPressed`, `enabled`, `icon`, `semanticLabel`, `focusNode`, `autofocus`). Testler: `test/seed_app_bar_test.dart`.
 
-Uyarlama notları: Stackflow geçiş animasyonları / AppScreen katmanı bu widget'a dahil değildir; gradient 20 px alt taşması `Stack(clipBehavior: Clip.none)` ile çizilir, üst ebeveyn kırpıyorsa kırpılır. `SeedPressSurface` odak halkası kaynak app-bar CSS'indeki inset outline yerine 2 px dışarıda çizilir. design system monochrome SVG ikonları paketlenmedi; geri/kapat için Material yaklaşımı (`Icons.chevron_left`, `Icons.close`), özel ikonlar için `icon` slotu kullanılır. Geri ve kapat butonlarında `onPressed` verilmezse rotayı kapatmak için `Navigator.maybePop` çağrılır. Layer tonlu app bar zemini, sayfa arkaplanıyla kesintisiz uyum için `bgNeutralWeak` kullanır (`backgroundColor` ile override edilebilir).
+Uyarlama notları: Stackflow geçiş animasyonları / AppScreen katmanı bu widget'a dahil değildir; gradient 20 px alt taşması `Stack(clipBehavior: Clip.none)` ile çizilir, üst ebeveyn kırpıyorsa kırpılır. `SeedPressSurface` odak halkası kaynak app-bar CSS'indeki inset outline yerine 2 px dışarıda çizilir. design system monochrome SVG ikonları paketlenmedi; geri/kapat için Material yaklaşımı (`Icons.chevron_left`, `Icons.close`), özel ikonlar için `icon` slotu kullanılır. Geri ve kapat butonlarında `onPressed` verilmezse rotayı kapatmak için `Navigator.maybePop` çağrılır. Layer tonlu app bar zemini, sayfa arkaplanıyla kesintisiz uyum için `bgLayerFloating` kullanır (`backgroundColor` ile override edilebilir).
 
 ## 6. Vitrin ve Doğrulama
 

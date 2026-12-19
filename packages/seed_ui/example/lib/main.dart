@@ -211,7 +211,6 @@ class ShowcasePage extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
                             SeedCard(
-                              backgroundColor: colors.bgNeutralWeak,
                               child: Text(
                                 'Nested cards use the same neutral weak surface as sheet menu items.',
                                 style: typography.bodySmall
@@ -220,7 +219,6 @@ class ShowcasePage extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
                             SeedCard(
-                              backgroundColor: colors.bgNeutralWeak,
                               child: Text(
                                 'The sheet is capped at 480px wide and 90% of the viewport height.',
                                 style: typography.bodySmall

@@ -149,7 +149,7 @@ abstract final class SeedTheme {
       useMaterial3: true,
       brightness: brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: resolvedColors.bgNeutralWeak,
+      scaffoldBackgroundColor: resolvedColors.bgLayerFloating,
       canvasColor: resolvedColors.bgLayer,
       splashFactory: NoSplash.splashFactory,
       splashColor: Colors.transparent,

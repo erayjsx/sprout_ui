@@ -749,7 +749,7 @@ void main() {
             of: find.byType(SeedCard), matching: find.byType(Container)),
       );
       final BoxDecoration decoration = container.decoration! as BoxDecoration;
-      expect(decoration.color, SeedColors.light.bgLayerFloating);
+      expect(decoration.color, SeedColors.light.bgNeutralWeak);
       expect(decoration.borderRadius, BorderRadius.circular(16));
       expect(decoration.border, isNull);
       expect(container.foregroundDecoration, isNull);
@@ -769,9 +769,9 @@ void main() {
       );
       final SeedPressSurface surface =
           tester.widget<SeedPressSurface>(find.byType(SeedPressSurface));
-      expect(surface.backgroundColor, SeedColors.light.bgLayerFloating);
+      expect(surface.backgroundColor, SeedColors.light.bgNeutralWeak);
       expect(surface.pressedBackgroundColor,
-          SeedColors.light.bgLayerFloatingPressed);
+          SeedColors.light.bgNeutralWeakPressed);
       expect(surface.borderRadius, BorderRadius.circular(16));
       expect(surface.border, isNull);
       expect(surface.scaleOnPress, isTrue);
