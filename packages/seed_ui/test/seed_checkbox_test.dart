@@ -94,6 +94,30 @@ bool _iconIndeterminate(WidgetTester tester) {
   return painter.indeterminate as bool;
 }
 
+double _iconOpacity(WidgetTester tester) {
+  final Opacity opacity = tester.widget<Opacity>(
+    find
+        .ancestor(
+          of: _iconPaintFinder(),
+          matching: find.byType(Opacity),
+        )
+        .first,
+  );
+  return opacity.opacity;
+}
+
+double _iconScale(WidgetTester tester) {
+  final Transform transform = tester.widget<Transform>(
+    find
+        .ancestor(
+          of: _iconPaintFinder(),
+          matching: find.byType(Transform),
+        )
+        .first,
+  );
+  return transform.transform.storage[0];
+}
+
 AnimatedScale _scaleWidget(WidgetTester tester) {
   return tester.widget<AnimatedScale>(
     find.descendant(
@@ -167,7 +191,9 @@ void main() {
       expect(_borderWidth(tester), 1);
       expect(_borderColor(tester), colors.strokeNeutralWeak);
       expect(_decoration(tester).borderRadius, BorderRadius.circular(4));
-      expect(_iconPaintFinder(), findsNothing);
+      expect(_iconPaintFinder(), findsOneWidget);
+      expect(_iconOpacity(tester), 0);
+      expect(_iconScale(tester), closeTo(0.6, 0.000001));
     });
 
     testWidgets('positions checkmark and label with source margins and gap',
@@ -385,20 +411,9 @@ void main() {
         tester.widget<Text>(find.text('Disabled unchecked')).style?.color,
         colors.fgDisabled,
       );
-      expect(
-        find.descendant(
-          of: find.byType(SeedCheckmark),
-          matching: find.byWidgetPredicate(
-            (Widget widget) =>
-                widget is CustomPaint &&
-                widget.painter != null &&
-                widget.painter.runtimeType
-                    .toString()
-                    .contains('CheckmarkIconPainter'),
-          ),
-        ),
-        findsNothing,
-      );
+      expect(_iconPaintFinder(), findsOneWidget);
+      expect(_iconOpacity(tester), 0);
+      expect(_iconScale(tester), closeTo(0.6, 0.000001));
 
       await tester.pumpWidget(
         _host(
@@ -1183,20 +1198,9 @@ void main() {
       expect(tester.getSize(find.byType(SeedCheckmark)), const Size(20, 20));
       expect(_background(tester), Colors.transparent);
       expect(_borderColor(tester), SeedColors.light.strokeNeutralWeak);
-      expect(
-        find.descendant(
-          of: find.byType(SeedCheckmark),
-          matching: find.byWidgetPredicate(
-            (Widget widget) =>
-                widget is CustomPaint &&
-                widget.painter != null &&
-                widget.painter.runtimeType
-                    .toString()
-                    .contains('CheckmarkIconPainter'),
-          ),
-        ),
-        findsNothing,
-      );
+      expect(_iconPaintFinder(), findsOneWidget);
+      expect(_iconOpacity(tester), 0);
+      expect(_iconScale(tester), closeTo(0.6, 0.000001));
 
       await tester.pumpWidget(
         _host(
@@ -1214,8 +1218,79 @@ void main() {
       expect(_background(tester), SeedColors.light.bgBrandSolidPressed);
       expect(_iconColor(tester), SeedColors.light.fgOnBrandSolid);
       expect(tester.getSize(_iconPaintFinder()), const Size(14, 14));
+      expect(_iconOpacity(tester), 1);
+      expect(_iconScale(tester), closeTo(1, 0.000001));
       expect(_scaleWidget(tester).scale, _pressScaleFor(24));
       expect(_focusRingPaint(tester), isNotNull);
+    });
+
+    testWidgets('animates checkmark icon presence and scale on toggle',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(_host(const SeedCheckbox(label: 'Animate')));
+      expect(_iconOpacity(tester), 0);
+      expect(_iconScale(tester), closeTo(0.6, 0.000001));
+
+      await tester.tap(find.text('Animate'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 75));
+      final double enteringOpacity = _iconOpacity(tester);
+      final double enteringScale = _iconScale(tester);
+      expect(enteringOpacity, greaterThan(0));
+      expect(enteringOpacity, lessThan(1));
+      expect(enteringScale, greaterThan(0.6));
+      expect(enteringScale, lessThan(1));
+
+      await tester.pumpAndSettle();
+      expect(_iconOpacity(tester), 1);
+      expect(_iconScale(tester), closeTo(1, 0.000001));
+
+      await tester.tap(find.text('Animate'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 75));
+      final double leavingOpacity = _iconOpacity(tester);
+      expect(leavingOpacity, greaterThan(0));
+      expect(leavingOpacity, lessThan(1));
+
+      await tester.pumpAndSettle();
+      expect(_iconOpacity(tester), 0);
+      expect(_iconScale(tester), closeTo(0.6, 0.000001));
+    });
+
+    testWidgets('ghost checkmark scales between uncertain and selected',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedCheckbox(
+            label: 'Ghost animate',
+            variant: SeedCheckboxVariant.ghost,
+          ),
+        ),
+      );
+      expect(_iconOpacity(tester), 1);
+      expect(_iconScale(tester), closeTo(0.85, 0.000001));
+
+      await tester.tap(find.text('Ghost animate'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 75));
+      expect(_iconScale(tester), greaterThan(0.85));
+      expect(_iconScale(tester), lessThan(1));
+
+      await tester.pumpAndSettle();
+      expect(_iconScale(tester), closeTo(1, 0.000001));
+    });
+
+    testWidgets('reduced motion applies icon state without animating',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedCheckbox(label: 'Reduced animate'),
+          disableAnimations: true,
+        ),
+      );
+      await tester.tap(find.text('Reduced animate'));
+      await tester.pump();
+      expect(_iconOpacity(tester), 1);
+      expect(_iconScale(tester), closeTo(1, 0.000001));
     });
   });
 }

@@ -593,10 +593,7 @@ class ShowcasePage extends StatelessWidget {
                     size: SeedCheckboxSize.large,
                   ),
                   const SizedBox(height: 12),
-                  const SeedCheckbox(
-                    label: 'Partially selected',
-                    indeterminate: true,
-                  ),
+                  const _TriStateCheckboxDemo(),
                   const SizedBox(height: 12),
                   const SeedCheckbox(
                     label: 'Ghost option',
@@ -883,6 +880,33 @@ class _LoadingButtonDemoState extends State<_LoadingButtonDemo> {
       isLoading: _loading,
       onPressed: () {
         _start();
+      },
+    );
+  }
+}
+
+class _TriStateCheckboxDemo extends StatefulWidget {
+  const _TriStateCheckboxDemo();
+
+  @override
+  State<_TriStateCheckboxDemo> createState() => _TriStateCheckboxDemoState();
+}
+
+class _TriStateCheckboxDemoState extends State<_TriStateCheckboxDemo> {
+  bool _checked = false;
+  bool _indeterminate = true;
+
+  @override
+  Widget build(BuildContext context) {
+    return SeedCheckbox(
+      label: 'Partially selected',
+      checked: _checked,
+      indeterminate: _indeterminate,
+      onChanged: (bool value) {
+        setState(() {
+          _checked = value;
+          _indeterminate = false;
+        });
       },
     );
   }

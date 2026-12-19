@@ -309,6 +309,7 @@ class SeedCheckmark extends StatelessWidget {
   Widget build(BuildContext context) {
     final SeedColors colors = SeedColors.of(context);
     final SeedRadii radii = SeedRadii.of(context);
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final bool selected = checked || indeterminate;
     final bool active = enabled && (pressed || hovered);
     final bool isSquare = variant == SeedCheckboxVariant.square;
@@ -318,7 +319,6 @@ class SeedCheckmark extends StatelessWidget {
     final Color? borderColor;
     final double borderWidth;
     final Color iconColor;
-    final bool showIcon;
 
     if (isSquare) {
       if (!enabled) {
@@ -345,7 +345,6 @@ class SeedCheckmark extends StatelessWidget {
         borderColor = colors.strokeNeutralWeak;
         iconColor = colors.fgNeutral;
       }
-      showIcon = selected;
     } else {
       backgroundColor = Colors.transparent;
       borderWidth = 0;
@@ -363,15 +362,47 @@ class SeedCheckmark extends StatelessWidget {
             active ? colors.bgTransparentPressed : Colors.transparent;
         iconColor = colors.fgPlaceholder;
       }
-      showIcon = true;
     }
 
     final BoxBorder? border = borderWidth > 0
         ? Border.all(color: borderColor!, width: borderWidth)
         : null;
+    final Duration iconDuration =
+        reduceMotion ? Duration.zero : SeedMotion.colorTransition;
+    final Widget icon = TweenAnimationBuilder<double>(
+      tween: Tween<double>(end: selected ? 1 : 0),
+      duration: iconDuration,
+      curve: SeedMotion.easing,
+      builder: (BuildContext context, double progress, Widget? child) {
+        final double opacity = isSquare ? progress : 1;
+        final double iconScale =
+            isSquare ? 0.6 + 0.4 * progress : 0.85 + 0.15 * progress;
+        return Opacity(
+          opacity: opacity,
+          child: Transform.scale(scale: iconScale, child: child),
+        );
+      },
+      child: TweenAnimationBuilder<Color?>(
+        tween: ColorTween(end: iconColor),
+        duration: iconDuration,
+        curve: SeedMotion.easing,
+        builder: (BuildContext context, Color? color, Widget? child) {
+          return SizedBox(
+            width: _iconSize,
+            height: _iconSize,
+            child: CustomPaint(
+              painter: _CheckmarkIconPainter(
+                color: color ?? iconColor,
+                indeterminate: indeterminate,
+              ),
+            ),
+          );
+        },
+      ),
+    );
 
     Widget surface = AnimatedContainer(
-      duration: SeedMotion.colorTransition,
+      duration: iconDuration,
       curve: SeedMotion.easing,
       width: _dimension,
       height: _dimension,
@@ -381,25 +412,7 @@ class SeedCheckmark extends StatelessWidget {
         borderRadius: BorderRadius.circular(radii.r1),
         border: border,
       ),
-      child: showIcon
-          ? TweenAnimationBuilder<Color?>(
-              tween: ColorTween(end: iconColor),
-              duration: SeedMotion.colorTransition,
-              curve: SeedMotion.easing,
-              builder: (BuildContext context, Color? color, Widget? child) {
-                return SizedBox(
-                  width: _iconSize,
-                  height: _iconSize,
-                  child: CustomPaint(
-                    painter: _CheckmarkIconPainter(
-                      color: color ?? iconColor,
-                      indeterminate: indeterminate,
-                    ),
-                  ),
-                );
-              },
-            )
-          : null,
+      child: icon,
     );
 
     surface = CustomPaint(
@@ -412,7 +425,6 @@ class SeedCheckmark extends StatelessWidget {
       child: surface,
     );
 
-    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final double scale = enabled && pressed && !reduceMotion
         ? SeedMotion.scaleForSize(Size.square(_dimension))
         : 1;
