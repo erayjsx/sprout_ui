@@ -649,6 +649,45 @@ class ShowcasePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _SectionCard(
+              title: 'Callouts',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: <Widget>[
+                  SeedCallout(
+                    tone: SeedCalloutTone.informative,
+                    title: 'Heads up',
+                    description:
+                        'Use callouts to explain a status or next step.',
+                    linkLabel: 'Learn more',
+                    onLinkPressed: () {},
+                  ),
+                  const SizedBox(height: 12),
+                  SeedCallout(
+                    tone: SeedCalloutTone.positive,
+                    variant: SeedCalloutVariant.actionable,
+                    title: 'Profile completed',
+                    description: 'Tap to review your profile.',
+                    onTap: () {},
+                  ),
+                  const SizedBox(height: 12),
+                  SeedCallout(
+                    tone: SeedCalloutTone.critical,
+                    variant: SeedCalloutVariant.dismissible,
+                    title: 'Payment failed',
+                    description: 'Update your card to continue.',
+                    onDismiss: () {},
+                  ),
+                  const SizedBox(height: 12),
+                  SeedCallout(
+                    tone: SeedCalloutTone.magic,
+                    title: 'Magic tone',
+                    description: 'Gradient surface backed by source tokens.',
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
               title: 'Color tokens',
               child: Wrap(
                 spacing: 8,

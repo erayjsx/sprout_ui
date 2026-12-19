@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar`, `SeedSwitch`, `SeedCheckbox`, `SeedProgressCircle` ve `SeedRadio` tamamlandı; `SeedCallout`, `SeedSnackbar`, `SeedMenuSheet` sırada.
+- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar`, `SeedSwitch`, `SeedCheckbox`, `SeedProgressCircle`, `SeedRadio` ve `SeedCallout` tamamlandı; `SeedSnackbar`, `SeedMenuSheet` sırada.
 
 ## Durum Lejantı
 
@@ -688,13 +688,28 @@ Kaynak: `packages/rootage/components/radio-group.yaml`, `radio.yaml`, `radiomark
 
 Ertelenen radyo kapsamı: gizli native form input/submission, form-field header/footer sarmalayıcısı, ok tuşlarıyla roving navigasyon/type-ahead ve focus ring renk animasyonu.
 
+### 5.16 `SeedCallout`
+
+Kaynak: `packages/rootage/components/callout.yaml` (ve ilgili close button spec'i), `packages/css/recipes/callout.css`, React Callout kaynakları, `docs/content/components/callout.mdx`. Tonlar: `neutral`, `informative`, `positive`, `warning`, `critical`, `magic`; varyantlar: `display`, `actionable`, `dismissible`.
+
+| Özellik | Kaynak Değeri | Uygulama | Durum |
+| :--- | :--- | :--- | :--- |
+| Kök | padding 14 px (`x3_5`), gap 12 px (`x3`), radius `r2_5` (10), min yükseklik 50 px, tam genişlik, border yok | `Padding(14)`, `Row` gap 12, `BoxDecoration` radius 10, `ConstrainedBox(minHeight: 50)` | `Eşleşti` |
+| Tipografi | t4 14/19; başlık bold 700, açıklama/link regular 400 | `SeedTypography.fromScale(4, weight: bold/regular)`, tone içerik rengi | `Eşleşti` |
+| İkonlar | prefix/suffix 16 px (`x4`), tone rengiyle `IconTheme`; close ikonu 16 px; close hedef kutusu 40×40 (`x10`), radius `r2` (8) | `IconTheme` + sabit 16 px slot; close `SeedPressSurface` 40×40, `bgTransparent` → `bgTransparentPressed`; görsel sağ inset 2 px | `Eşleşti` |
+| Ton renkleri | neutral / informative / positive / warning / critical: `bg.<tone>-weak` → basılı `bg.<tone>-weak-pressed`; içerik `fg.neutral` / `fg.<tone>-contrast`; magic: `fg.neutral` + kaynak gradyan | token eşlemesi; magic gradyan 88° için `LinearGradient` yaklaşımı: light `#FEF6F7 → #FEF0E7 (80%) → #F9F7F5`, dark `#2D252D → #3A312B (80%) → #333232`, basılı karşılıklarıyla | `Eşleşti (uyarlama)` |
+| Varyantlar | display statik; actionable tıklanabilir + chevron; dismissible close button ile kapanır | `SeedPressSurface` actionable/dismissible kökte; `onTap` display'i actionable'a, `onDismiss`/`onClose` dismissible'a yükseltir; dismissible kendi içinde gizlenir | `Eşleşti (uyarlama)` |
+| Link / odak | link underline, radius `r1` (4), focus ring 2 px `stroke.focus-ring` offset 2; geçiş `d3`/`easing` | `TextButton`/`InkWell` link + `CustomPaint` focus ring; underline offset 2 px Flutter tarafından desteklenmediği için düz underline | `Eşleşti (uyarlama)` |
+
+Not: `SeedCallout` kaynak slot'larını (`title`, `description`, `content`/`child`, `prefixIcon`, `linkLabel`, `suffixIcon`, close ikonu) ve tone/variant durumlarını destekler; hover→pressed renk geçişi kökte ayrıca uygulanmadı (basma durumu vardır), kontrollü açık/kapalı prop'u yoktur. Testler: `test/seed_callout_test.dart`.
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar, SeedSwitch, SeedCheckbox, SeedProgressCircle ve SeedRadio örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar, SeedSwitch, SeedCheckbox, SeedProgressCircle, SeedRadio ve SeedCallout örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark`; `test/seed_progress_circle_test.dart`: `SeedProgressCircle`; `test/seed_radio_test.dart`: `SeedRadio`/`SeedRadioGroup`/`SeedRadiomark` | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark`; `test/seed_checkbox_test.dart`: `SeedCheckbox`/`SeedCheckmark`; `test/seed_progress_circle_test.dart`: `SeedProgressCircle`; `test/seed_radio_test.dart`: `SeedRadio`/`SeedRadioGroup`/`SeedRadiomark`; `test/seed_callout_test.dart`: `SeedCallout` | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 
