@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
@@ -192,6 +193,13 @@ void main() {
       );
       expect(action.borderRadius, BorderRadius.circular(4));
       expect(action.isButton, isTrue);
+      final Rect actionRect = tester.getRect(find.byType(SeedPressSurface));
+      final Rect actionTextRect = tester.getRect(find.text('되돌리기'));
+      final Rect messageRect = tester.getRect(find.text('게시글을 삭제했어요'));
+      expect(actionTextRect.height, closeTo(19, 0.000001));
+      expect(actionTextRect.center.dy, closeTo(actionRect.center.dy, 0.000001));
+      expect(actionTextRect.center.dx, closeTo(actionRect.center.dx, 0.000001));
+      expect(messageRect.center.dy, closeTo(actionRect.center.dy, 0.000001));
       await tester.tap(find.text('되돌리기'));
       await tester.pump();
       expect(actionCount, 1);
@@ -398,6 +406,41 @@ void main() {
       expect(find.text('첫 번째'), findsNothing);
       expect(find.text('두 번째'), findsOneWidget);
       expect(find.byType(SeedSnackbarRegion), findsOneWidget);
+    });
+
+    testWidgets(
+        'overlay snackbar uses theme text style without fallback underline',
+        (WidgetTester tester) async {
+      late BuildContext captured;
+      await tester.pumpWidget(
+        overlayHost(
+          Builder(
+            builder: (BuildContext context) {
+              captured = context;
+              return const Scaffold(body: SizedBox.expand());
+            },
+          ),
+        ),
+      );
+      unawaited(showSeedSnackbar(
+        context: captured,
+        message: 'Profile saved',
+        variant: SeedSnackbarVariant.positive,
+        actionLabel: 'Undo',
+        timeout: null,
+      ));
+      await tester.pump();
+      await tester.pump();
+      final RenderParagraph message = tester.renderObject<RenderParagraph>(
+        find.text('Profile saved'),
+      );
+      expect(message.text.style?.decoration, TextDecoration.none);
+      expect(message.text.style?.fontFamily, isNot('monospace'));
+      final RenderParagraph action = tester.renderObject<RenderParagraph>(
+        find.text('Undo'),
+      );
+      expect(action.text.style?.decoration, TextDecoration.none);
+      expect(action.text.style?.fontFamily, isNot('monospace'));
     });
 
     testWidgets('queues snackbars until current closes',

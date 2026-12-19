@@ -352,10 +352,14 @@ class _SeedSnackbarState extends State<SeedSnackbar>
             focusNode: _actionFocusNode,
             scaleOnPress: true,
             isButton: true,
-            child: Text(
-              widget.actionLabel!,
-              style: actionStyle,
-              softWrap: false,
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                widget.actionLabel!,
+                style: actionStyle,
+                softWrap: false,
+              ),
             ),
           );
     final Widget content = Padding(
@@ -395,14 +399,17 @@ class _SeedSnackbarState extends State<SeedSnackbar>
       ),
       child: SizedBox(
         width: double.infinity,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: colors.bgNeutralSolid,
-            borderRadius: BorderRadius.circular(radii.r2),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: _rootPaddingX),
-            child: row,
+        child: Material(
+          type: MaterialType.transparency,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: colors.bgNeutralSolid,
+              borderRadius: BorderRadius.circular(radii.r2),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: _rootPaddingX),
+              child: row,
+            ),
           ),
         ),
       ),
