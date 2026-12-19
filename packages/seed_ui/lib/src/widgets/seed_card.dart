@@ -17,7 +17,7 @@ class SeedCard extends StatelessWidget {
     this.backgroundColor,
     this.pressedBackgroundColor,
     this.borderColor,
-    this.borderWidth = 1,
+    this.borderWidth = 0,
     this.borderRadius,
     this.clipBehavior = Clip.antiAlias,
     this.scaleOnPress = true,
@@ -80,10 +80,12 @@ class SeedCard extends StatelessWidget {
           color: resolvedBackground,
           borderRadius: resolvedRadius,
         ),
-        foregroundDecoration: BoxDecoration(
-          border: border,
-          borderRadius: resolvedRadius,
-        ),
+        foregroundDecoration: border == null
+            ? null
+            : BoxDecoration(
+                border: border,
+                borderRadius: resolvedRadius,
+              ),
         padding: padding,
         child: child,
       );

@@ -441,12 +441,12 @@ Kaynakta ayrı bir Card bileşeni/component spec'i yoktur. Plan kapsamındaki `S
 | :--- | :--- | :--- | :--- |
 | Yüzey | `$color.bg.layer-default` (varsayılan katman yüzeyi) | `SeedColors.bgLayer` (light `#FFFFFF`, dark `#16171B`) | `Eşleşti` |
 | Basılı yüzey | `$color.bg.layer-default-pressed` | `SeedColors.bgLayerDefaultPressed` | `Eşleşti` |
-| Kenarlık | `$color.stroke.neutral-weak` (token açıklaması: kart/input/outline sınırı) | 1 px `strokeNeutralWeak` | `Eşleşti` |
+| Kenarlık (varsayılan) | Kullanıcı geri bildirimi: varsayılan kart border'ı fazla belirgin; outline varyantlar hariç kaldırıldı | `borderWidth = 0`, varsayılan border yok; yalnız `borderWidth > 0` verilirse `borderColor` (varsayılan `strokeNeutralWeak`) foreground katmanında çizilir | `Eşleşti (uyarlama)` |
 | Köşe yarıçapı | `$radius.r4` (design system custom pressable card örneği `rounded-r4`) | 16 px | `Eşleşti` |
 | İç boşluk | `$dimension.x4` (`spacing-x.global-gutter`) | 16 px | `Eşleşti` |
 | Etkileşim | `SeedPressSurface`; `onTap`/`onLongPress` yoksa düz `Container` | Tıklanabilir kartta NoSplash, basılı renk, varsayılan ölçek açık (`scaleOnPress: true`, kapatılabilir) | `Eşleşti` |
 
-Not: Kaynak `scale-feedback` dokümanı, içinde eş düzeyde ayrı eylemler barındıran kartlarda tüm kartın ölçeklenmemesi gerektiğini söyler. `SeedCard.scaleOnPress: false` bu senaryo için sağlanmıştır.
+Not: Kaynak `scale-feedback` dokümanı, içinde eş düzeyde ayrı eylemler barındıran kartlarda tüm kartın ölçeklenmemesi gerektiğini söyler. `SeedCard.scaleOnPress: false` bu senaryo için sağlanmıştır. Kullanıcı geri bildirimiyle varsayılan kart border'ı kaldırıldı; `outline` varyantları (`SeedButton`, `SeedBadge`, `SeedChip`, `SeedTextField` outline) border'larını korur, `SeedCard` ise yalnız açıkça `borderWidth > 0` verilirse border çizer.
 
 ### 5.4 `showSeedBottomSheet`
 

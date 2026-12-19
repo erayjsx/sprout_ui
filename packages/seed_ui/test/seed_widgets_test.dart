@@ -719,11 +719,8 @@ void main() {
       final BoxDecoration decoration = container.decoration! as BoxDecoration;
       expect(decoration.color, SeedColors.light.bgLayer);
       expect(decoration.borderRadius, BorderRadius.circular(16));
-      final BoxDecoration foreground =
-          container.foregroundDecoration! as BoxDecoration;
-      final Border border = foreground.border! as Border;
-      expect(border.top.color, SeedColors.light.strokeNeutralWeak);
-      expect(border.top.width, 1);
+      expect(decoration.border, isNull);
+      expect(container.foregroundDecoration, isNull);
       expect(container.padding, const EdgeInsets.all(16));
     });
 
@@ -744,6 +741,7 @@ void main() {
       expect(surface.pressedBackgroundColor,
           SeedColors.light.bgLayerDefaultPressed);
       expect(surface.borderRadius, BorderRadius.circular(16));
+      expect(surface.border, isNull);
       expect(surface.scaleOnPress, isTrue);
       final InkWell inkWell = tester.widget<InkWell>(
         find.descendant(
