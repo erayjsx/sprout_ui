@@ -300,6 +300,71 @@ class ShowcasePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _SectionCard(
+              title: 'Avatars',
+              child: Wrap(
+                spacing: 12,
+                runSpacing: 12,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  const SeedAvatar(size: SeedAvatarSize.s20),
+                  SeedAvatar(
+                    size: SeedAvatarSize.s36,
+                    fallback: Text(
+                      'A',
+                      style: typography.caption.copyWith(
+                        color: colors.fgNeutral,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                  SeedAvatar(
+                    size: SeedAvatarSize.s48,
+                    fallback: Text(
+                      'B',
+                      style: typography.label.copyWith(
+                        color: colors.fgNeutral,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    badge: Container(
+                      decoration: BoxDecoration(
+                        color: colors.bgBrandSolid,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    badgeMask: SeedAvatarBadgeMask.circle,
+                    semanticLabel: 'Avatar with a brand badge',
+                  ),
+                  SeedAvatarStack(
+                    size: SeedAvatarSize.s36,
+                    semanticLabel: 'Three members',
+                    children: <Widget>[
+                      const SeedAvatar(),
+                      SeedAvatar(
+                        fallback: Text(
+                          'C',
+                          style: typography.caption.copyWith(
+                            color: colors.fgNeutral,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      SeedAvatar(
+                        fallback: Text(
+                          'D',
+                          style: typography.caption.copyWith(
+                            color: colors.fgNeutral,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
               title: 'Dialog',
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,

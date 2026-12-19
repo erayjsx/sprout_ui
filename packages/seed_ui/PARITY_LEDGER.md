@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider` tamamlandı; `SeedAvatar`, `SeedCheckbox`, `SeedSwitch` sırada.
+- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider` ve `SeedAvatar` tamamlandı; `SeedCheckbox`, `SeedSwitch` sırada.
 
 ## Durum Lejantı
 
@@ -596,13 +596,32 @@ Kaynak: `packages/rootage/components/divider.yaml`, `packages/react/src/componen
 
 Testler: `test/seed_divider_test.dart`.
 
+### 5.11 `SeedAvatar`
+
+Kaynak: `packages/rootage/components/avatar.yaml`, `avatar-stack.yaml`, `packages/css/recipes/avatar.css`, React Avatar kaynakları ve `docs/content/components/avatar.mdx`.
+
+| Boyut | Çap | Kök stroke | Badge mask (offset / size) | Badge (offset / size) | Stack gap | Stack stroke | Durum |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `s20` | 20 px | 1 px | yok px | yok px | -5 px | 1 px | `Eşleşti` |
+| `s24` | 24 px | 1 px | 14 / 12 px | 15 / 10 px | -6 px | 1 px | `Eşleşti` |
+| `s36` | 36 px | 1 px | 20 / 18 px | 22 / 14 px | -8 px | 2 px | `Eşleşti` |
+| `s42` | 42 px | 1 px | 24 / 20 px | 26 / 16 px | -10 px | 2 px | `Eşleşti` |
+| `s48` | 48 px | 1 px | 28 / 22 px | 30 / 18 px | -12 px | 2 px | `Eşleşti` |
+| `s56` | 56 px | 1 px | 34 / 24 px | 36 / 20 px | -13 px | 3 px | `Eşleşti` |
+| `s64` | 64 px | 1 px | 40 / 26 px | 42 / 22 px | -16 px | 3 px | `Eşleşti` |
+| `s80` | 80 px | 1 px | 52 / 32 px | 54 / 28 px | -20 px | 4 px | `Eşleşti` |
+| `s96` | 96 px | 1 px | 62 / 38 px | 65 / 32 px | -24 px | 5 px | `Eşleşti` |
+| `s108` | 108 px | 1 px | 70 / 44 px | 74 / 36 px | -27 px | 5 px | `Eşleşti` |
+
+Varsayılanlar: `SeedAvatar.size = s48` (stack içinde stack boyutu), köşe yarıçapı `full`, kök stroke rengi `stroke.neutral-subtle`; varsayılan fallback `identity-placeholder` kişi siluetidir (`palette.gray-500` zemin, `palette.static-white-alpha-800` figür). Badge yuvası `s20` boyutunda gizlenir. `badgeMask` circle/flower/shield kaynak SVG maskelerinin `CustomClipper` karşılıklarıdır (flower/shield yol yaklaşımı). `SeedAvatarStack`: çocuk avatarlarına boyut sağlar, kaynak negatif gap ve `bg.layer-default` renkli halka stroke'unu uygular. `SeedAvatar.size` kaynak değerleri: 20, 24, 36, 42, 48, 56, 64, 80, 96, 108 px. Testler: `test/seed_avatar_test.dart`.
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip ve SeedDivider örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider ve SeedAvatar örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider` | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack` | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 
