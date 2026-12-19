@@ -4,7 +4,7 @@
 - **Kaynak:** `upstream-design-system` (`packages/rootage` token tanımları ve `packages/css` recipe çıktıları; klon commit `dfbc15f`).
 - **Hedef paket:** `packages/seed_ui` (`package:seed_ui/seed_ui.dart`).
 - **Son güncelleme:** 2026-12-19
-- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider` ve `SeedAvatar` tamamlandı; `SeedCheckbox`, `SeedSwitch` sırada.
+- **Genel durum:** Faz 0–3 ve Faz 4 kuyruğu tamamlandı. Ek bileşen turunda `SeedDivider`, `SeedAvatar` ve `SeedSwitch` tamamlandı; `SeedCheckbox` sırada.
 
 ## Durum Lejantı
 
@@ -615,13 +615,35 @@ Kaynak: `packages/rootage/components/avatar.yaml`, `avatar-stack.yaml`, `package
 
 Varsayılanlar: `SeedAvatar.size = s48` (stack içinde stack boyutu), köşe yarıçapı `full`, kök stroke rengi `stroke.neutral-subtle`; varsayılan fallback `identity-placeholder` kişi siluetidir (`palette.gray-500` zemin, `palette.static-white-alpha-800` figür). Badge yuvası `s20` boyutunda gizlenir. `badgeMask` circle/flower/shield kaynak SVG maskelerinin `CustomClipper` karşılıklarıdır (flower/shield yol yaklaşımı). `SeedAvatarStack`: çocuk avatarlarına boyut sağlar, kaynak negatif gap ve `bg.layer-default` renkli halka stroke'unu uygular. `SeedAvatar.size` kaynak değerleri: 20, 24, 36, 42, 48, 56, 64, 80, 96, 108 px. Testler: `test/seed_avatar_test.dart`.
 
+### 5.12 `SeedSwitch`
+
+Kaynak: `packages/rootage/components/switch.yaml`, `switchmark.yaml`, `packages/css/recipes/switch.css`, `switchmark.css`, React Switch/Switchmark kaynakları. Tonlar: `brand` (varsayılan), `neutral`; boyutlar: `size16`, `size24`, `size32` (varsayılan).
+
+| Boyut | Track (G×Y) | Thumb | Track padding | Thumb translate | Checked thumb scale | Root min yükseklik / gap | Label (font / line-height / ağırlık) | Mark / label üst margin | Durum |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `size16` | 26×16 px | 12×12 px | 2 px | 10 px | 0.8 → 1.0 | 24 px / 6 px (`x1_5`) | t3 13/18, medium 500, `fg.neutral` | 4 px / 3 px | `Eşleşti` |
+| `size24` | 38×24 px | 20×20 px | 2 px | 14 px | 0.8 → 1.0 | 24 px / 8 px (`x2`) | t4 14/19, medium 500, `fg.neutral` | 0 / 2.5 px | `Eşleşti` |
+| `size32` | 52×32 px | 26×26 px | 3 px | 20 px | 0.8 → 1.0 | 32 px (`x8`) / 10 px (`x2_5`) | t5 16/22, medium 500, `fg.neutral` | 0 / 5 px | `Eşleşti` |
+
+| Durum | Track | Thumb | Opacity | Durum |
+| :--- | :--- | :--- | :--- | :--- |
+| Unchecked (iki ton) | `palette.gray-600` | brand: `palette.static-white`; neutral: `fg.on-neutral-solid` | 1 | `Eşleşti` |
+| Checked / brand | `bg.brand-solid` | `fg.on-brand-solid` (+ `palette.static-white` kaynak eşdeğeri) | 1 | `Eşleşti` |
+| Checked / neutral | `bg.neutral-solid` | `fg.on-neutral-solid` | 1 | `Eşleşti` |
+| Disabled / neutral | checked değilse `palette.gray-600`; checked ise `palette.gray-600` | `palette.static-black-alpha-700` | track `0.38`, label `0.58` | `Eşleşti` |
+| Tetiklenmiş / pressed | renk değişmez | renk değişmez | tüm track dinamik basma ölçeği (`22/24`, `22/24`, `30/32`); `d3` + `pressed-scale` eğrisi; azaltılmış harekette ölçek yok | `Eşleşti` |
+
+Hareket ve etkileşim: renk geçişi `d1` (50 ms) + 20 ms gecikme + `easing`; thumb scale/translate `d3` (150 ms) + `easing`; focus ring 2 px `stroke.focus-ring` offset 2 px `d3` geçişli; klavye Space/Enter aktivasyonu, pointer basma geri bildirimi tüm satırda, `semantics` toggled/enabled, imleç click/forbidden. `SeedSwitch` kontrollü (`checked` + `onCheckedChange`) ve kontrolsüz (`defaultChecked`) kullanımı destekler; `label`/`child`, `tone`, `size`, `disabled`, `semanticLabel`, `focusNode`, `autofocus` alanları vardır. `SeedSwitchMark` tek başına da kullanılabilir. Testler: `test/seed_switch_test.dart`.
+
+Ertelenen switch kapsamı: React `required`/`invalid` prop'ları, gizli input event hook'ları ve CSS `--seed-switchmark-feedback-scale` override'ı.
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
 | :--- | :--- | :--- |
-| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider ve SeedAvatar örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
+| Vitrin ekranı | `example/lib/main.dart`: açık/koyu tema anahtarı, tüm buton varyantları ve boyutları, disabled/loading, tıklanabilir kart, bottom sheet tetikleyicisi, SeedDialog, SeedTextField, SeedBadge, SeedChip, SeedDivider, SeedAvatar ve SeedSwitch örnekleri, renk/radius/tipografi örnekleri | `Eşleşti` |
 | Token testleri | `test/seed_tokens_test.dart`: renk/palette/radius/tipografi/motion `copyWith` + `lerp`, tema uzantıları, `NoSplash`, dinamik ölçek formülü | `Eşleşti` |
-| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack` | `Eşleşti` |
+| Widget testleri | `test/seed_widgets_test.dart`: `SeedPressSurface`, `SeedButton`, `SeedCard`, `showSeedBottomSheet`; `test/seed_text_field_test.dart`: `SeedTextField`; `test/seed_badge_test.dart`: `SeedBadge`; `test/seed_chip_test.dart`: `SeedChip`; `test/seed_dialog_test.dart`: `SeedDialog`/`showSeedDialog`; `test/seed_divider_test.dart`: `SeedDivider`; `test/seed_avatar_test.dart`: `SeedAvatar`/`SeedAvatarStack`; `test/seed_switch_test.dart`: `SeedSwitch`/`SeedSwitchMark` | `Eşleşti` |
 | Doğrulama komutları | `dart analyze` → `No issues found!`; `flutter test` → tüm testler yeşil; example analizi → hatasız | `Eşleşti` |
 | Özel regresyon testleri | Token eşitliği/hashCode, odak halkası, disabled + loading spinner, küçük yükseklik + klavye insetinde taşma olmaması, handle/close basılı renkleri | `Eşleşti` |
 

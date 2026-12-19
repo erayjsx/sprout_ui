@@ -534,6 +534,37 @@ class ShowcasePage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             _SectionCard(
+              title: 'Switch',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  const SeedSwitch(
+                    label: 'Notifications',
+                    defaultChecked: true,
+                  ),
+                  const SizedBox(height: 12),
+                  const SeedSwitch(
+                    label: 'Neutral tone',
+                    tone: SeedSwitchTone.neutral,
+                    size: SeedSwitchSize.size24,
+                  ),
+                  const SizedBox(height: 12),
+                  const SeedSwitch(
+                    label: 'Compact',
+                    size: SeedSwitchSize.size16,
+                    defaultChecked: true,
+                  ),
+                  const SizedBox(height: 12),
+                  const SeedSwitch(
+                    label: 'Disabled',
+                    defaultChecked: true,
+                    disabled: true,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            _SectionCard(
               title: 'Color tokens',
               child: Wrap(
                 spacing: 8,
