@@ -370,22 +370,26 @@ List<Widget> moreComponentSections(BuildContext context) {
     _MoreCard(
       title: 'Segmented text input',
       child: SeedSegmentedTextInput(
-        label: 'Verification code',
-        description: 'Enter the 4-digit code.',
+        label: 'Gift card code',
+        description: 'Enter the 8-digit gift card code.',
         children: const <Widget>[
           SeedSegmentedTextInputSegment(
-            length: 2,
-            placeholder: '00',
-            semanticLabel: 'First two digits',
+            length: 4,
+            placeholder: '0000',
+            semanticLabel: 'First four digits',
           ),
-          SeedSegmentedTextInputSeparator(text: ' - '),
+          SeedSegmentedTextInputSeparator(text: '-'),
           SeedSegmentedTextInputSegment(
-            length: 2,
-            placeholder: '00',
-            semanticLabel: 'Last two digits',
+            length: 4,
+            placeholder: '0000',
+            semanticLabel: 'Last four digits',
           ),
         ],
       ),
+    ),
+    const _MoreCard(
+      title: 'Verification code',
+      child: _OtpVerificationDemo(),
     ),
     _MoreCard(
       title: 'Slider',
@@ -814,6 +818,169 @@ List<Widget> moreComponentSections(BuildContext context) {
       ),
     ),
   ];
+}
+
+class _OtpVerificationDemo extends StatefulWidget {
+  const _OtpVerificationDemo();
+
+  @override
+  State<_OtpVerificationDemo> createState() => _OtpVerificationDemoState();
+}
+
+class _OtpVerificationDemoState extends State<_OtpVerificationDemo> {
+  final TextEditingController _controller = TextEditingController();
+  final FocusNode _focusNode = FocusNode();
+  String _code = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_handleFocusChanged);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_handleFocusChanged);
+    _focusNode.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _handleFocusChanged() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _handleChanged(String raw) {
+    final String digits = raw.replaceAll(RegExp(r'\D'), '');
+    final String next = digits.length > 6 ? digits.substring(0, 6) : digits;
+    if (next != raw) {
+      _controller.value = TextEditingValue(
+        text: next,
+        selection: TextSelection.collapsed(offset: next.length),
+      );
+    }
+    if (next != _code) {
+      final bool completed = next.length == 6;
+      setState(() {
+        _code = next;
+      });
+      if (completed) {
+        SeedHaptics.selection();
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final SeedColors colors = context.seedColors;
+    final SeedRadii radii = context.seedRadii;
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final TextStyle labelStyle = SeedTypography.fromScale(
+      5,
+      weight: SeedTypography.medium,
+    ).copyWith(color: colors.fgNeutral);
+    final TextStyle helperStyle = SeedTypography.fromScale(
+      4,
+      weight: SeedTypography.regular,
+    ).copyWith(color: colors.fgNeutralSubtle);
+    final TextStyle digitStyle = SeedTypography.fromScale(
+      6,
+      weight: SeedTypography.bold,
+    ).copyWith(color: colors.fgNeutral);
+    final int activeIndex = _code.length >= 6 ? 5 : _code.length;
+    final List<Widget> boxes = <Widget>[];
+    for (int index = 0; index < 6; index++) {
+      if (index > 0) {
+        boxes.add(const SizedBox(width: 8));
+      }
+      final bool filled = index < _code.length;
+      final bool active = _focusNode.hasFocus && index == activeIndex;
+      final Color borderColor = active
+          ? colors.strokeNeutralContrast
+          : filled
+              ? colors.strokeNeutralMuted
+              : colors.strokeNeutralWeak;
+      boxes.add(
+        Expanded(
+          child: AnimatedContainer(
+            duration: reduceMotion ? Duration.zero : SeedMotion.colorTransition,
+            curve: SeedMotion.easing,
+            height: 54,
+            decoration: BoxDecoration(
+              color: colors.bgLayerFloating,
+              borderRadius: BorderRadius.circular(radii.r3),
+              border: Border.all(
+                color: borderColor,
+                width: active ? 2 : 1,
+              ),
+            ),
+            child: Center(
+              child: filled
+                  ? Text(_code[index], style: digitStyle)
+                  : active
+                      ? Container(
+                          width: 1.5,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: colors.fgNeutral,
+                            borderRadius: BorderRadius.circular(1.5),
+                          ),
+                        )
+                      : const SizedBox.shrink(),
+            ),
+          ),
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: <Widget>[
+        Text('Verification code', style: labelStyle),
+        Semantics(
+          label: 'Six digit verification code',
+          value: _code.isEmpty ? null : _code,
+          child: Stack(
+            children: <Widget>[
+              Row(children: boxes),
+              Positioned.fill(
+                child: Opacity(
+                  opacity: 0,
+                  child: TextField(
+                    controller: _controller,
+                    focusNode: _focusNode,
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    showCursor: false,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    maxLines: 1,
+                    style: const TextStyle(color: Colors.transparent),
+                    cursorColor: Colors.transparent,
+                    onChanged: _handleChanged,
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      isCollapsed: true,
+                      contentPadding: EdgeInsets.zero,
+                      counterText: '',
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Text(
+          _code.length == 6
+              ? 'Code entered. You can continue.'
+              : 'Enter the 6-digit code we sent to you.',
+          style: helperStyle,
+        ),
+      ],
+    );
+  }
 }
 
 class _MoreCard extends StatelessWidget {
