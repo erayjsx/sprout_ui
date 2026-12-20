@@ -100,12 +100,11 @@ List<Widget> moreComponentSections(BuildContext context) {
         children: <Widget>[
           const SeedAccordionItem(
             value: 'one',
-            title: 'What is Sprout UI?',
+            title: 'What is Sprout?',
             description: 'Design system overview',
             content: Padding(
               padding: EdgeInsets.all(16),
-              child: Text(
-                  'Sprout UI provides tokens and components for products.'),
+              child: Text('Sprout UI provides tokens and components.'),
             ),
           ),
           const SeedAccordionItem(

@@ -15,8 +15,10 @@ void main() {
     expect(tester.takeException(), isNull);
 
     for (int step = 0; step < 40; step++) {
-      final Finder scroll = find.byType(Scrollable).first;
-      await tester.drag(scroll, const Offset(0, -520));
+      await tester.dragFrom(
+        const Offset(8, 420),
+        const Offset(0, -520),
+      );
       await tester.pump(const Duration(milliseconds: 150));
       expect(tester.takeException(), isNull);
       if (find.text('Scroll fog').evaluate().isNotEmpty) {
@@ -25,7 +27,10 @@ void main() {
     }
 
     expect(find.text('Scroll fog'), findsOneWidget);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -520));
+    await tester.dragFrom(
+      const Offset(8, 420),
+      const Offset(0, -520),
+    );
     await tester.pump(const Duration(milliseconds: 200));
     expect(tester.takeException(), isNull);
   });
@@ -44,8 +49,8 @@ void main() {
       if (find.text('Help anchor').evaluate().isNotEmpty) {
         break;
       }
-      await tester.drag(
-        find.byType(Scrollable).first,
+      await tester.dragFrom(
+        const Offset(8, 420),
         const Offset(0, -520),
       );
       await tester.pump(const Duration(milliseconds: 150));
@@ -78,8 +83,8 @@ void main() {
       if (find.text('Select a date').evaluate().isNotEmpty) {
         break;
       }
-      await tester.drag(
-        find.byType(Scrollable).first,
+      await tester.dragFrom(
+        const Offset(8, 420),
         const Offset(0, -520),
       );
       await tester.pump(const Duration(milliseconds: 150));
