@@ -13,7 +13,7 @@ Bu belge; `packages/seed_ui` etrafında web dokümantasyon sitesi, LLM tarafınd
 
 ## 2. Mevcut Durum Özeti
 
-- `packages/seed_ui`: 57 widget dosyası, token katalogu (`SeedColors`, `SeedRadii`, `SeedTypography`, `SeedMotion`, `SeedHaptics`), kapsamlı widget testleri ve `PARITY_LEDGER.md`.
+- `packages/seed_ui`: 53 widget dosyası, token katalogu (`SeedColors`, `SeedRadii`, `SeedTypography`, `SeedMotion`, `SeedHaptics`), kapsamlı widget testleri ve `PARITY_LEDGER.md`.
 - `packages/seed_ui/example`: Açık/koyu temalı, tüm bileşenleri gösteren etkileşimli vitrin.
 - Henüz yok: yapılandırılmış bileşen metadata’sı (`spec/`), dokümantasyon sitesi, `llms.txt`, MCP sunucusu, ajan skill’i, otomatik performans bütçeleri ve upstream drift CI’ı.
 
@@ -333,7 +333,7 @@ CI’da Lighthouse CI ve bundle-size bütçe kontrolü zorunlu olur.
 
 ### Faz 1 — SSOT spec, LLM ve Skill (2-4 gün)
 
-- `specs/schema` + 57 bileşenin ilk metadata’sı (mevcut ledger, widget ve testlerden üretilir).
+- `specs/schema` + 53 bileşenin ilk metadata’sı (mevcut ledger, widget ve testlerden üretilir).
 - `tools/spec_builder` ile `catalog.json`, `llms.txt`, `catalog.md`, skill referansları ve ledger üretimi.
 - `skills/seed-flutter/SKILL.md` + references; snippet doğrulama.
 - `spec_builder check` CI’a bağlanır.
@@ -368,7 +368,7 @@ CI’da Lighthouse CI ve bundle-size bütçe kontrolü zorunlu olur.
 ## 14. Öncelikli İlk 5 Adım
 
 1. Devam eden bileşen düzeltmelerini kapatıp temiz bir commit ve tam test/analyze tabanı oluşturmak.
-2. `specs/schema/component.schema.json` ve mevcut 57 bileşen için otomatik başlangıç metadata’sı üretmek.
+2. `specs/schema/component.schema.json` ve mevcut 53 bileşen için otomatik başlangıç metadata’sı üretmek.
 3. `tools/spec_builder` ile `catalog.json`, `llms.txt` ve `PARITY_LEDGER.md` üretimini tek komuta bağlamak.
 4. `skills/seed-flutter/SKILL.md` ve referans şablonlarını oluşturup doctest doğrulamasını eklemek.
 5. Astro/Starlight doküman iskeletini açıp ilk 5 bileşen sayfasını spec’ten üretip Lighthouse bütçesini CI’a eklemek.
