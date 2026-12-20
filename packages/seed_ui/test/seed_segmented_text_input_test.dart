@@ -121,9 +121,7 @@ void main() {
       expect(first.style?.height, closeTo(22 / 16, 0.000001));
       expect(first.style?.fontWeight, FontWeight.w400);
       expect(first.style?.color, SeedColors.light.fgNeutral);
-      expect(first.decoration!.hintText, '생년월일 6자리');
-      expect(
-          first.decoration!.hintStyle?.color, SeedColors.light.fgPlaceholder);
+      expect(first.decoration!.hintText, isNull);
       expect(first.readOnly, isFalse);
       expect(first.enabled, isTrue);
 
@@ -240,6 +238,36 @@ void main() {
         suffixPadding.padding,
         const EdgeInsetsDirectional.only(start: 8),
       );
+    });
+
+    testWidgets('tapping blank area focuses the first empty segment',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedSegmentedTextInput(
+            defaultValue: <String>['12', ''],
+            children: <Widget>[
+              SeedSegmentedTextInputSegment(length: 2, placeholder: '00'),
+              SeedSegmentedTextInputSeparator(text: ' - '),
+              SeedSegmentedTextInputSegment(length: 2, placeholder: '00'),
+            ],
+          ),
+        ),
+      );
+      final Rect frameRect = tester.getRect(
+        find.byWidget(_frameContainer(tester)),
+      );
+      await tester.tapAt(
+        Offset(frameRect.right - 16, frameRect.center.dy),
+      );
+      await tester.pump();
+      expect(_focusNode(tester, 1).hasFocus, isTrue);
+      final Iterable<Text> placeholders =
+          tester.widgetList<Text>(find.text('00')).where(
+                (Text text) =>
+                    text.style?.color == SeedColors.light.fgPlaceholder,
+              );
+      expect(placeholders.length, 1);
     });
 
     testWidgets('moves to next segment on typing and reports values in order',

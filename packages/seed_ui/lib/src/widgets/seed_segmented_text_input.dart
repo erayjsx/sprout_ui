@@ -180,6 +180,25 @@ class _SeedSegmentedTextInputState extends State<SeedSegmentedTextInput> {
     registration.controller.selection = TextSelection.collapsed(offset: offset);
   }
 
+  void focusDefaultSegment() {
+    final List<int> indices = _registrations.keys
+        .where((int index) => !_registrations[index]!.disabled)
+        .toList()
+      ..sort();
+    if (indices.isEmpty) {
+      return;
+    }
+    int target = indices.first;
+    for (final int index in indices) {
+      final _SegmentRegistration registration = _registrations[index]!;
+      if (valueAt(index).length < registration.length) {
+        target = index;
+        break;
+      }
+    }
+    focusSegment(target);
+  }
+
   void distributeFrom(int startIndex, String text) {
     final List<int> indices = _registrations.keys
         .where((int index) => index >= startIndex)
@@ -291,23 +310,33 @@ class _SeedSegmentedTextInputState extends State<SeedSegmentedTextInput> {
       }
     }
 
-    final Widget frame = Container(
-      constraints: BoxConstraints(minHeight: metrics.minHeight),
-      padding: EdgeInsets.symmetric(horizontal: metrics.paddingX),
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: radius,
-      ),
-      foregroundDecoration: BoxDecoration(
-        borderRadius: radius,
-        border: Border.all(
-          color: colors.strokeNeutralWeak,
-          width: _borderWidth,
+    final Widget frame = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: disabled
+          ? null
+          : () {
+              if (_focusedIndexes.isEmpty) {
+                focusDefaultSegment();
+              }
+            },
+      child: Container(
+        constraints: BoxConstraints(minHeight: metrics.minHeight),
+        padding: EdgeInsets.symmetric(horizontal: metrics.paddingX),
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: radius,
         ),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: rowChildren,
+        foregroundDecoration: BoxDecoration(
+          borderRadius: radius,
+          border: Border.all(
+            color: colors.strokeNeutralWeak,
+            width: _borderWidth,
+          ),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: rowChildren,
+        ),
       ),
     );
 
@@ -1092,9 +1121,7 @@ class _SeedSegmentedTextInputSegmentState
       ),
       cursorColor: widget.masked ? colors.bgTransparent : colors.fgNeutral,
       onChanged: _handleChanged,
-      decoration: InputDecoration(
-        hintText: !widget.masked ? widget.placeholder : null,
-        hintStyle: placeholderStyle,
+      decoration: const InputDecoration(
         isCollapsed: true,
         border: InputBorder.none,
         enabledBorder: InputBorder.none,
@@ -1159,17 +1186,27 @@ class _SeedSegmentedTextInputSegmentState
           ),
         ),
       );
-      final Widget? placeholderOverlay =
-          widget.placeholderWidget != null && value.isEmpty
-              ? IgnorePointer(
-                  child: ExcludeSemantics(
-                    child: DefaultTextStyle(
-                      style: placeholderStyle,
-                      child: widget.placeholderWidget!,
-                    ),
-                  ),
-                )
-              : null;
+      Widget? placeholderContent;
+      if (value.isEmpty) {
+        if (widget.placeholderWidget != null) {
+          placeholderContent = DefaultTextStyle(
+            style: placeholderStyle,
+            child: widget.placeholderWidget!,
+          );
+        } else if (widget.placeholder != null) {
+          placeholderContent = Text(
+            widget.placeholder!,
+            maxLines: 1,
+            softWrap: false,
+            style: placeholderStyle,
+          );
+        }
+      }
+      final Widget? placeholderOverlay = placeholderContent == null
+          ? null
+          : IgnorePointer(
+              child: ExcludeSemantics(child: placeholderContent),
+            );
       final Alignment stackAlignment = widget.staticSuffix != null
           ? Alignment.centerRight
           : Alignment.centerLeft;
@@ -1216,6 +1253,7 @@ class _SeedSegmentedTextInputSegmentState
 
     return Semantics(
       label: widget.semanticLabel,
+      hint: value.isEmpty && !widget.masked ? widget.placeholder : null,
       enabled: !disabled,
       readOnly: readOnly,
       isRequired: required ? true : null,
@@ -1360,7 +1398,8 @@ class _MaskedDots extends StatelessWidget {
     final double dotTop = (lineHeight - _dotSize) / 2;
     final double caretTop = (lineHeight - caretHeight) / 2;
     final int caretIndex = filledCount;
-    final double caretLeft = step * caretIndex - caretWidth / 2;
+    final double caretLeft =
+        _dotsInlinePadding + step * caretIndex - _dotGap / 2 - caretWidth / 2;
     return IgnorePointer(
       child: ExcludeSemantics(
         child: Stack(

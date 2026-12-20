@@ -1096,6 +1096,8 @@ Kaynak: `packages/rootage/components/scroll-fog.yaml`, `packages/css/recipes/scr
 | Navigasyon | `SeedBottomNavigation` büyük rozet inset’leri, iOS hairline ve kenardan kenara davranış; `SeedTabs` rozet konumu/indicator temizliği/chip hover; `SeedSideNavigation` 1280 px altı otomatik daralma; `SeedSidePanel` gömülü kapatma ve `barrierColor`; FAB hover ve genişlik sınırı; `SeedPagination`/`SeedTablePagination` semantik, kontrollü aralık callback’i, hover ve görünür etiket özelleştirme; `SeedContentPlaceholder` ikon boyutu |
 | Bilinen kalan farklar | Dialog/AlertDialog backdrop eğri zamanlaması, HelpBubble focus-out kapatma, wheel scroll fog shader maskesi, `time-picker` ASCII dışı rakamlar, `ResultSection`/`NotificationBadge` değişikliği (kaynağa uygun), ertelenen gelişmiş kapsamlar |
 
+2026-12-20 ikinci düzeltme turu: `SeedSelect` açılış animasyonu `FadeTransition`/`ScaleTransition` ile canlı güncelleniyor (menü görünürlüğü düzeltildi); `SeedSegmentedTextInput` placeholder overlay, boş alana tıklayınca ilk uygun segmente odaklanma ve masked caret hizası eklendi; vitrinde HelpBubble kompakt çapa ve alt yerleşimle, Accordion içerikleri kaynak örneklerindeki 16 px padding ile gösteriliyor.
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |

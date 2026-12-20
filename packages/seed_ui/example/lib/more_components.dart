@@ -98,16 +98,22 @@ List<Widget> moreComponentSections(BuildContext context) {
       child: SeedAccordion(
         defaultValues: <String>['one'],
         children: <Widget>[
-          SeedAccordionItem(
+          const SeedAccordionItem(
             value: 'one',
             title: 'What is design system?',
             description: 'Design system overview',
-            content: Text('design system provides tokens and components for products.'),
+            content: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('design system provides tokens and components for products.'),
+            ),
           ),
-          SeedAccordionItem(
+          const SeedAccordionItem(
             value: 'two',
             title: 'How do I theme it?',
-            content: Text('Use SeedTheme.light or SeedTheme.dark.'),
+            content: Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Use SeedTheme.light or SeedTheme.dark.'),
+            ),
           ),
         ],
       ),
@@ -162,12 +168,13 @@ List<Widget> moreComponentSections(BuildContext context) {
     ),
     _MoreCard(
       title: 'Help bubble',
-      child: SeedHelpBubble(
-        title: 'Help title',
-        description: 'Tap the anchor to open this bubble.',
-        showCloseButton: true,
-        child: Align(
-          alignment: Alignment.centerLeft,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: SeedHelpBubble(
+          placement: SeedHelpBubblePlacement.bottom,
+          title: 'Help title',
+          description: 'Tap the anchor to open this bubble.',
+          showCloseButton: true,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
@@ -298,6 +305,7 @@ List<Widget> moreComponentSections(BuildContext context) {
         value: '2026.12.20',
         prefixIcon: const Icon(Icons.calendar_today_outlined),
         showClearButton: true,
+        clearButtonLabel: 'Clear',
         onClear: () {},
         onPressed: () {},
       ),
@@ -308,6 +316,7 @@ List<Widget> moreComponentSections(BuildContext context) {
         borderRadius: BorderRadius.circular(context.seedRadii.r4),
         child: SeedSearchBar(
           placeholder: 'Search components',
+          semanticLabel: 'Search components',
           closeLabel: 'Close',
           onChanged: (String value) {},
           onSubmitted: (String value) {},
@@ -362,11 +371,19 @@ List<Widget> moreComponentSections(BuildContext context) {
       title: 'Segmented text input',
       child: SeedSegmentedTextInput(
         label: 'Verification code',
-        description: 'Enter the 2 + 2 digits.',
+        description: 'Enter the 4-digit code.',
         children: const <Widget>[
-          SeedSegmentedTextInputSegment(length: 2),
+          SeedSegmentedTextInputSegment(
+            length: 2,
+            placeholder: '00',
+            semanticLabel: 'First two digits',
+          ),
           SeedSegmentedTextInputSeparator(text: ' - '),
-          SeedSegmentedTextInputSegment(length: 2),
+          SeedSegmentedTextInputSegment(
+            length: 2,
+            placeholder: '00',
+            semanticLabel: 'Last two digits',
+          ),
         ],
       ),
     ),

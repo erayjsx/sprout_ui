@@ -905,7 +905,6 @@ class _SeedSelectState extends State<SeedSelect> with TickerProviderStateMixin {
     final SeedColors colors = SeedColors.of(overlayContext);
     final SeedRadii radii = SeedRadii.of(overlayContext);
     final bool isDark = Theme.of(overlayContext).brightness == Brightness.dark;
-    final bool reduceMotion = media.disableAnimations;
     final _SeedSelectMetrics metrics =
         _SeedSelectMetrics.resolve(widget.size, radii);
     final List<_SeedSelectGroupData> groups = _collectGroups();
@@ -941,10 +940,6 @@ class _SeedSelectState extends State<SeedSelect> with TickerProviderStateMixin {
       widget.maxHeight,
       math.max(0, availableHeight),
     );
-    final double progress =
-        reduceMotion ? 1 : _curvedAnimation.value.clamp(0.0, 1.0);
-    final double opacity = progress;
-    final double scale = _menuEnterScale + (1 - _menuEnterScale) * progress;
     final Alignment transformAlignment =
         flipToTop ? Alignment.bottomCenter : Alignment.topCenter;
 
@@ -964,20 +959,23 @@ class _SeedSelectState extends State<SeedSelect> with TickerProviderStateMixin {
       onTap: _handleItemTap,
     );
 
+    final Widget animatedMenu = FadeTransition(
+      opacity: _curvedAnimation,
+      child: ScaleTransition(
+        scale: Tween<double>(begin: _menuEnterScale, end: 1)
+            .animate(_curvedAnimation),
+        alignment: transformAlignment,
+        child: menu,
+      ),
+    );
+
     final Widget positioned = CompositedTransformFollower(
       link: _layerLink,
       showWhenUnlinked: false,
       targetAnchor: flipToTop ? Alignment.topLeft : Alignment.bottomLeft,
       followerAnchor: flipToTop ? Alignment.bottomLeft : Alignment.topLeft,
       offset: Offset(0, flipToTop ? -widget.gutter : widget.gutter),
-      child: Opacity(
-        opacity: opacity,
-        child: Transform.scale(
-          scale: scale,
-          alignment: transformAlignment,
-          child: menu,
-        ),
-      ),
+      child: animatedMenu,
     );
 
     return SizedBox.expand(

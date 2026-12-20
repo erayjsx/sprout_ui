@@ -1401,6 +1401,51 @@ void main() {
     });
   });
 
+  group('SeedSelect overlay motion', () {
+    testWidgets('menu fades and scales into view after trigger tap',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedSelect(
+            placeholder: 'Select fruit',
+            items: <SeedSelectItem>[
+              SeedSelectItem(value: 'apple', label: 'Apple'),
+              SeedSelectItem(value: 'banana', label: 'Banana'),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.byType(SeedSelectTrigger));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(_menuFinder(), findsOneWidget);
+      FadeTransition fade = tester.widget<FadeTransition>(
+        find
+            .ancestor(
+              of: _menuFinder(),
+              matching: find.byType(FadeTransition),
+            )
+            .first,
+      );
+      expect(fade.opacity.value, greaterThan(0));
+      expect(fade.opacity.value, lessThan(1));
+      await tester.pumpAndSettle();
+      fade = tester.widget<FadeTransition>(
+        find
+            .ancestor(
+              of: _menuFinder(),
+              matching: find.byType(FadeTransition),
+            )
+            .first,
+      );
+      expect(fade.opacity.value, closeTo(1, 0.0001));
+      expect(
+        tester.getSize(_menuFinder()).width,
+        greaterThan(0),
+      );
+    });
+  });
+
   group('SeedSelect placement, scrolling and motion', () {
     testWidgets('caps height at 480 and scrolls selected item into view',
         (WidgetTester tester) async {
