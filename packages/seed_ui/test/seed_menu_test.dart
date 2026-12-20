@@ -937,6 +937,61 @@ void main() {
       }
     });
 
+    testWidgets('pointer open and item selection hides trigger focus ring',
+        (WidgetTester tester) async {
+      final FocusHighlightStrategy previous =
+          FocusManager.instance.highlightStrategy;
+      addTearDown(() {
+        FocusManager.instance.highlightStrategy = previous;
+      });
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTouch;
+      await tester.pumpWidget(
+        _host(
+          Center(
+            child: SeedMenu(
+              trigger: const Text('Pointer open'),
+              groups: const <Widget>[
+                SeedMenuGroup(
+                  children: <Widget>[
+                    SeedMenuItem(label: 'Apple'),
+                    SeedMenuItem(label: 'Banana'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Pointer open'));
+      await tester.pumpAndSettle();
+      expect(find.text('Apple'), findsOneWidget);
+      await tester.tap(find.text('Apple'));
+      await tester.pumpAndSettle();
+      expect(find.text('Apple'), findsNothing);
+      final Finder trigger = find
+          .ancestor(
+            of: find.text('Pointer open'),
+            matching: find.byType(SeedPressSurface),
+          )
+          .first;
+      expect(
+        tester
+            .widgetList<CustomPaint>(
+          find.descendant(
+            of: trigger,
+            matching: find.byType(CustomPaint),
+          ),
+        )
+            .where((CustomPaint paint) {
+          final CustomPainter? painter = paint.foregroundPainter;
+          return painter != null &&
+              painter.runtimeType.toString().contains('SeedFocusRingPainter');
+        }),
+        isEmpty,
+      );
+    });
+
     testWidgets('mouse open keeps focus off items and supports typeahead',
         (WidgetTester tester) async {
       await tester.pumpWidget(

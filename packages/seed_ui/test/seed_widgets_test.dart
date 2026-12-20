@@ -333,6 +333,13 @@ void main() {
 
     testWidgets('renders a focus ring while focused and removes it on unfocus',
         (WidgetTester tester) async {
+      final FocusHighlightStrategy previous =
+          FocusManager.instance.highlightStrategy;
+      addTearDown(() {
+        FocusManager.instance.highlightStrategy = previous;
+      });
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
       final FocusNode focusNode = FocusNode();
       addTearDown(focusNode.dispose);
       await tester.pumpWidget(
@@ -355,6 +362,33 @@ void main() {
       focusNode.unfocus();
       await tester.pumpAndSettle();
       expect(focusNode.hasFocus, isFalse);
+      expect(_focusRingPaints(tester), isEmpty);
+    });
+
+    testWidgets('hides focus ring while highlight mode is touch',
+        (WidgetTester tester) async {
+      final FocusHighlightStrategy previous =
+          FocusManager.instance.highlightStrategy;
+      addTearDown(() {
+        FocusManager.instance.highlightStrategy = previous;
+      });
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTouch;
+      final FocusNode focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      await tester.pumpWidget(
+        _host(
+          SeedPressSurface(
+            focusNode: focusNode,
+            onTap: () {},
+            borderRadius: BorderRadius.circular(8),
+            child: const SizedBox(width: 120, height: 48),
+          ),
+        ),
+      );
+      focusNode.requestFocus();
+      await tester.pump();
+      expect(focusNode.hasFocus, isTrue);
       expect(_focusRingPaints(tester), isEmpty);
     });
   });

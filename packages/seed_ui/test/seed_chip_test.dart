@@ -414,6 +414,14 @@ void main() {
 
     testWidgets('supports focus node and renders focus ring on focus',
         (WidgetTester tester) async {
+      final FocusHighlightStrategy previousFocusHighlightStrategy =
+          FocusManager.instance.highlightStrategy;
+      addTearDown(() {
+        FocusManager.instance.highlightStrategy =
+            previousFocusHighlightStrategy;
+      });
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
       final FocusNode focusNode = FocusNode();
       addTearDown(focusNode.dispose);
       await tester.pumpWidget(

@@ -1052,6 +1052,13 @@ void main() {
   group('SeedCheckbox focus, semantics and accessibility', () {
     testWidgets('renders source focus ring only while focused',
         (WidgetTester tester) async {
+      final FocusHighlightStrategy previous =
+          FocusManager.instance.highlightStrategy;
+      addTearDown(() {
+        FocusManager.instance.highlightStrategy = previous;
+      });
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
       final FocusNode focusNode = FocusNode();
       addTearDown(focusNode.dispose);
       await tester.pumpWidget(
@@ -1072,6 +1079,31 @@ void main() {
       expect(painter.color, SeedColors.light.strokeFocusRing);
       focusNode.unfocus();
       await tester.pumpAndSettle();
+      expect(_checkmark(tester).focused, isFalse);
+      expect(_focusRingPaint(tester), isNull);
+    });
+
+    testWidgets('hides source focus ring while highlight mode is touch',
+        (WidgetTester tester) async {
+      final FocusHighlightStrategy previous =
+          FocusManager.instance.highlightStrategy;
+      addTearDown(() {
+        FocusManager.instance.highlightStrategy = previous;
+      });
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTouch;
+      final FocusNode focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      await tester.pumpWidget(
+        _host(
+          SeedCheckbox(
+            label: 'Touch focus',
+            focusNode: focusNode,
+          ),
+        ),
+      );
+      focusNode.requestFocus();
+      await tester.pump();
       expect(_checkmark(tester).focused, isFalse);
       expect(_focusRingPaint(tester), isNull);
     });

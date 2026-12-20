@@ -246,8 +246,11 @@ class _SeedPressSurfaceState extends State<SeedPressSurface> {
             ),
             child: surface,
           );
+    final bool showFocusRing = _focused &&
+        interactive &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
     final Widget focusableSurface = CustomPaint(
-      foregroundPainter: _focused && interactive
+      foregroundPainter: showFocusRing
           ? _SeedFocusRingPainter(
               color: SeedColors.of(context).strokeFocusRing,
               borderRadius: widget.borderRadius,

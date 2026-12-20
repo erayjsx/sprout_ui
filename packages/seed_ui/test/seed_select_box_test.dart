@@ -1248,6 +1248,14 @@ void main() {
   group('SeedSelectBox focus, keyboard and semantics', () {
     testWidgets('renders focus ring and focused semantics state',
         (WidgetTester tester) async {
+      final FocusHighlightStrategy previousFocusHighlightStrategy =
+          FocusManager.instance.highlightStrategy;
+      addTearDown(() {
+        FocusManager.instance.highlightStrategy =
+            previousFocusHighlightStrategy;
+      });
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
       final FocusNode focusNode = FocusNode();
       addTearDown(focusNode.dispose);
       await tester.pumpWidget(

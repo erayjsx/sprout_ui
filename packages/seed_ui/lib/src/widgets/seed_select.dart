@@ -1041,6 +1041,7 @@ class _SeedSelectTriggerState extends State<SeedSelectTrigger> {
   FocusNode? _internalFocusNode;
   bool _pressed = false;
   bool _focused = false;
+  bool _pointerFocus = false;
   double _pressedScale = SeedMotion.pressScale;
 
   FocusNode get _effectiveFocusNode {
@@ -1076,6 +1077,11 @@ class _SeedSelectTriggerState extends State<SeedSelectTrigger> {
   }
 
   KeyEventResult _handleFocusKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent && _pointerFocus) {
+      setState(() {
+        _pointerFocus = false;
+      });
+    }
     if (widget.onKeyEvent != null) {
       final KeyEventResult result = widget.onKeyEvent!(node, event);
       if (result != KeyEventResult.ignored) {
@@ -1232,6 +1238,11 @@ class _SeedSelectTriggerState extends State<SeedSelectTrigger> {
       child: SeedPressSurface(
         onTap: interactive
             ? () {
+                if (!_pointerFocus) {
+                  setState(() {
+                    _pointerFocus = true;
+                  });
+                }
                 _effectiveFocusNode.requestFocus();
                 widget.onTap?.call();
               }
@@ -1267,14 +1278,21 @@ class _SeedSelectTriggerState extends State<SeedSelectTrigger> {
       canRequestFocus: widget.enabled,
       onKeyEvent: _handleFocusKeyEvent,
       onFocusChange: (bool focused) {
-        if (_focused != focused) {
+        if (_focused != focused || (!focused && _pointerFocus)) {
           setState(() {
             _focused = focused;
+            if (!focused) {
+              _pointerFocus = false;
+            }
           });
         }
       },
       child: CustomPaint(
-        foregroundPainter: _focused && widget.enabled
+        foregroundPainter: _focused &&
+                widget.enabled &&
+                !_pointerFocus &&
+                FocusManager.instance.highlightMode ==
+                    FocusHighlightMode.traditional
             ? _SeedSelectFocusRingPainter(
                 color: colors.strokeFocusRing,
                 borderRadius: borderRadius,

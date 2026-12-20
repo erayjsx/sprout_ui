@@ -245,6 +245,13 @@ void main() {
 
     testWidgets('supports keyboard focus navigation and selection',
         (WidgetTester tester) async {
+      final FocusHighlightStrategy previous =
+          FocusManager.instance.highlightStrategy;
+      addTearDown(() {
+        FocusManager.instance.highlightStrategy = previous;
+      });
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
       final FocusNode focusNode = FocusNode();
       addTearDown(focusNode.dispose);
       final List<DateTime> selected = <DateTime>[];
@@ -318,6 +325,34 @@ void main() {
       expect(
         _cellVisualDecoration(tester, weekEnd).border,
         isNull,
+      );
+    });
+
+    testWidgets('pointer selection hides focus ring until keyboard navigation',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedDatePicker(
+            today: _today,
+            defaultViewDate: _d(2026, 7, 1),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(_cell(_d(2026, 7, 15)));
+      await tester.pumpAndSettle();
+      expect(
+        _cellVisualDecoration(tester, _d(2026, 7, 15)).border,
+        isNull,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      final BoxDecoration decoration =
+          _cellVisualDecoration(tester, _d(2026, 7, 16));
+      expect(decoration.border, isNotNull);
+      expect(
+        (decoration.border! as Border).top.color,
+        SeedColors.light.strokeFocusRing,
       );
     });
 

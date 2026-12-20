@@ -1320,8 +1320,15 @@ void main() {
       expect(bananaSemantics.properties.selected, isFalse);
     });
 
-    testWidgets('focuses trigger on tap and renders focus ring painter',
+    testWidgets('focuses trigger on tap without showing a pointer focus ring',
         (WidgetTester tester) async {
+      final FocusHighlightStrategy previous =
+          FocusManager.instance.highlightStrategy;
+      addTearDown(() {
+        FocusManager.instance.highlightStrategy = previous;
+      });
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTouch;
       await tester.pumpWidget(
         _host(
           const SeedSelect(
@@ -1343,7 +1350,52 @@ void main() {
                 matching: find.byType(CustomPaint),
               ),
             )
-            .any((CustomPaint paint) => paint.foregroundPainter != null),
+            .any((CustomPaint paint) =>
+                paint.foregroundPainter != null &&
+                paint.foregroundPainter!.runtimeType
+                    .toString()
+                    .contains('SeedSelectFocusRingPainter')),
+        isFalse,
+      );
+    });
+
+    testWidgets('renders trigger focus ring on keyboard focus',
+        (WidgetTester tester) async {
+      final FocusHighlightStrategy previous =
+          FocusManager.instance.highlightStrategy;
+      addTearDown(() {
+        FocusManager.instance.highlightStrategy = previous;
+      });
+      FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.alwaysTraditional;
+      final FocusNode focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      await tester.pumpWidget(
+        _host(
+          SeedSelect(
+            focusNode: focusNode,
+            placeholder: 'Select fruit',
+            items: const <SeedSelectItem>[
+              SeedSelectItem(value: 'apple', label: 'Apple'),
+            ],
+          ),
+        ),
+      );
+      focusNode.requestFocus();
+      await tester.pump();
+      expect(
+        tester
+            .widgetList<CustomPaint>(
+              find.descendant(
+                of: find.byType(SeedSelectTrigger),
+                matching: find.byType(CustomPaint),
+              ),
+            )
+            .any((CustomPaint paint) =>
+                paint.foregroundPainter != null &&
+                paint.foregroundPainter!.runtimeType
+                    .toString()
+                    .contains('SeedSelectFocusRingPainter')),
         isTrue,
       );
     });

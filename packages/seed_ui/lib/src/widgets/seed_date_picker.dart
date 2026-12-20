@@ -816,6 +816,7 @@ class _SeedDatePickerCoreState extends State<_SeedDatePickerCore> {
   bool _ownsGridFocusNode = false;
   late FocusNode _headerFocusNode;
   bool _gridHasFocus = false;
+  bool _pointerFocus = false;
   bool _wheelOpen = false;
   int _wheelYear = 2000;
   int _wheelMonth = 1;
@@ -1016,9 +1017,13 @@ class _SeedDatePickerCoreState extends State<_SeedDatePickerCore> {
     if (!mounted) {
       return;
     }
-    if (_gridHasFocus != _gridFocusNode.hasFocus) {
+    final bool focused = _gridFocusNode.hasFocus;
+    if (_gridHasFocus != focused || (!focused && _pointerFocus)) {
       setState(() {
-        _gridHasFocus = _gridFocusNode.hasFocus;
+        _gridHasFocus = focused;
+        if (!focused) {
+          _pointerFocus = false;
+        }
       });
     }
   }
@@ -1154,6 +1159,7 @@ class _SeedDatePickerCoreState extends State<_SeedDatePickerCore> {
     }
     setState(() {
       _focusedDate = seedDateOnly(date);
+      _pointerFocus = true;
     });
     _selectDate(date);
     if (!_gridFocusNode.hasFocus) {
@@ -1294,6 +1300,11 @@ class _SeedDatePickerCoreState extends State<_SeedDatePickerCore> {
   KeyEventResult _handleGridKeyEvent(FocusNode node, KeyEvent event) {
     if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
       return KeyEventResult.ignored;
+    }
+    if (_pointerFocus) {
+      setState(() {
+        _pointerFocus = false;
+      });
     }
     final LogicalKeyboardKey key = event.logicalKey;
     final DateTime focused = _focusedDate;
@@ -1761,7 +1772,10 @@ class _SeedDatePickerCoreState extends State<_SeedDatePickerCore> {
       ),
       data: data,
       disabled: widget.disabled,
-      focused: isFocused && _gridHasFocus,
+      focused: isFocused &&
+          _gridHasFocus &&
+          !_pointerFocus &&
+          FocusManager.instance.highlightMode == FocusHighlightMode.traditional,
       rangeBand: band,
       strikeThrough: strikeThrough,
       semanticLabel: semanticLabel,
@@ -2647,6 +2661,7 @@ class _SeedDateWheelState extends State<_SeedDateWheel> {
       ),
     );
     final bool activeColumn = _focused &&
+        FocusManager.instance.highlightMode == FocusHighlightMode.traditional &&
         ((isYear && _activeColumn == 0) || (!isYear && _activeColumn == 1));
     return SizedBox(
       width: width,

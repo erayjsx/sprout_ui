@@ -87,6 +87,7 @@ class _SeedCheckboxState extends State<SeedCheckbox> {
   bool _pressed = false;
   bool _hovered = false;
   bool _focused = false;
+  bool _focusVisible = false;
 
   @override
   void initState() {
@@ -146,6 +147,15 @@ class _SeedCheckboxState extends State<SeedCheckbox> {
     });
   }
 
+  void _setFocusVisible(bool value) {
+    if (_focusVisible == value) {
+      return;
+    }
+    setState(() {
+      _focusVisible = value;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final SeedColors colors = SeedColors.of(context);
@@ -179,7 +189,7 @@ class _SeedCheckboxState extends State<SeedCheckbox> {
       enabled: widget.enabled,
       pressed: _pressed,
       hovered: _hovered,
-      focused: _focused,
+      focused: _focusVisible,
     );
 
     Widget? labelWidget;
@@ -240,7 +250,13 @@ class _SeedCheckboxState extends State<SeedCheckbox> {
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       includeFocusSemantics: false,
-      onFocusChange: _setFocused,
+      onShowFocusHighlight: _setFocusVisible,
+      onFocusChange: (bool focused) {
+        _setFocused(focused);
+        if (!focused && _focusVisible) {
+          _setFocusVisible(false);
+        }
+      },
       shortcuts: const <ShortcutActivator, Intent>{
         SingleActivator(LogicalKeyboardKey.space, includeRepeats: false):
             _SeedCheckboxActivateIntent(),
