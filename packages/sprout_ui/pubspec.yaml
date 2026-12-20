@@ -1,5 +1,5 @@
 name: sprout_ui
-description: A Flutter port of design system visual language, design tokens, widgets, and touch feedback.
+description: A token-driven Flutter UI library with a complete design language, reusable widgets, and touch feedback.
 version: 0.1.0
 repository: https://github.com/erayjsx/sprout_ui
 
@@ -21,6 +21,6 @@ topics:
   - ui
   - widgets
   - design-system
-  - design-system
+  - ui-kit
 
 flutter:

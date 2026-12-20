@@ -7,7 +7,7 @@ Bu belge; `packages/sprout_ui` etrafında web dokümantasyon sitesi, LLM tarafı
 1. **Tek doğruluk kaynağı (SSOT):** Token değerleri, bileşen API’leri, örnekler, parity durumu ve adaptasyon notları bir kez tanımlanır; doküman sitesi, `llms.txt`, skill, MCP sunucusu ve parity ledger bu kaynaktan üretilir.
 2. **Statik-öncelikli hız:** Doküman sitesi mümkün olduğunca statik HTML olarak yayınlanır; runtime API veya ağır istemci JavaScript’i kullanılmaz. MCP sunucusu yerel çalışır ve bellek içi indeksle hızlı yanıt verir.
 3. **Ajan-öncelikli deneyim:** LLM, skill ve MCP aynı bileşen kimliklerini, prop adlarını, kod örneklerini ve tasarım kurallarını paylaşır. Bir yerde öğrenilen bilgi diğer katmanlarda tekrar tanımlanmaz.
-4. **Parity ve şeffaflık:** Upstream design system kaynağına bağlılık sürdürülür; her uyarlama ve ertelenen kapsam `PARITY_LEDGER.md` ve bileşen metadata’sında görünür olur.
+4. **Parity ve şeffaflık:** Kaynak tasarım diliyle uyum sürdürülür; her uyarlama ve ertelenen kapsam `PARITY_LEDGER.md` ve bileşen metadata’sında görünür olur.
 5. **Test edilebilirlik:** Her örnek derlenir/çalışır, her üretilen çıktı CI’da güncellik kontrolünden geçer, her MCP aracı sözleşme ve gecikme testiyle korunur.
 6. **Sürekli geliştirme:** Upstream değişiklikleri, performans bütçeleri, kapsam boşlukları ve kırılgan testler otomatik takip edilir.
 
@@ -310,11 +310,11 @@ CI’da Lighthouse CI ve bundle-size bütçe kontrolü zorunlu olur.
 7. Docs build + link check + Pagefind + Lighthouse/bundle bütçesi
 8. MCP contract + latency testleri
 9. Skill validation + snippet compilation
-10. Haftalık upstream design system drift job’ı: pinli referans commit’i güncelleme önerisi/raporu
+10. Haftalık upstream drift job’ı: pinli referans commit’i güncelleme önerisi/raporu
 
 ### Sürekli geliştirme döngüsü
 
-- **Haftalık upstream senkronizasyonu:** `design-system-ref` commit’i güncellenir, token/component diff raporu üretilir; fark varsa ledger ve issue taslağı otomatik çıkar.
+- **Haftalık upstream senkronizasyonu:** `upstream-ref` commit’i güncellenir, token/component diff raporu üretilir; fark varsa ledger ve issue taslağı otomatik çıkar.
 - **Aylık kalite incelemesi:** kapsam, flaky test, performans trendi, doküman eksikleri ve kullanılmayan/deferred kapsam gözden geçirilir.
 - **Sürüm yönetimi:** `CHANGELOG.md`, semver, doküman sürümleme (`/versions/<v>`), deprecation politikası ve migration rehberi.
 - **Karar kayıtları:** `docs/adr/` altında mimari kararlar (docs framework, MCP transport, spec şeması, golden stratejisi).

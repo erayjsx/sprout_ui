@@ -97,7 +97,7 @@ class ShowcasePage extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: <Widget>[
             Text(
-              'Design tokens and touch feedback, ported from design system.',
+              'Design tokens and touch feedback for Flutter.',
               style: typography.body.copyWith(color: colors.fgNeutralMuted),
             ),
             const SizedBox(height: 16),
@@ -210,7 +210,7 @@ class ShowcasePage extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   Text(
-                    'Header, scrollable body, footer, handle, and close button follow the design system bottom sheet spec.',
+                    'Header, scrollable body, footer, handle, and close button follow the bottom sheet spec.',
                     style: typography.bodySmall
                         .copyWith(color: colors.fgNeutralMuted),
                   ),

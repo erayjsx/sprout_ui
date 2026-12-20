@@ -2,7 +2,7 @@
 
 # sprout_ui
 
-design system visual language, design tokens and touch feedback ported to Flutter.
+Flutter design system with design tokens, reusable widgets and touch feedback.
 
 - Flutter package: `packages/sprout_ui`
 - Interactive showcase: `packages/sprout_ui/example`

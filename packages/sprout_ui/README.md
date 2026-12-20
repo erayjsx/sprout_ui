@@ -1,6 +1,6 @@
 # sprout_ui
 
-A Flutter port of design system visual language, design tokens, widgets, and touch feedback.
+A token-driven Flutter UI library with a complete design language, reusable widgets, and touch feedback.
 
 ## Features
 
@@ -50,7 +50,7 @@ class DemoApp extends StatelessWidget {
 
 ### Customize the brand color
 
-The default brand tokens follow design system carrot orange. Override the brand semantic tokens to use another palette, for example design system blue:
+The default brand tokens use an orange accent palette. Override the brand semantic tokens to use another palette, for example blue:
 
 ```dart
 final SeedColors colors = SeedColors.light.copyWith(

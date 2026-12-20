@@ -100,11 +100,12 @@ List<Widget> moreComponentSections(BuildContext context) {
         children: <Widget>[
           const SeedAccordionItem(
             value: 'one',
-            title: 'What is design system?',
+            title: 'What is Sprout UI?',
             description: 'Design system overview',
             content: Padding(
               padding: EdgeInsets.all(16),
-              child: Text('design system provides tokens and components for products.'),
+              child: Text(
+                  'Sprout UI provides tokens and components for products.'),
             ),
           ),
           const SeedAccordionItem(
@@ -589,7 +590,7 @@ List<Widget> moreComponentSections(BuildContext context) {
             SeedSideNavigation(
               semanticLabel: 'Side navigation',
               header: const SeedSideNavigationHeader(
-                child: Text('design system'),
+                child: Text('SPROUT'),
               ),
               footer: SeedSideNavigationFooter(
                 child: SeedSideNavigationTrigger(onTap: () {}),
