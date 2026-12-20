@@ -3,6 +3,28 @@ import 'package:seed_ui/seed_ui.dart';
 
 import 'more_components.dart';
 
+final SeedColors _blueLight = SeedColors.light.copyWith(
+  fgBrand: SeedPalette.light.blue700,
+  fgBrandContrast: SeedPalette.light.blue900,
+  bgBrandSolid: SeedPalette.light.blue700,
+  bgBrandSolidPressed: SeedPalette.light.blue800,
+  bgBrandWeak: SeedPalette.light.blue100,
+  bgBrandWeakPressed: SeedPalette.light.blue200,
+  strokeBrandSolid: SeedPalette.light.blue800,
+  strokeBrandWeak: SeedPalette.light.blue300,
+);
+
+final SeedColors _blueDark = SeedColors.dark.copyWith(
+  fgBrand: SeedPalette.dark.blue700,
+  fgBrandContrast: SeedPalette.dark.blue900,
+  bgBrandSolid: SeedPalette.dark.blue600,
+  bgBrandSolidPressed: SeedPalette.dark.blue700,
+  bgBrandWeak: SeedPalette.dark.blue100,
+  bgBrandWeakPressed: SeedPalette.dark.blue200,
+  strokeBrandSolid: SeedPalette.dark.blue700,
+  strokeBrandWeak: SeedPalette.dark.blue300,
+);
+
 void main() {
   runApp(const SeedUiExampleApp());
 }
@@ -29,8 +51,8 @@ class _SeedUiExampleAppState extends State<SeedUiExampleApp> {
     return MaterialApp(
       title: 'Sprout UI Showcase',
       debugShowCheckedModeBanner: false,
-      theme: SeedTheme.light(),
-      darkTheme: SeedTheme.dark(),
+      theme: SeedTheme.light(colors: _blueLight),
+      darkTheme: SeedTheme.dark(colors: _blueDark),
       themeMode: _themeMode,
       home: ShowcasePage(
         isDark: _themeMode == ThemeMode.dark,
