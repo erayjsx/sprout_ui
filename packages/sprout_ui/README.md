@@ -1,3 +1,5 @@
+<img src="assets/sprout_ui_banner.png" alt="sprout_ui" width="100%">
+
 # sprout_ui
 
 A token-driven Flutter UI library with a complete design language, reusable widgets, and touch feedback.
@@ -50,18 +52,18 @@ class DemoApp extends StatelessWidget {
 
 ### Customize the brand color
 
-The default brand tokens use an orange accent palette. Override the brand semantic tokens to use another palette, for example blue:
+The default brand tokens use an orange accent palette. Override the brand semantic tokens to use the `sprout_ui` banner primary color (`#075FFF`) and its supporting tones:
 
 ```dart
 final SeedColors colors = SeedColors.light.copyWith(
-  fgBrand: SeedPalette.light.blue700,
-  fgBrandContrast: SeedPalette.light.blue900,
-  bgBrandSolid: SeedPalette.light.blue700,
-  bgBrandSolidPressed: SeedPalette.light.blue800,
-  bgBrandWeak: SeedPalette.light.blue100,
-  bgBrandWeakPressed: SeedPalette.light.blue200,
-  strokeBrandSolid: SeedPalette.light.blue800,
-  strokeBrandWeak: SeedPalette.light.blue300,
+  fgBrand: const Color(0xFF075FFF),
+  fgBrandContrast: const Color(0xFF0044BD),
+  bgBrandSolid: const Color(0xFF075FFF),
+  bgBrandSolidPressed: const Color(0xFF0052E0),
+  bgBrandWeak: const Color(0xFFEEF4FF),
+  bgBrandWeakPressed: const Color(0xFFDDE9FF),
+  strokeBrandSolid: const Color(0xFF0052E0),
+  strokeBrandWeak: const Color(0xFFBFD5FF),
 );
 
 final ThemeData theme = SeedTheme.light(colors: colors);

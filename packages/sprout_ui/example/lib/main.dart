@@ -3,26 +3,39 @@ import 'package:sprout_ui/sprout_ui.dart';
 
 import 'more_components.dart';
 
+const Color _brandPrimary = Color(0xFF075FFF);
+const Color _brandPrimaryPressed = Color(0xFF0052E0);
+const Color _brandPrimaryContrast = Color(0xFF0044BD);
+const Color _brandWeak = Color(0xFFEEF4FF);
+const Color _brandWeakPressed = Color(0xFFDDE9FF);
+const Color _brandStrokeWeak = Color(0xFFBFD5FF);
+const Color _brandDarkFg = Color(0xFF4E8CFF);
+const Color _brandDarkContrast = Color(0xFFB8D1FF);
+const Color _brandDarkPressed = Color(0xFF2D77FF);
+const Color _brandDarkWeak = Color(0xFF101C3D);
+const Color _brandDarkWeakPressed = Color(0xFF152652);
+const Color _brandDarkStrokeWeak = Color(0xFF1D3A78);
+
 final SeedColors _blueLight = SeedColors.light.copyWith(
-  fgBrand: SeedPalette.light.blue700,
-  fgBrandContrast: SeedPalette.light.blue900,
-  bgBrandSolid: SeedPalette.light.blue700,
-  bgBrandSolidPressed: SeedPalette.light.blue800,
-  bgBrandWeak: SeedPalette.light.blue100,
-  bgBrandWeakPressed: SeedPalette.light.blue200,
-  strokeBrandSolid: SeedPalette.light.blue800,
-  strokeBrandWeak: SeedPalette.light.blue300,
+  fgBrand: _brandPrimary,
+  fgBrandContrast: _brandPrimaryContrast,
+  bgBrandSolid: _brandPrimary,
+  bgBrandSolidPressed: _brandPrimaryPressed,
+  bgBrandWeak: _brandWeak,
+  bgBrandWeakPressed: _brandWeakPressed,
+  strokeBrandSolid: _brandPrimaryPressed,
+  strokeBrandWeak: _brandStrokeWeak,
 );
 
 final SeedColors _blueDark = SeedColors.dark.copyWith(
-  fgBrand: SeedPalette.dark.blue700,
-  fgBrandContrast: SeedPalette.dark.blue900,
-  bgBrandSolid: SeedPalette.dark.blue600,
-  bgBrandSolidPressed: SeedPalette.dark.blue700,
-  bgBrandWeak: SeedPalette.dark.blue100,
-  bgBrandWeakPressed: SeedPalette.dark.blue200,
-  strokeBrandSolid: SeedPalette.dark.blue700,
-  strokeBrandWeak: SeedPalette.dark.blue300,
+  fgBrand: _brandDarkFg,
+  fgBrandContrast: _brandDarkContrast,
+  bgBrandSolid: _brandPrimary,
+  bgBrandSolidPressed: _brandDarkPressed,
+  bgBrandWeak: _brandDarkWeak,
+  bgBrandWeakPressed: _brandDarkWeakPressed,
+  strokeBrandSolid: _brandDarkFg,
+  strokeBrandWeak: _brandDarkStrokeWeak,
 );
 
 void main() {

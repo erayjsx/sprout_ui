@@ -1,4 +1,4 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<img src="packages/sprout_ui/assets/sprout_ui_banner.png" alt="sprout_ui" width="100%">
 
 # sprout_ui
 
