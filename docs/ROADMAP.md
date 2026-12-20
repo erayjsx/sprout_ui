@@ -1,6 +1,6 @@
 # Sprout UI — Dokümantasyon, LLM, Skill, MCP ve Kalite Yol Haritası
 
-Bu belge; `packages/seed_ui` etrafında web dokümantasyon sitesi, LLM tarafından okunabilir içerik, ajan skill’i, MCP sunucusu, performans ve sürekli geliştirme sistemini tek bir doğruluk kaynağı üzerinden planlar.
+Bu belge; `packages/sprout_ui` etrafında web dokümantasyon sitesi, LLM tarafından okunabilir içerik, ajan skill’i, MCP sunucusu, performans ve sürekli geliştirme sistemini tek bir doğruluk kaynağı üzerinden planlar.
 
 ## 1. Hedef ve İlkeler
 
@@ -13,8 +13,8 @@ Bu belge; `packages/seed_ui` etrafında web dokümantasyon sitesi, LLM tarafınd
 
 ## 2. Mevcut Durum Özeti
 
-- `packages/seed_ui`: 53 widget dosyası, token katalogu (`SeedColors`, `SeedRadii`, `SeedTypography`, `SeedMotion`, `SeedHaptics`), kapsamlı widget testleri ve `PARITY_LEDGER.md`.
-- `packages/seed_ui/example`: Açık/koyu temalı, tüm bileşenleri gösteren etkileşimli vitrin.
+- `packages/sprout_ui`: 53 widget dosyası, token katalogu (`SeedColors`, `SeedRadii`, `SeedTypography`, `SeedMotion`, `SeedHaptics`), kapsamlı widget testleri ve `PARITY_LEDGER.md`.
+- `packages/sprout_ui/example`: Açık/koyu temalı, tüm bileşenleri gösteren etkileşimli vitrin.
 - Henüz yok: yapılandırılmış bileşen metadata’sı (`spec/`), dokümantasyon sitesi, `llms.txt`, MCP sunucusu, ajan skill’i, otomatik performans bütçeleri ve upstream drift CI’ı.
 
 ## 3. Hedef Mimari
@@ -43,7 +43,7 @@ Bu belge; `packages/seed_ui` etrafında web dokümantasyon sitesi, LLM tarafınd
               +-------------------+---------------+--------------------+
                                   |
                        +----------v----------+
-                       | packages/seed_ui    |
+                       | packages/sprout_ui    |
                        | widget + token +    |
                        | test + example      |
                        +---------------------+
@@ -90,7 +90,7 @@ Bu belge; `packages/seed_ui` etrafında web dokümantasyon sitesi, LLM tarafınd
 │       ├── SKILL.md
 │       └── references/
 ├── packages/
-│   └── seed_ui/
+│   └── sprout_ui/
 ├── docs/
 │   ├── ROADMAP.md
 │   └── adr/
@@ -147,14 +147,14 @@ tags: [action, cta, button]
 - `apps/docs/public/examples/<id>/index.json`
 - `apps/mcp-server/data/catalog.json`
 - `skills/seed-flutter/references/components/*.md`
-- `packages/seed_ui/PARITY_LEDGER.md` (mevcut generator bunun altına taşınır)
+- `packages/sprout_ui/PARITY_LEDGER.md` (mevcut generator bunun altına taşınır)
 
 `dart run tools/spec_builder check`:
 - JSON Schema doğrulaması
 - Eksik alan/örnek/test referansı kontrolü
 - Tüm kod örneklerini doctest olarak derleme
 - Üretilen dosyaların repodaki kopyayla aynı olduğunu doğrulama
-- `seed_ui.dart` export listesi ile spec kimliklerinin birebir eşleşmesi
+- `sprout_ui.dart` export listesi ile spec kimliklerinin birebir eşleşmesi
 
 ## 6. Web Dokümantasyon Sitesi
 
@@ -208,7 +208,7 @@ CI’da Lighthouse CI ve bundle-size bütçe kontrolü zorunlu olur.
 - `evals/prompts.yaml` içinde hedef görevler: form oluşturma, doğru button hiyerarşisi seçme, bottom sheet/date picker sheet kullanma, empty/result state, tema kurma, erişilebilirlik.
 - Her prompt için deterministik retriever testi (doğru bileşen/örnek bulundu mu?) ve opsiyonel model testi:
   - üretilen Dart kodu `dart analyze` + `flutter test` ile derleniyor mu?
-  - `package:seed_ui/seed_ui.dart` dışından import var mı?
+  - `package:sprout_ui/sprout_ui.dart` dışından import var mı?
   - ham renk/typography kullanımı, yanlış bileşen, erişilebilirlik eksiği gibi ihlaller var mı?
 - CI’da model gerektirmeyen retriever/validator testleri çalışır; gerçek model eval’i gece veya manuel tetiklenir ve raporlanır.
 
@@ -225,7 +225,7 @@ CI’da Lighthouse CI ve bundle-size bütçe kontrolü zorunlu olur.
 - Boyut bütçesi: `SKILL.md` hedefi <= 8 KB; references dosyaları hedefi <= 6 KB; toplamda şişkin bağlam oluşturmamak için özet + yönlendirme.
 - Doğrulama:
   - frontmatter/başlık/link kontrolü
-  - referanstaki tüm bileşen kimliklerinin `seed_ui.dart` export’larıyla eşleşmesi
+  - referanstaki tüm bileşen kimliklerinin `sprout_ui.dart` export’larıyla eşleşmesi
   - kod örneklerinin doctest olarak derlenmesi
   - SKILL.md’nin yeni bir ajanla 3-5 senaryoda yönlendirme testi (manuel/otomatik rubrik)
 
@@ -248,7 +248,7 @@ CI’da Lighthouse CI ve bundle-size bütçe kontrolü zorunlu olur.
 ### Kaynaklar ve prompt’lar
 
 - Resources: `seed://components`, `seed://components/{id}`, `seed://tokens`, `seed://patterns`, `seed://llms.txt`
-- Prompts: `build_form`, `review_ui`, `migrate_to_seed_ui`
+- Prompts: `build_form`, `review_ui`, `migrate_to_sprout_ui`
 
 ### Performans ve sözleşme
 
