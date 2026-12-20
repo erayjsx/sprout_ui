@@ -160,6 +160,52 @@ void main() {
       expect(frame.overlays, isEmpty);
     });
 
+    testWidgets('uses explicit width and height with ratio fallback',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedImageFrame(
+            width: 160,
+            ratio: 16 / 9,
+            fallback: Text('Fallback'),
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(SeedImageFrame)),
+        const Size(160, 90),
+      );
+      await tester.pumpWidget(
+        _host(
+          const SeedImageFrame(
+            key: ValueKey<String>('height-only'),
+            height: 120,
+            ratio: 4 / 3,
+            fallback: Text('Fallback'),
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(SeedImageFrame)),
+        const Size(160, 120),
+      );
+      await tester.pumpWidget(
+        _host(
+          const SeedImageFrame(
+            key: ValueKey<String>('both'),
+            width: 200,
+            height: 100,
+            fallback: Text('Fallback'),
+          ),
+        ),
+      );
+      expect(
+        tester.getSize(find.byType(SeedImageFrame)),
+        const Size(200, 100),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets(
         'supports ratio, custom radius, and stroke tokens in both themes',
         (WidgetTester tester) async {
@@ -761,6 +807,36 @@ void main() {
       await tester.tap(find.byType(SeedImageFrameReactionButton));
       await tester.pump();
       expect(_toggleSemantics(tester).properties.toggled, isTrue);
+    });
+
+    testWidgets('renders selected heart gradient along the source vector',
+        (WidgetTester tester) async {
+      const Key boundaryKey = ValueKey<String>('heart-boundary');
+      await tester.pumpWidget(
+        _host(
+          const RepaintBoundary(
+            key: boundaryKey,
+            child: SeedImageFrame(
+              width: 40,
+              height: 40,
+              child: Center(
+                child: SeedImageFrameReactionButton(defaultPressed: true),
+              ),
+            ),
+          ),
+        ),
+      );
+      final dynamic boundary = tester.renderObject(find.byKey(boundaryKey));
+      final dynamic data = await tester.runAsync<dynamic>(() async {
+        final ui.Image rendered = await boundary.toImage(pixelRatio: 1.0);
+        return rendered.toByteData(format: ui.ImageByteFormat.rawRgba);
+      });
+      final List<int> bytes = data.buffer.asUint8List() as List<int>;
+      final int offset = (15 * 40 + 26) * 4;
+      expect(bytes[offset], 255);
+      expect(bytes[offset + 1], 102);
+      expect(bytes[offset + 2], 0);
+      expect(bytes[offset + 3], 255);
     });
   });
 }

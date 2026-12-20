@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/seed_colors.dart';
@@ -288,18 +289,10 @@ class _SeedProgressBoardState extends State<SeedProgressBoard> {
       if (state.note != null) {
         children.add(const SizedBox(width: _dimensionX1_5));
         children.add(
-          Tooltip(
+          _SeedProgressBoardNoteButton(
             message: state.note!,
-            triggerMode: TooltipTriggerMode.tap,
-            child: Semantics(
-              button: true,
-              label: '비고 보기',
-              child: Icon(
-                Icons.info_outline,
-                size: _dimensionX4,
-                color: colors.fgNeutralMuted,
-              ),
-            ),
+            color: colors.fgNeutralMuted,
+            activeColor: colors.fgNeutral,
           ),
         );
       }
@@ -496,6 +489,90 @@ class _SeedProgressBoardState extends State<SeedProgressBoard> {
   }
 }
 
+class _SeedProgressBoardNoteButton extends StatefulWidget {
+  const _SeedProgressBoardNoteButton({
+    required this.message,
+    required this.color,
+    required this.activeColor,
+  });
+
+  final String message;
+  final Color color;
+  final Color activeColor;
+
+  @override
+  State<_SeedProgressBoardNoteButton> createState() =>
+      _SeedProgressBoardNoteButtonState();
+}
+
+class _SeedProgressBoardNoteButtonState
+    extends State<_SeedProgressBoardNoteButton> {
+  final GlobalKey<TooltipState> _tooltipKey = GlobalKey<TooltipState>();
+  bool _hovered = false;
+  bool _focused = false;
+
+  void _setHovered(bool value) {
+    if (_hovered != value) {
+      setState(() {
+        _hovered = value;
+      });
+    }
+  }
+
+  void _setFocused(bool value) {
+    if (_focused != value) {
+      setState(() {
+        _focused = value;
+      });
+    }
+  }
+
+  void _showTooltip() {
+    _tooltipKey.currentState?.ensureTooltipVisible();
+  }
+
+  KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent) {
+      return KeyEventResult.ignored;
+    }
+    if (event.logicalKey == LogicalKeyboardKey.enter ||
+        event.logicalKey == LogicalKeyboardKey.space) {
+      _showTooltip();
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool highlighted = _hovered || _focused;
+    return Tooltip(
+      key: _tooltipKey,
+      message: widget.message,
+      triggerMode: TooltipTriggerMode.tap,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => _setHovered(true),
+        onExit: (_) => _setHovered(false),
+        child: Focus(
+          onFocusChange: _setFocused,
+          onKeyEvent: _handleKeyEvent,
+          child: Semantics(
+            button: true,
+            label: '비고 보기',
+            onTap: _showTooltip,
+            child: Icon(
+              Icons.info_outline,
+              size: _dimensionX4,
+              color: highlighted ? widget.activeColor : widget.color,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _SeedProgressBoardLink extends StatefulWidget {
   const _SeedProgressBoardLink({
     required this.onTap,
@@ -531,13 +608,18 @@ class _SeedProgressBoardLinkState extends State<_SeedProgressBoardLink> {
         link: true,
         label: widget.semanticLabel,
         excludeSemantics: widget.semanticLabel != null,
-        child: child,
+        child: MouseRegion(
+          onEnter: (_) => _setHovered(true),
+          onExit: (_) => _setHovered(false),
+          child: child,
+        ),
       );
     }
     return Semantics(
       link: true,
       label: widget.semanticLabel,
       excludeSemantics: widget.semanticLabel != null,
+      onTap: widget.onTap,
       child: MouseRegion(
         onEnter: (_) => _setHovered(true),
         onExit: (_) => _setHovered(false),

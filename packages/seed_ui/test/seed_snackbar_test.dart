@@ -186,11 +186,9 @@ void main() {
       );
       expect(action.padding, const EdgeInsets.symmetric(horizontal: 8));
       expect(action.minHeight, 44);
-      expect(action.backgroundColor, SeedColors.light.bgTransparent);
-      expect(
-        action.pressedBackgroundColor,
-        SeedColors.light.bgTransparentPressed,
-      );
+      expect(action.backgroundColor, isNull);
+      expect(action.pressedBackgroundColor, isNull);
+      expect(action.focusRingInside, isTrue);
       expect(action.borderRadius, BorderRadius.circular(4));
       expect(action.isButton, isTrue);
       final Rect actionRect = tester.getRect(find.byType(SeedPressSurface));
@@ -257,6 +255,42 @@ void main() {
       await tester.pump(const Duration(milliseconds: 220));
       await tester.pump(const Duration(milliseconds: 220));
       expect(closeCount, 1);
+    });
+
+    testWidgets('updates timeout transitions while visible',
+        (WidgetTester tester) async {
+      int closeCount = 0;
+      const ValueKey<String> snackKey = ValueKey<String>('timeout-update');
+      await tester.pumpWidget(
+        _host(
+          SeedSnackbar(
+            key: snackKey,
+            message: 'Timeout change',
+            timeout: null,
+            onClose: () => closeCount++,
+          ),
+          disableAnimations: true,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Timeout change'), findsOneWidget);
+      await tester.pumpWidget(
+        _host(
+          SeedSnackbar(
+            key: snackKey,
+            message: 'Timeout change',
+            timeout: const Duration(milliseconds: 100),
+            onClose: () => closeCount++,
+          ),
+          disableAnimations: true,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
+      await tester.pump(const Duration(milliseconds: 210));
+      expect(closeCount, 1);
+      expect(find.text('Timeout change'), findsNothing);
     });
 
     testWidgets('controller dismiss closes programmatically',

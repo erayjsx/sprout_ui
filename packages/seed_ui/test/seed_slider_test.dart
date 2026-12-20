@@ -694,10 +694,19 @@ void main() {
       expect(changes.last, <double>[20]);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await tester.pump();
-      expect(changes.last, <double>[21]);
+      expect(changes.last, <double>[19]);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump();
       expect(changes.last, <double>[20]);
+    });
+
+    testWidgets('defaults to exact midpoint without step rounding',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(const SeedSlider(min: 0, max: 5)),
+      );
+      expect(_sliderSemantics(tester).properties.value, '2.5');
+      expect(_thumbCenterX(tester, 0), closeTo(150, 0.000001));
     });
   });
 

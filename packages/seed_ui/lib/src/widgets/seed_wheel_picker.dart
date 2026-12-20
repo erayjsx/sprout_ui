@@ -166,6 +166,7 @@ class SeedWheelPicker extends StatefulWidget {
     this.width,
     this.disabled = false,
     this.readOnly = false,
+    this.itemTextStyle,
     this.semanticLabel,
     this.columnSemanticLabel,
     this.alignment = Alignment.center,
@@ -194,6 +195,7 @@ class SeedWheelPicker extends StatefulWidget {
     this.width,
     this.disabled = false,
     this.readOnly = false,
+    this.itemTextStyle,
     this.semanticLabel,
   })  : assert(visibleItemCount > 0 && visibleItemCount % 2 == 1,
             'visibleItemCount must be a positive odd number.'),
@@ -229,6 +231,7 @@ class SeedWheelPicker extends StatefulWidget {
   final double? width;
   final bool disabled;
   final bool readOnly;
+  final TextStyle? itemTextStyle;
   final String? semanticLabel;
   final String? columnSemanticLabel;
   final Alignment alignment;
@@ -270,9 +273,12 @@ class _SeedWheelPickerState extends State<SeedWheelPicker> {
       resolvedHeight * _wheelScrollFogFraction,
       itemHeight * 3,
     );
-    final TextStyle itemTextStyle = widget.size == SeedWheelPickerSize.small
+    final TextStyle baseItemTextStyle = widget.size == SeedWheelPickerSize.small
         ? SeedTypography.fromScale(7, weight: SeedTypography.medium)
         : SeedTypography.fromScale(10, weight: SeedTypography.medium);
+    final TextStyle itemTextStyle = widget.itemTextStyle == null
+        ? baseItemTextStyle
+        : baseItemTextStyle.merge(widget.itemTextStyle);
     assert(
       widget.columns != null || widget.options != null,
       'Provide options or columns.',
@@ -1141,21 +1147,44 @@ class _SeedWheelColumnWidgetState extends State<_SeedWheelColumnWidget> {
     return _options[target].resolvedSemanticLabel;
   }
 
-  double _measureLabelWidth(
+  double _measureTextWidth(
     BuildContext context,
-    SeedWheelPickerOption option,
+    String text,
     TextStyle style,
   ) {
-    if (option.label == null) {
-      return 0;
-    }
     final TextPainter painter = TextPainter(
-      text: TextSpan(text: option.label, style: style),
+      text: TextSpan(text: text, style: style),
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
     return painter.width;
+  }
+
+  double _measureLabelWidth(
+    BuildContext context,
+    SeedWheelPickerOption option,
+    TextStyle style,
+  ) {
+    final String? label = option.label;
+    if (label != null) {
+      return _measureTextWidth(context, label, style);
+    }
+    final Widget? child = option.child;
+    if (child is Text) {
+      final String? text = child.data ?? child.textSpan?.toPlainText();
+      if (text != null) {
+        return _measureTextWidth(
+          context,
+          text,
+          child.style == null ? style : style.merge(child.style),
+        );
+      }
+    }
+    if (child is Icon) {
+      return child.size ?? 24;
+    }
+    return 24;
   }
 
   double _resolveColumnWidth(BuildContext context, TextStyle baseStyle) {

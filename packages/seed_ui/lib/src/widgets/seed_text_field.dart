@@ -242,6 +242,9 @@ class _SeedTextFieldState extends State<SeedTextField> {
   Widget build(BuildContext context) {
     final SeedColors colors = SeedColors.of(context);
     final SeedRadii radii = SeedRadii.of(context);
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final double fontScale =
+        (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(0.8, 1.5);
     final bool isDisabled = !widget.enabled;
     final bool isInvalid = widget.invalid;
     final bool effectiveMultiline = widget.multiline ||
@@ -449,7 +452,7 @@ class _SeedTextFieldState extends State<SeedTextField> {
       child: IgnorePointer(
         child: AnimatedContainer(
           key: const ValueKey<String>('seed_text_field_border_overlay'),
-          duration: SeedMotion.d2,
+          duration: reduceMotion ? Duration.zero : SeedMotion.d2,
           curve: SeedMotion.easing,
           decoration: BoxDecoration(
             borderRadius: frameRadius,
@@ -501,15 +504,18 @@ class _SeedTextFieldState extends State<SeedTextField> {
               ),
             if (widget.showRequiredIndicator)
               Padding(
-                padding: const EdgeInsets.only(
-                  left: _dimensionX0_5,
-                  top: _dimensionX1,
+                padding: EdgeInsets.only(
+                  left: _dimensionX0_5 * fontScale,
+                  top: _dimensionX1 * fontScale,
                 ),
-                child: _SeedRequiredIndicator(color: colors.fgCritical),
+                child: _SeedRequiredIndicator(
+                  color: colors.fgCritical,
+                  size: 6 * fontScale,
+                ),
               ),
             if (widget.indicator != null)
               Padding(
-                padding: const EdgeInsets.only(left: _dimensionX1),
+                padding: EdgeInsets.only(left: _dimensionX1 * fontScale),
                 child: Text(
                   widget.indicator!,
                   maxLines: 1,
@@ -739,14 +745,15 @@ class _SeedTextFieldMetrics {
 }
 
 class _SeedRequiredIndicator extends StatelessWidget {
-  const _SeedRequiredIndicator({required this.color});
+  const _SeedRequiredIndicator({required this.color, this.size = 6});
 
   final Color color;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      size: const Size.square(6),
+      size: Size.square(size),
       painter: _SeedRequiredIndicatorPainter(color: color),
     );
   }

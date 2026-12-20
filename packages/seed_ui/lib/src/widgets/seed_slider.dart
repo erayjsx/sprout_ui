@@ -207,9 +207,7 @@ class _SeedSliderState extends State<SeedSlider> {
   List<double> _normalize(List<double> input) {
     if (input.isEmpty) {
       final double midpoint = (widget.min + widget.max) / 2;
-      return <double>[
-        _roundValue(midpoint, _stepDecimals()),
-      ];
+      return <double>[midpoint];
     }
     final List<double> sorted = input
         .map((double value) => value.clamp(widget.min, widget.max).toDouble())
@@ -537,13 +535,13 @@ class _SeedSliderState extends State<SeedSlider> {
       SingleActivator(LogicalKeyboardKey.arrowLeft, shift: true):
           _SliderAdjustIntent(horizontalBackward, jump),
       const SingleActivator(LogicalKeyboardKey.arrowUp):
-          const _SliderAdjustIntent(1, 1),
+          _SliderAdjustIntent(horizontalForward, 1),
       SingleActivator(LogicalKeyboardKey.arrowUp, shift: true):
-          _SliderAdjustIntent(1, jump),
+          _SliderAdjustIntent(horizontalForward, jump),
       const SingleActivator(LogicalKeyboardKey.arrowDown):
-          const _SliderAdjustIntent(-1, 1),
+          _SliderAdjustIntent(horizontalBackward, 1),
       SingleActivator(LogicalKeyboardKey.arrowDown, shift: true):
-          _SliderAdjustIntent(-1, jump),
+          _SliderAdjustIntent(horizontalBackward, jump),
       const SingleActivator(LogicalKeyboardKey.pageUp):
           _SliderAdjustIntent(1, jump),
       const SingleActivator(LogicalKeyboardKey.pageDown):

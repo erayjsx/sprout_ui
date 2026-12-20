@@ -17,6 +17,10 @@ enum SeedCheckboxSize { medium, large }
 
 enum SeedCheckboxWeight { regular, bold }
 
+class _SeedCheckboxActivateIntent extends Intent {
+  const _SeedCheckboxActivateIntent();
+}
+
 const double _dimensionX0_5 = 2;
 const double _dimensionX2 = 8;
 const double _dimensionX5 = 20;
@@ -27,8 +31,6 @@ const double _iconSquareMedium = 12;
 const double _iconSquareLarge = 14;
 const double _iconGhostMedium = 14;
 const double _iconGhostLarge = 18;
-const double _labelMediumTop = _dimensionX8 / 2 - 19 / 2;
-const double _labelLargeTop = _dimensionX9 / 2 - 22 / 2;
 const double _checkmarkMediumTop = (_dimensionX8 - _dimensionX5) / 2;
 const double _checkmarkLargeTop = (_dimensionX9 - _dimensionX6) / 2;
 const double _borderWidth = 1;
@@ -152,7 +154,13 @@ class _SeedCheckboxState extends State<SeedCheckbox> {
     final double minHeight = medium ? _dimensionX8 : _dimensionX9;
     final double checkmarkTop =
         medium ? _checkmarkMediumTop : _checkmarkLargeTop;
-    final double labelTop = medium ? _labelMediumTop : _labelLargeTop;
+    final double labelFontSize = medium ? 14 : 16;
+    final double labelLineHeight = medium ? 19 : 22;
+    final double scaledLabelLineHeight =
+        MediaQuery.textScalerOf(context).scale(labelFontSize) *
+            labelLineHeight /
+            labelFontSize;
+    final double labelTop = (minHeight - scaledLabelLineHeight) / 2;
     final TextStyle baseLabelStyle =
         medium ? typography.bodySmall : typography.body;
     final TextStyle labelStyle = baseLabelStyle.copyWith(
@@ -195,9 +203,20 @@ class _SeedCheckboxState extends State<SeedCheckbox> {
             const SizedBox(width: _dimensionX2),
             Flexible(
               fit: FlexFit.loose,
-              child: Padding(
-                padding: EdgeInsets.only(top: labelTop),
-                child: labelWidget,
+              child: Builder(
+                builder: (BuildContext context) {
+                  Widget labelBox = Padding(
+                    padding: EdgeInsets.only(top: labelTop < 0 ? 0 : labelTop),
+                    child: labelWidget,
+                  );
+                  if (labelTop < 0) {
+                    labelBox = Transform.translate(
+                      offset: Offset(0, labelTop),
+                      child: labelBox,
+                    );
+                  }
+                  return labelBox;
+                },
               ),
             ),
           ],
@@ -224,15 +243,16 @@ class _SeedCheckboxState extends State<SeedCheckbox> {
       onFocusChange: _setFocused,
       shortcuts: const <ShortcutActivator, Intent>{
         SingleActivator(LogicalKeyboardKey.space, includeRepeats: false):
-            ActivateIntent(),
+            _SeedCheckboxActivateIntent(),
         SingleActivator(LogicalKeyboardKey.enter, includeRepeats: false):
-            ActivateIntent(),
+            _SeedCheckboxActivateIntent(),
         SingleActivator(LogicalKeyboardKey.numpadEnter, includeRepeats: false):
-            ActivateIntent(),
+            _SeedCheckboxActivateIntent(),
       },
       actions: <Type, Action<Intent>>{
-        ActivateIntent: CallbackAction<ActivateIntent>(
-          onInvoke: (ActivateIntent intent) {
+        _SeedCheckboxActivateIntent:
+            CallbackAction<_SeedCheckboxActivateIntent>(
+          onInvoke: (_SeedCheckboxActivateIntent intent) {
             _handleToggle();
             return null;
           },
@@ -261,6 +281,7 @@ class _SeedCheckboxState extends State<SeedCheckbox> {
           ? SemanticsValidationResult.invalid
           : SemanticsValidationResult.none,
       label: widget.semanticLabel,
+      excludeSemantics: widget.semanticLabel != null,
       hint: widget.semanticHint,
       onTap: interactive ? _handleToggle : null,
       child: hoverable,
@@ -516,7 +537,7 @@ class _CheckmarkFocusRingPainter extends CustomPainter {
     );
     final RRect rrect = RRect.fromRectAndRadius(
       rect,
-      Radius.circular(radius + _offset),
+      Radius.circular(radius + inset),
     );
     final Paint paint = Paint()
       ..color = color

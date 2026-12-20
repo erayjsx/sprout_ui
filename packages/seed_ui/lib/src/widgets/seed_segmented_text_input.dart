@@ -369,7 +369,7 @@ class _SeedSegmentedTextInputState extends State<SeedSegmentedTextInput> {
               Padding(
                 padding: const EdgeInsets.only(
                   left: _dimensionX0_5,
-                  top: _dimensionX4,
+                  top: _dimensionX1,
                 ),
                 child: _SegmentedTextRequiredIndicator(
                   color: colors.fgCritical,
@@ -1192,11 +1192,13 @@ class _SeedSegmentedTextInputSegmentState
     final List<Widget> segmentChildren = <Widget>[
       if (widget.staticPrefix != null) ...<Widget>[
         _buildStaticSide(widget.staticPrefix!, staticStyle),
-        const SizedBox(width: _staticGap),
+        if (widget.staticPrefix is SeedSegmentedTextInputDots)
+          const SizedBox(width: _staticGap),
       ],
       valueContainer,
       if (widget.staticSuffix != null) ...<Widget>[
-        const SizedBox(width: _staticGap),
+        if (widget.staticSuffix is SeedSegmentedTextInputDots)
+          const SizedBox(width: _staticGap),
         _buildStaticSide(widget.staticSuffix!, staticStyle),
       ],
     ];
@@ -1290,7 +1292,7 @@ class SeedSegmentedTextInputSuffix extends StatelessWidget {
     final _SegmentedTextInputMetrics metrics =
         _SegmentedTextInputMetrics.resolve(size);
     return Padding(
-      padding: EdgeInsets.only(left: metrics.suffixPaddingStart),
+      padding: EdgeInsetsDirectional.only(start: metrics.suffixPaddingStart),
       child: child,
     );
   }

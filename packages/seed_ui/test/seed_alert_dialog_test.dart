@@ -431,7 +431,7 @@ void main() {
       final Material material =
           _dialogMaterial(tester, find.text('Scrollable'));
       final double cardHeight = tester.getSize(find.byWidget(material)).height;
-      expect(cardHeight, lessThanOrEqualTo(472));
+      expect(cardHeight, lessThanOrEqualTo(600));
       final Finder scrollView = find.descendant(
         of: find.byWidget(material),
         matching: find.byType(SingleChildScrollView),
@@ -463,7 +463,7 @@ void main() {
         tester.getSize(find.byWidget(material)).width,
         closeTo(300 - 30 - 64, 0.01),
       );
-      final double maxHeight = mathMax(0, 600 - mathMax(30, 40) * 2 - 128);
+      final double maxHeight = mathMax(0, 600 - mathMax(30, 40) * 2);
       expect(
         tester.getSize(find.byWidget(material)).height,
         lessThanOrEqualTo(maxHeight),

@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsValidationResult;
+
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -948,6 +950,28 @@ void main() {
       );
       expect(find.byIcon(Icons.search), findsNothing);
       expect(find.byIcon(Icons.circle), findsOneWidget);
+
+      await tester.pumpWidget(
+        _host(
+          const SeedSelect(
+            key: ValueKey<String>('prefix-unresolved-multi'),
+            multiple: true,
+            defaultValues: <String>{'apple', 'missing'},
+            prefixIcon: Icon(Icons.search),
+            placeholder: 'Select fruit',
+            items: <SeedSelectItem>[
+              SeedSelectItem(
+                value: 'apple',
+                label: 'Apple',
+                prefixIcon: Icon(Icons.circle),
+              ),
+              SeedSelectItem(value: 'banana', label: 'Banana'),
+            ],
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.search), findsOneWidget);
+      expect(find.byIcon(Icons.circle), findsNothing);
     });
 
     testWidgets('renders standalone trigger, item and group widgets',
@@ -1453,6 +1477,31 @@ void main() {
       await tester.tap(find.byType(SeedSelectTrigger));
       await tester.pumpAndSettle();
       expect(_menuFinder(), findsNothing);
+
+      await tester.pumpWidget(
+        _host(
+          const SeedSelect(
+            key: ValueKey<String>('readonly-semantics'),
+            readOnly: true,
+            invalid: true,
+            label: 'Fruit',
+            placeholder: 'Select fruit',
+            items: <SeedSelectItem>[
+              SeedSelectItem(value: 'apple', label: 'Apple'),
+            ],
+          ),
+        ),
+      );
+      final Semantics readonlySemantics =
+          tester.widgetList<Semantics>(find.byType(Semantics)).firstWhere(
+                (Semantics semantics) => semantics.properties.readOnly == true,
+              );
+      expect(readonlySemantics.properties.expanded, isFalse);
+      expect(
+        readonlySemantics.properties.validationResult,
+        SemanticsValidationResult.invalid,
+      );
+      expect(_triggerSurface(tester).semanticLabel, 'Fruit');
     });
 
     testWidgets('renders custom item label child and semantic label',

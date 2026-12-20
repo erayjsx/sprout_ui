@@ -384,6 +384,15 @@ class _SeedTabListState extends State<SeedTabList> {
         !stackRenderObject.hasSize ||
         !tabRenderObject.attached ||
         !stackRenderObject.attached) {
+      if (tabKey == null ||
+          tabKey.currentContext == null ||
+          _indicatorRect != null) {
+        if (_indicatorRect != null) {
+          setState(() {
+            _indicatorRect = null;
+          });
+        }
+      }
       return;
     }
     final Offset offset =
@@ -719,8 +728,6 @@ class SeedTab extends StatelessWidget {
         tabsScope?.chipVariant ?? SeedTabsChipVariant.neutralSolid;
     final SeedTabsSize size =
         tabsScope?.size ?? (isChip ? SeedTabsSize.medium : SeedTabsSize.small);
-    final SeedTabsTriggerLayout triggerLayout =
-        tabsScope?.triggerLayout ?? SeedTabsTriggerLayout.fill;
     final bool isSelected =
         itemScope != null ? itemScope.selected : (selected ?? false);
     final VoidCallback? effectiveOnTap =
@@ -773,24 +780,24 @@ class SeedTab extends StatelessWidget {
             color: colors.bgBrandSolid,
             radius: radii.full,
           );
-      final double gap = isChip ? _dimensionX1_5 : _dimensionX0_5;
-      final Widget badgeChild = badgeWidget;
-      final List<Widget> rowChildren = <Widget>[];
-      if (!isChip && triggerLayout == SeedTabsTriggerLayout.fill) {
-        rowChildren.add(Flexible(fit: FlexFit.loose, child: labelWidget));
+      if (isChip) {
+        content = Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: <Widget>[
+            labelWidget,
+            const SizedBox(width: _dimensionX1_5),
+            badgeWidget,
+          ],
+        );
       } else {
-        rowChildren.add(labelWidget);
+        content = _LineTabBadgeOverlay(
+          gap: _dimensionX0_5,
+          label: labelWidget,
+          badge: badgeWidget,
+        );
       }
-      rowChildren
-        ..add(SizedBox(width: gap))
-        ..add(badgeChild);
-      content = Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment:
-            isChip ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-        children: rowChildren,
-      );
     }
 
     final Widget surface;
@@ -811,7 +818,7 @@ class SeedTab extends StatelessWidget {
               width: _tabBorderWidth,
             )
           : null;
-      surface = SeedPressSurface(
+      surface = _ChipTabHoverSurface(
         onTap: interactive ? effectiveOnTap : null,
         enabled: !disabled,
         backgroundColor: background,
@@ -822,7 +829,6 @@ class SeedTab extends StatelessWidget {
         minWidth: metrics.minWidth,
         minHeight: metrics.minHeight,
         semanticLabel: semanticLabel,
-        isButton: true,
         focusNode: effectiveFocusNode,
         autofocus: autofocus,
         cursor: disabled ? SystemMouseCursors.forbidden : null,
@@ -884,6 +890,113 @@ class SeedTab extends StatelessWidget {
       enabled: !disabled,
       inMutuallyExclusiveGroup: true,
       child: decorated,
+    );
+  }
+}
+
+class _ChipTabHoverSurface extends StatefulWidget {
+  const _ChipTabHoverSurface({
+    required this.child,
+    required this.onTap,
+    required this.enabled,
+    required this.backgroundColor,
+    required this.pressedBackgroundColor,
+    required this.borderRadius,
+    required this.border,
+    required this.padding,
+    required this.minWidth,
+    required this.minHeight,
+    required this.semanticLabel,
+    required this.focusNode,
+    required this.autofocus,
+    required this.cursor,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool enabled;
+  final Color backgroundColor;
+  final Color pressedBackgroundColor;
+  final BorderRadius borderRadius;
+  final BoxBorder? border;
+  final EdgeInsetsGeometry padding;
+  final double minWidth;
+  final double minHeight;
+  final String? semanticLabel;
+  final FocusNode? focusNode;
+  final bool autofocus;
+  final MouseCursor? cursor;
+
+  @override
+  State<_ChipTabHoverSurface> createState() => _ChipTabHoverSurfaceState();
+}
+
+class _ChipTabHoverSurfaceState extends State<_ChipTabHoverSurface> {
+  bool _hovered = false;
+
+  void _setHovered(bool value) {
+    if (_hovered != value) {
+      setState(() {
+        _hovered = value;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Color resolvedBackground = widget.enabled && _hovered
+        ? widget.pressedBackgroundColor
+        : widget.backgroundColor;
+    return MouseRegion(
+      onEnter: (_) => _setHovered(true),
+      onExit: (_) => _setHovered(false),
+      child: SeedPressSurface(
+        onTap: widget.onTap,
+        enabled: widget.enabled,
+        backgroundColor: resolvedBackground,
+        pressedBackgroundColor: widget.pressedBackgroundColor,
+        borderRadius: widget.borderRadius,
+        border: widget.border,
+        padding: widget.padding,
+        minWidth: widget.minWidth,
+        minHeight: widget.minHeight,
+        semanticLabel: widget.semanticLabel,
+        isButton: true,
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
+        cursor: widget.cursor,
+        child: widget.child,
+      ),
+    );
+  }
+}
+
+class _LineTabBadgeOverlay extends StatelessWidget {
+  const _LineTabBadgeOverlay({
+    required this.gap,
+    required this.label,
+    required this.badge,
+  });
+
+  final double gap;
+  final Widget label;
+  final Widget badge;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: <Widget>[
+        label,
+        Positioned(
+          top: 0,
+          right: -gap,
+          child: FractionalTranslation(
+            translation: const Offset(1, 0),
+            child: badge,
+          ),
+        ),
+      ],
     );
   }
 }

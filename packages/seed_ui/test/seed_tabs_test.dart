@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -561,6 +563,71 @@ void main() {
       expect(dots, findsOneWidget);
     });
 
+    testWidgets('overlays line notification without shifting the label',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          _lineTabs(
+            tabs: const <SeedTab>[
+              SeedTab(value: '1', label: 'One', notification: true),
+              SeedTab(value: '2', label: 'Two'),
+              SeedTab(value: '3', label: 'Three'),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final Rect labelRect = tester.getRect(find.text('One'));
+      final Rect tabRect = tester.getRect(find.byType(SeedPressSurface).first);
+      expect(labelRect.center.dx, closeTo(tabRect.center.dx, 0.5));
+      final Finder dotFinder = find.descendant(
+        of: find.byType(SeedTabList),
+        matching: find.byWidgetPredicate((Widget widget) {
+          if (widget is! SizedBox || widget.width != 6 || widget.height != 6) {
+            return false;
+          }
+          final Widget? child = widget.child;
+          if (child is! DecoratedBox) {
+            return false;
+          }
+          final Decoration decoration = child.decoration;
+          return decoration is BoxDecoration &&
+              decoration.color == SeedColors.light.bgBrandSolid;
+        }),
+      );
+      expect(dotFinder, findsOneWidget);
+      final Rect dotRect = tester.getRect(dotFinder);
+      expect(dotRect.left - labelRect.right, closeTo(2, 0.001));
+      expect(dotRect.top, closeTo(labelRect.top, 0.001));
+    });
+
+    testWidgets('clears the indicator when the selected value is missing',
+        (WidgetTester tester) async {
+      const ValueKey<String> key = ValueKey<String>('controlled-tabs');
+      await tester.pumpWidget(
+        _host(
+          _lineTabs(
+            key: key,
+            value: '1',
+            onValueChange: (String value) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(_indicatorKey), findsOneWidget);
+      await tester.pumpWidget(
+        _host(
+          _lineTabs(
+            key: key,
+            value: 'missing',
+            onValueChange: (String value) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(_indicatorKey), findsNothing);
+    });
+
     testWidgets('validates tab and tab list arguments',
         (WidgetTester tester) async {
       expect(
@@ -821,6 +888,63 @@ void main() {
       expect(
         tester.widget<Text>(find.text('Two')).style?.color,
         SeedColors.dark.fgNeutral,
+      );
+    });
+
+    testWidgets('chip hover uses the pressed background unless disabled',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(_host(_chipTabs()));
+      await tester.pumpAndSettle();
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(
+        tester.getCenter(find.byType(SeedPressSurface).at(1)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        _surfaceAt(tester, 1).backgroundColor,
+        SeedColors.light.bgNeutralWeakAlphaPressed,
+      );
+      expect(
+        _chipAnimatedColor(tester, 1),
+        SeedColors.light.bgNeutralWeakAlphaPressed,
+      );
+      await mouse.moveTo(
+        tester.getCenter(find.byType(SeedPressSurface).first),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        _surfaceAt(tester, 0).backgroundColor,
+        SeedColors.light.bgNeutralSolidPressed,
+      );
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+      expect(
+        _surfaceAt(tester, 0).backgroundColor,
+        SeedColors.light.bgNeutralSolid,
+      );
+      await tester.pumpWidget(
+        _host(
+          _chipTabs(
+            tabs: const <SeedTab>[
+              SeedTab(value: '1', label: 'One'),
+              SeedTab(value: '2', label: 'Two', disabled: true),
+              SeedTab(value: '3', label: 'Three'),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await mouse.moveTo(
+        tester.getCenter(find.byType(SeedPressSurface).at(1)),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        _surfaceAt(tester, 1).backgroundColor,
+        SeedColors.light.bgNeutralWeakAlpha,
       );
     });
 

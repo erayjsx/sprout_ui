@@ -413,12 +413,24 @@ class _SeedHelpBubbleState extends State<SeedHelpBubble> {
     _mediaQuery = MediaQuery.of(context);
     final Widget anchored = KeyedSubtree(key: _anchorKey, child: widget.child);
     final Widget interactive = widget.trigger
-        ? Listener(
-            behavior: HitTestBehavior.opaque,
-            onPointerDown: _handlePointerDown,
-            onPointerUp: _handlePointerUp,
-            onPointerCancel: _handlePointerCancel,
-            child: anchored,
+        ? CallbackShortcuts(
+            bindings: <ShortcutActivator, VoidCallback>{
+              const SingleActivator(LogicalKeyboardKey.enter):
+                  _handleSemanticsTap,
+              const SingleActivator(LogicalKeyboardKey.space):
+                  _handleSemanticsTap,
+            },
+            child: FocusableActionDetector(
+              includeFocusSemantics: false,
+              mouseCursor: SystemMouseCursors.click,
+              child: Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: _handlePointerDown,
+                onPointerUp: _handlePointerUp,
+                onPointerCancel: _handlePointerCancel,
+                child: anchored,
+              ),
+            ),
           )
         : anchored;
     return Semantics(
@@ -760,14 +772,19 @@ class _SeedHelpBubbleSurface extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: <Widget>[
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              _helpPaddingX,
-              _helpPaddingY,
-              rightPadding,
-              _helpPaddingY,
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: showCloseButton ? _helpCloseTargetSize : 0,
             ),
-            child: body,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                _helpPaddingX,
+                _helpPaddingY,
+                rightPadding,
+                _helpPaddingY,
+              ),
+              child: body,
+            ),
           ),
           if (showCloseButton)
             Positioned(

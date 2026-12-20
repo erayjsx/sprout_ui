@@ -249,6 +249,7 @@ void main() {
       expect(text.style?.height, closeTo(15 / 11, 0.000001));
       expect(text.style?.fontWeight, FontWeight.w700);
       expect(text.style?.color, SeedColors.light.mannerTempL1Text);
+      expect(text.textAlign, TextAlign.start);
       final Container root = _badgeContainer(tester);
       expect(root.constraints!.minHeight, 20);
       expect(

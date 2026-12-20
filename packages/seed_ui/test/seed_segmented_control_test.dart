@@ -647,5 +647,38 @@ void main() {
         closeTo((120 - 8) / 2, 0.01),
       );
     });
+
+    testWidgets('stretches segments to equal height when labels wrap',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SizedBox(
+            width: 180,
+            child: SeedSegmentedControl(
+              defaultValue: 'short',
+              items: <SeedSegmentedControlItem>[
+                SeedSegmentedControlItem(value: 'short', label: 'A'),
+                SeedSegmentedControlItem(
+                  value: 'long',
+                  label: 'Very long segment label that wraps',
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      final Size shortSize = tester.getSize(
+        find.byKey(
+          const ValueKey<String>('seed_segmented_control_segment_short'),
+        ),
+      );
+      final Size longSize = tester.getSize(
+        find.byKey(
+          const ValueKey<String>('seed_segmented_control_segment_long'),
+        ),
+      );
+      expect(longSize.height, greaterThan(34));
+      expect(shortSize.height, closeTo(longSize.height, 0.001));
+    });
   });
 }

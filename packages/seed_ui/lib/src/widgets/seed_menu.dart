@@ -65,6 +65,8 @@ enum _SeedMenuSide { top, bottom, left, right }
 
 enum _SeedMenuAlign { start, center, end }
 
+enum _SeedMenuInitialFocus { none, first, last }
+
 SeedMenuSize _resolveMenuSize(SeedMenuSize size, BuildContext context) {
   if (size == SeedMenuSize.responsive) {
     return MediaQuery.sizeOf(context).width >= _menuResponsiveBreakpoint
@@ -72,6 +74,56 @@ SeedMenuSize _resolveMenuSize(SeedMenuSize size, BuildContext context) {
         : SeedMenuSize.medium;
   }
   return size;
+}
+
+String _menuNormalizeTypeahead(String input) {
+  final String lower = input.toLowerCase();
+  final StringBuffer buffer = StringBuffer();
+  for (final int rune in lower.runes) {
+    switch (rune) {
+      case 0x00E0:
+      case 0x00E1:
+      case 0x00E2:
+      case 0x00E3:
+      case 0x00E4:
+      case 0x00E5:
+        buffer.write('a');
+      case 0x00E6:
+        buffer.write('ae');
+      case 0x00E7:
+        buffer.write('c');
+      case 0x00E8:
+      case 0x00E9:
+      case 0x00EA:
+      case 0x00EB:
+        buffer.write('e');
+      case 0x00EC:
+      case 0x00ED:
+      case 0x00EE:
+      case 0x00EF:
+        buffer.write('i');
+      case 0x00F1:
+        buffer.write('n');
+      case 0x00F2:
+      case 0x00F3:
+      case 0x00F4:
+      case 0x00F5:
+      case 0x00F6:
+      case 0x00F8:
+        buffer.write('o');
+      case 0x00F9:
+      case 0x00FA:
+      case 0x00FB:
+      case 0x00FC:
+        buffer.write('u');
+      case 0x00FD:
+      case 0x00FF:
+        buffer.write('y');
+      default:
+        buffer.writeCharCode(rune);
+    }
+  }
+  return buffer.toString();
 }
 
 class _SeedMenuMetrics {
@@ -137,11 +189,13 @@ class _SeedMenuItemEntry {
   _SeedMenuItemEntry({
     required this.focusNode,
     required this.label,
+    required this.typeaheadLabel,
     required this.enabled,
   });
 
   FocusNode focusNode;
   String label;
+  String typeaheadLabel;
   bool enabled;
 }
 
@@ -189,6 +243,22 @@ class _SeedMenuNavigationController {
     final int nextIndex = (currentIndex + delta) % enabled.length;
     _focus(enabled[nextIndex]);
     return true;
+  }
+
+  bool focusMatching(String query) {
+    final List<_SeedMenuItemEntry> enabled = _enabledEntries;
+    final String normalizedQuery = _menuNormalizeTypeahead(query);
+    if (enabled.isEmpty || normalizedQuery.isEmpty) {
+      return false;
+    }
+    for (final _SeedMenuItemEntry entry in enabled) {
+      if (_menuNormalizeTypeahead(entry.typeaheadLabel)
+          .startsWith(normalizedQuery)) {
+        _focus(entry);
+        return true;
+      }
+    }
+    return false;
   }
 
   void _focus(_SeedMenuItemEntry entry) {
@@ -316,6 +386,7 @@ class SeedMenuItem extends StatefulWidget {
     this.onTap,
     this.value,
     this.semanticLabel,
+    this.typeaheadLabel,
     this.focusNode,
     this.autofocus = false,
     this.size,
@@ -331,6 +402,7 @@ class SeedMenuItem extends StatefulWidget {
   final VoidCallback? onTap;
   final Object? value;
   final String? semanticLabel;
+  final String? typeaheadLabel;
   final FocusNode? focusNode;
   final bool autofocus;
   final SeedMenuSize? size;
@@ -358,6 +430,7 @@ class _SeedMenuItemState extends State<SeedMenuItem> {
     _entry = _SeedMenuItemEntry(
       focusNode: _focusNode,
       label: widget.label,
+      typeaheadLabel: widget.typeaheadLabel ?? widget.label,
       enabled: widget.enabled,
     );
   }
@@ -393,6 +466,7 @@ class _SeedMenuItemState extends State<SeedMenuItem> {
       _entry?.focusNode = _focusNode;
     }
     _entry?.label = widget.label;
+    _entry?.typeaheadLabel = widget.typeaheadLabel ?? widget.label;
     _entry?.enabled = widget.enabled;
     if (!widget.enabled) {
       _hovered = false;
@@ -645,9 +719,11 @@ class SeedMenu extends StatefulWidget {
 class _SeedMenuState extends State<SeedMenu> {
   final GlobalKey _triggerKey = GlobalKey();
   final FocusNode _triggerFocusNode = FocusNode();
+  final Object _tapRegionGroup = Object();
   late bool _uncontrolledOpen;
   OverlayEntry? _overlayEntry;
   GlobalKey<_SeedMenuOverlayHostState>? _overlayKey;
+  _SeedMenuInitialFocus _nextInitialFocus = _SeedMenuInitialFocus.none;
 
   bool get _isOpen => widget.open ?? _uncontrolledOpen;
 
@@ -677,6 +753,7 @@ class _SeedMenuState extends State<SeedMenu> {
         if (_isOpen) {
           _showOverlay();
         } else {
+          _nextInitialFocus = _SeedMenuInitialFocus.none;
           _hideOverlay();
         }
       });
@@ -708,6 +785,8 @@ class _SeedMenuState extends State<SeedMenu> {
     if (!mounted || !widget.enabled) {
       return;
     }
+    final _SeedMenuInitialFocus initialFocus = _nextInitialFocus;
+    _nextInitialFocus = _SeedMenuInitialFocus.none;
     if (_overlayEntry != null) {
       final OverlayEntry oldEntry = _overlayEntry!;
       _overlayEntry = null;
@@ -738,6 +817,8 @@ class _SeedMenuState extends State<SeedMenu> {
           semanticLabel: widget.semanticLabel,
           allowOutsideDismiss: widget.closeOnOutsidePress,
           allowEscape: widget.closeOnEscape,
+          initialFocus: initialFocus,
+          tapRegionGroup: _tapRegionGroup,
           onOutsidePress: () =>
               _requestClose(SeedMenuOpenChangeReason.interactOutside),
           onDismiss: _requestClose,
@@ -814,15 +895,46 @@ class _SeedMenuState extends State<SeedMenu> {
     widget.onOpenChange?.call(next, reason);
   }
 
-  void _toggleFromTrigger() {
+  void _toggleFromTrigger({
+    _SeedMenuInitialFocus initialFocus = _SeedMenuInitialFocus.none,
+  }) {
     if (!widget.enabled) {
       return;
     }
     if (_isOpen) {
+      _nextInitialFocus = _SeedMenuInitialFocus.none;
       _setOpen(false, SeedMenuOpenChangeReason.trigger);
     } else {
+      _nextInitialFocus = initialFocus;
       _setOpen(true, SeedMenuOpenChangeReason.trigger);
     }
+  }
+
+  KeyEventResult _handleTriggerKeyEvent(FocusNode node, KeyEvent event) {
+    if (!widget.enabled) {
+      return KeyEventResult.ignored;
+    }
+    final LogicalKeyboardKey key = event.logicalKey;
+    if (_isOpen) {
+      return KeyEventResult.ignored;
+    }
+    if (key == LogicalKeyboardKey.enter || key == LogicalKeyboardKey.space) {
+      if (event is KeyDownEvent) {
+        _toggleFromTrigger(initialFocus: _SeedMenuInitialFocus.first);
+      }
+      return KeyEventResult.handled;
+    }
+    if (event is KeyDownEvent) {
+      if (key == LogicalKeyboardKey.arrowDown) {
+        _toggleFromTrigger(initialFocus: _SeedMenuInitialFocus.first);
+        return KeyEventResult.handled;
+      }
+      if (key == LogicalKeyboardKey.arrowUp) {
+        _toggleFromTrigger(initialFocus: _SeedMenuInitialFocus.last);
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
   }
 
   @override
@@ -841,23 +953,30 @@ class _SeedMenuState extends State<SeedMenu> {
   Widget build(BuildContext context) {
     final SeedColors colors = SeedColors.of(context);
     final bool open = _isOpen;
-    return Semantics(
-      expanded: open,
-      child: SeedPressSurface(
-        onTap: widget.enabled ? _toggleFromTrigger : null,
-        enabled: widget.enabled,
-        scaleOnPress: false,
-        backgroundColor: colors.bgTransparent,
-        pressedBackgroundColor: colors.bgTransparent,
-        focusNode: _triggerFocusNode,
-        isButton: true,
-        semanticLabel: widget.triggerSemanticLabel,
-        cursor: widget.enabled
-            ? SystemMouseCursors.click
-            : SystemMouseCursors.forbidden,
-        child: KeyedSubtree(
-          key: _triggerKey,
-          child: widget.trigger,
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: _handleTriggerKeyEvent,
+      child: Semantics(
+        expanded: open,
+        child: TapRegion(
+          groupId: _tapRegionGroup,
+          child: SeedPressSurface(
+            onTap: widget.enabled ? _toggleFromTrigger : null,
+            enabled: widget.enabled,
+            scaleOnPress: false,
+            backgroundColor: colors.bgTransparent,
+            pressedBackgroundColor: colors.bgTransparent,
+            focusNode: _triggerFocusNode,
+            isButton: true,
+            semanticLabel: widget.triggerSemanticLabel,
+            cursor: widget.enabled
+                ? SystemMouseCursors.click
+                : SystemMouseCursors.forbidden,
+            child: KeyedSubtree(
+              key: _triggerKey,
+              child: widget.trigger,
+            ),
+          ),
         ),
       ),
     );
@@ -904,6 +1023,7 @@ Future<T?> showSeedMenu<T>({
   final _SeedMenuMetrics metrics = _SeedMenuMetrics.resolve(resolvedSize);
   final GlobalKey<_SeedMenuOverlayHostState> key =
       GlobalKey<_SeedMenuOverlayHostState>();
+  final Object tapRegionGroup = Object();
   bool closed = false;
   late OverlayEntry entry;
 
@@ -936,6 +1056,8 @@ Future<T?> showSeedMenu<T>({
         semanticLabel: semanticLabel,
         allowOutsideDismiss: barrierDismissible,
         allowEscape: barrierDismissible,
+        initialFocus: _SeedMenuInitialFocus.none,
+        tapRegionGroup: tapRegionGroup,
         onOutsidePress: () {
           if (barrierDismissible) {
             complete(null);
@@ -973,6 +1095,8 @@ class _SeedMenuOverlayHost extends StatefulWidget {
     required this.semanticLabel,
     required this.allowOutsideDismiss,
     required this.allowEscape,
+    required this.initialFocus,
+    required this.tapRegionGroup,
     required this.onOutsidePress,
     required this.onDismiss,
     required this.onItemTap,
@@ -990,6 +1114,8 @@ class _SeedMenuOverlayHost extends StatefulWidget {
   final String? semanticLabel;
   final bool allowOutsideDismiss;
   final bool allowEscape;
+  final _SeedMenuInitialFocus initialFocus;
+  final Object tapRegionGroup;
   final VoidCallback onOutsidePress;
   final ValueChanged<SeedMenuOpenChangeReason> onDismiss;
   final ValueChanged<Object?> onItemTap;
@@ -1018,6 +1144,19 @@ class _SeedMenuOverlayHostState extends State<_SeedMenuOverlayHost>
       curve: SeedMotion.enter,
       reverseCurve: SeedMotion.exit,
     );
+    HardwareKeyboard.instance.addHandler(_handleHardwareKeyEvent);
+  }
+
+  bool _handleHardwareKeyEvent(KeyEvent event) {
+    if (!widget.allowEscape) {
+      return false;
+    }
+    if (event is KeyDownEvent &&
+        event.logicalKey == LogicalKeyboardKey.escape) {
+      widget.onDismiss(SeedMenuOpenChangeReason.escapeKeyDown);
+      return true;
+    }
+    return false;
   }
 
   @override
@@ -1051,6 +1190,7 @@ class _SeedMenuOverlayHostState extends State<_SeedMenuOverlayHost>
 
   @override
   void dispose() {
+    HardwareKeyboard.instance.removeHandler(_handleHardwareKeyEvent);
     _curve.dispose();
     _controller.dispose();
     super.dispose();
@@ -1093,6 +1233,7 @@ class _SeedMenuOverlayHostState extends State<_SeedMenuOverlayHost>
       groups: widget.groups,
       resolvedSize: widget.resolvedSize,
       semanticLabel: widget.semanticLabel,
+      initialFocus: widget.initialFocus,
       onDismiss: (SeedMenuOpenChangeReason reason) {
         if (reason == SeedMenuOpenChangeReason.escapeKeyDown &&
             !widget.allowEscape) {
@@ -1105,22 +1246,6 @@ class _SeedMenuOverlayHostState extends State<_SeedMenuOverlayHost>
     return Stack(
       fit: StackFit.expand,
       children: <Widget>[
-        Listener(
-          behavior: HitTestBehavior.translucent,
-          onPointerDown: (PointerDownEvent event) {
-            if (!widget.allowOutsideDismiss) {
-              return;
-            }
-            final RenderBox? box = context.findRenderObject() as RenderBox?;
-            final Offset local =
-                box?.globalToLocal(event.position) ?? event.position;
-            if (widget.anchorRect.contains(local)) {
-              return;
-            }
-            widget.onOutsidePress();
-          },
-          child: const SizedBox.expand(),
-        ),
         CustomSingleChildLayout(
           delegate: _SeedMenuLayoutDelegate(
             anchorRect: widget.anchorRect,
@@ -1132,20 +1257,26 @@ class _SeedMenuOverlayHostState extends State<_SeedMenuOverlayHost>
             matchReferenceWidth: widget.matchReferenceWidth,
             maxHeight: widget.maxHeight,
           ),
-          child: AnimatedBuilder(
-            animation: _curve,
-            builder: (BuildContext context, Widget? child) {
-              final double progress = _curve.value.clamp(0.0, 1.0);
-              return Opacity(
-                opacity: progress,
-                child: Transform.scale(
-                  scale: _menuEnterScale + (1 - _menuEnterScale) * progress,
-                  alignment: origin,
-                  child: child,
-                ),
-              );
-            },
-            child: panel,
+          child: TapRegion(
+            groupId: widget.tapRegionGroup,
+            onTapOutside: widget.allowOutsideDismiss
+                ? (PointerDownEvent event) => widget.onOutsidePress()
+                : null,
+            child: AnimatedBuilder(
+              animation: _curve,
+              builder: (BuildContext context, Widget? child) {
+                final double progress = _curve.value.clamp(0.0, 1.0);
+                return Opacity(
+                  opacity: progress,
+                  child: Transform.scale(
+                    scale: _menuEnterScale + (1 - _menuEnterScale) * progress,
+                    alignment: origin,
+                    child: child,
+                  ),
+                );
+              },
+              child: panel,
+            ),
           ),
         ),
       ],
@@ -1158,6 +1289,7 @@ class _SeedMenuPanel extends StatefulWidget {
     required this.groups,
     required this.resolvedSize,
     required this.semanticLabel,
+    required this.initialFocus,
     required this.onDismiss,
     required this.onItemTap,
   });
@@ -1165,6 +1297,7 @@ class _SeedMenuPanel extends StatefulWidget {
   final List<Widget> groups;
   final SeedMenuSize resolvedSize;
   final String? semanticLabel;
+  final _SeedMenuInitialFocus initialFocus;
   final ValueChanged<SeedMenuOpenChangeReason> onDismiss;
   final ValueChanged<Object?> onItemTap;
 
@@ -1175,15 +1308,33 @@ class _SeedMenuPanel extends StatefulWidget {
 class _SeedMenuPanelState extends State<_SeedMenuPanel> {
   final _SeedMenuNavigationController _navigationController =
       _SeedMenuNavigationController();
+  final FocusNode _panelFocusNode = FocusNode(debugLabel: 'SeedMenu');
+  String _typeaheadBuffer = '';
+  Timer? _typeaheadResetTimer;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _navigationController.focusFirst();
+      if (!mounted) {
+        return;
+      }
+      switch (widget.initialFocus) {
+        case _SeedMenuInitialFocus.first:
+          _navigationController.focusFirst();
+        case _SeedMenuInitialFocus.last:
+          _navigationController.focusBoundary(first: false);
+        case _SeedMenuInitialFocus.none:
+          _panelFocusNode.requestFocus();
       }
     });
+  }
+
+  @override
+  void dispose() {
+    _typeaheadResetTimer?.cancel();
+    _panelFocusNode.dispose();
+    super.dispose();
   }
 
   KeyEventResult _handleKeyEvent(FocusNode node, KeyEvent event) {
@@ -1191,10 +1342,6 @@ class _SeedMenuPanelState extends State<_SeedMenuPanel> {
       return KeyEventResult.ignored;
     }
     final LogicalKeyboardKey key = event.logicalKey;
-    if (key == LogicalKeyboardKey.escape) {
-      widget.onDismiss(SeedMenuOpenChangeReason.escapeKeyDown);
-      return KeyEventResult.handled;
-    }
     if (key == LogicalKeyboardKey.arrowDown) {
       return _navigationController.move(1)
           ? KeyEventResult.handled
@@ -1214,6 +1361,29 @@ class _SeedMenuPanelState extends State<_SeedMenuPanel> {
       return _navigationController.focusBoundary(first: false)
           ? KeyEventResult.handled
           : KeyEventResult.ignored;
+    }
+    if (event is KeyDownEvent &&
+        !HardwareKeyboard.instance.isControlPressed &&
+        !HardwareKeyboard.instance.isMetaPressed &&
+        !HardwareKeyboard.instance.isAltPressed) {
+      final String? character = event.character;
+      if (character != null &&
+          character.isNotEmpty &&
+          character != ' ' &&
+          character != '\n') {
+        _typeaheadBuffer += character;
+        _typeaheadResetTimer?.cancel();
+        _typeaheadResetTimer = Timer(const Duration(milliseconds: 750), () {
+          _typeaheadBuffer = '';
+        });
+        if (_navigationController.focusMatching(_typeaheadBuffer)) {
+          return KeyEventResult.handled;
+        }
+        _typeaheadBuffer = character;
+        if (_navigationController.focusMatching(_typeaheadBuffer)) {
+          return KeyEventResult.handled;
+        }
+      }
     }
     return KeyEventResult.ignored;
   }
@@ -1253,7 +1423,8 @@ class _SeedMenuPanelState extends State<_SeedMenuPanel> {
       ),
     );
     return Focus(
-      canRequestFocus: false,
+      focusNode: _panelFocusNode,
+      canRequestFocus: true,
       onKeyEvent: _handleKeyEvent,
       child: Semantics(
         container: true,

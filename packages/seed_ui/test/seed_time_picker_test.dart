@@ -123,6 +123,22 @@ void main() {
       expect(find.text('오후'), findsOneWidget);
       expect(find.text('12'), findsOneWidget);
       expect(find.text('00'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.text('\uC624\uC804'))
+            .style
+            ?.fontFeatures
+            ?.contains(const FontFeature.tabularFigures()),
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<Text>(find.text('12'))
+            .style
+            ?.fontFeatures
+            ?.contains(const FontFeature.tabularFigures()),
+        isTrue,
+      );
     });
 
     testWidgets('localizes labels and column order by locale',

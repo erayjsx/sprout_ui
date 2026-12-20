@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -250,8 +251,14 @@ void main() {
           tester.getTopLeft(find.byType(SeedAccordionItem).at(1)).dy -
               tester.getBottomLeft(find.byType(SeedAccordionItem).at(0)).dy;
       expect(gap, closeTo(12, 0.001));
-      expect(_innerSurfaceAt(tester).padding,
-          const EdgeInsets.symmetric(horizontal: 10, vertical: 16));
+      final AnimatedContainer separatedSurface = _innerSurfaceAt(tester);
+      expect(separatedSurface.padding,
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 16));
+      expect(separatedSurface.margin, EdgeInsets.zero);
+      expect(
+        (separatedSurface.decoration! as BoxDecoration).borderRadius,
+        BorderRadius.circular(0),
+      );
 
       await tester.pumpWidget(
         _buildAccordion(
@@ -266,7 +273,7 @@ void main() {
         closeTo(16, 0.001),
       );
       expect(_innerSurfaceAt(tester).padding,
-          const EdgeInsets.symmetric(horizontal: 10, vertical: 20));
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 20));
       final Text title = tester.widget<Text>(find.text('Title 1'));
       expect(title.style?.fontSize, 20);
       expect(title.style?.height, closeTo(27 / 20, 0.000001));
@@ -298,7 +305,7 @@ void main() {
         ),
       );
       expect(_innerSurfaceAt(tester).padding,
-          const EdgeInsets.symmetric(horizontal: 10, vertical: 16));
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 16));
       expect(tester.widget<Text>(find.text('Title 1')).style?.fontSize, 16);
       expect(
         tester.getTopLeft(find.byType(SeedAccordionItem).at(1)).dy -
@@ -315,13 +322,63 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(_innerSurfaceAt(tester).padding,
-          const EdgeInsets.symmetric(horizontal: 10, vertical: 20));
+          const EdgeInsets.symmetric(horizontal: 16, vertical: 20));
       expect(tester.widget<Text>(find.text('Title 1')).style?.fontSize, 20);
       expect(
         tester.getTopLeft(find.byType(SeedAccordionItem).at(1)).dy -
             tester.getBottomLeft(find.byType(SeedAccordionItem).at(0)).dy,
         closeTo(16, 0.001),
       );
+    });
+
+    testWidgets('reuses child instances while size and metrics updates apply',
+        (WidgetTester tester) async {
+      const List<Widget> children = <Widget>[
+        SeedAccordionItem(
+          value: 'item-1',
+          title: 'Title 1',
+          content: Text('Content 1'),
+        ),
+      ];
+      SeedAccordionSize size = SeedAccordionSize.medium;
+      late StateSetter update;
+      await tester.pumpWidget(
+        _host(
+          StatefulBuilder(
+            builder: (BuildContext context, StateSetter setState) {
+              update = setState;
+              return SeedAccordion(
+                size: size,
+                children: children,
+              );
+            },
+          ),
+        ),
+      );
+      expect(tester.widget<Text>(find.text('Title 1')).style?.fontSize, 16);
+      update(() {
+        size = SeedAccordionSize.large;
+      });
+      await tester.pump();
+      expect(tester.widget<Text>(find.text('Title 1')).style?.fontSize, 20);
+      expect(_innerSurfaceAt(tester).padding,
+          const EdgeInsets.symmetric(horizontal: 10, vertical: 20));
+    });
+
+    testWidgets('clips oversized suffix icons to the source slot size',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _buildAccordion(
+          width: 360,
+          suffixIcon: const Icon(Icons.add, size: 40),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byIcon(Icons.add)), const Size(20, 20));
+      final Finder clip = find
+          .ancestor(of: find.byIcon(Icons.add), matching: find.byType(ClipRect))
+          .first;
+      expect(tester.getSize(clip), const Size(20, 20));
     });
 
     testWidgets('dark theme uses dark semantic tokens',
@@ -538,6 +595,24 @@ void main() {
       expect(released.duration, SeedMotion.pressRelease);
     });
 
+    testWidgets('hover highlights enabled triggers and resets on exit',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(_buildAccordion(width: 360));
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(
+        tester.getCenter(find.byType(SeedPressSurface).first),
+      );
+      await tester.pump();
+      expect(_innerColor(tester), SeedColors.light.bgTransparentPressed);
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      expect(_innerColor(tester), SeedColors.light.bgTransparent);
+    });
+
     testWidgets('suffix icon rotates when expanded and custom icon rotates too',
         (WidgetTester tester) async {
       await tester.pumpWidget(
@@ -672,6 +747,9 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(find.text('Panel C'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expect(find.text('Panel C'), findsNothing);
     });
 
     testWidgets(
@@ -744,6 +822,22 @@ void main() {
           triggers.every(
               (Semantics semantics) => semantics.properties.enabled == false),
           isTrue);
+      expect(
+        tester
+            .widgetList<Semantics>(
+              find.descendant(
+                of: find.byType(SeedAccordion),
+                matching: find.byType(Semantics),
+              ),
+            )
+            .where(
+              (Semantics semantics) =>
+                  semantics.properties.header == true &&
+                  semantics.properties.button == true,
+            )
+            .length,
+        3,
+      );
     });
 
     testWidgets('exposes root semantic label and content region semantics',

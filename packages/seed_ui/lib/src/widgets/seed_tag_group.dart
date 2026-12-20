@@ -253,7 +253,9 @@ class SeedTagGroupItem extends StatelessWidget {
         height: metrics.iconSize,
         child: IconTheme(
           data: IconThemeData(color: contentColor, size: metrics.iconSize),
-          child: Center(child: ExcludeSemantics(child: icon)),
+          child: ClipRect(
+            child: Center(child: ExcludeSemantics(child: icon)),
+          ),
         ),
       );
     }

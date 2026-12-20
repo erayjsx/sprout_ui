@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsValidationResult;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/seed_colors.dart';
@@ -219,6 +221,10 @@ class SeedField extends StatelessWidget {
       container: true,
       enabled: !disabled,
       readOnly: readOnly,
+      isRequired: required ? true : null,
+      validationResult: invalid
+          ? SemanticsValidationResult.invalid
+          : SemanticsValidationResult.none,
       label: semanticLabel,
       child: root,
     );

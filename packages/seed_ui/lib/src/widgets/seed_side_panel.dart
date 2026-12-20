@@ -110,7 +110,9 @@ class SeedSidePanel extends StatelessWidget {
 
   void _handleClose(BuildContext context) {
     onClose?.call();
-    Navigator.of(context).maybePop();
+    if (_SeedSidePanelRouteScope.maybeOf(context)) {
+      Navigator.of(context).maybePop();
+    }
   }
 
   void _handleDismiss(BuildContext context) {
@@ -118,7 +120,9 @@ class SeedSidePanel extends StatelessWidget {
       return;
     }
     onClose?.call();
-    Navigator.of(context).maybePop();
+    if (_SeedSidePanelRouteScope.maybeOf(context)) {
+      Navigator.of(context).maybePop();
+    }
   }
 
   @override
@@ -525,6 +529,21 @@ class _SeedSidePanelCloseButtonState extends State<_SeedSidePanelCloseButton> {
   }
 }
 
+class _SeedSidePanelRouteScope extends InheritedWidget {
+  const _SeedSidePanelRouteScope({required super.child});
+
+  static bool maybeOf(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<_SeedSidePanelRouteScope>() !=
+        null;
+  }
+
+  @override
+  bool updateShouldNotify(covariant _SeedSidePanelRouteScope oldWidget) {
+    return false;
+  }
+}
+
 class _SeedSidePanelTransitionScope extends InheritedWidget {
   const _SeedSidePanelTransitionScope({
     required this.openAmount,
@@ -568,6 +587,7 @@ Future<T?> showSeedSidePanel<T>({
   double? maxWidth,
   double bodyPaddingX = _dimensionX6,
   Color? backgroundColor,
+  Color? barrierColor,
   String? closeButtonSemanticLabel,
   String? barrierLabel,
   String? semanticLabel,
@@ -629,6 +649,7 @@ Future<T?> showSeedSidePanel<T>({
           maxWidth: maxWidth,
           bodyPaddingX: bodyPaddingX,
           backgroundColor: backgroundColor,
+          barrierColor: barrierColor,
           barrierLabel: barrierLabel,
           semanticLabel: semanticLabel,
         );
@@ -681,11 +702,12 @@ class _SeedSidePanelRoute<T> extends PopupRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    Widget page = pageBuilder(context, animation, secondaryAnimation);
+    final Widget page = pageBuilder(context, animation, secondaryAnimation);
     final bool modalBehavior = type == SeedSidePanelType.modal ||
         MediaQuery.sizeOf(context).width < _breakpoint;
+    final Widget scopedPage = _SeedSidePanelRouteScope(child: page);
     if (!modalBehavior) {
-      return page;
+      return scopedPage;
     }
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
@@ -701,7 +723,7 @@ class _SeedSidePanelRoute<T> extends PopupRoute<T> {
       },
       child: Focus(
         autofocus: true,
-        child: page,
+        child: scopedPage,
       ),
     );
   }

@@ -30,6 +30,7 @@ const double _suffixIconSize = 16;
 const double _trailingGap = 6;
 const double _contentFadeHeight = 24;
 const double _dividerWidth = 1;
+const double _sideNavigationLargeBreakpoint = 1280;
 const String _openSidebarLabel = '사이드바 열기';
 const String _closeSidebarLabel = '사이드바 닫기';
 
@@ -61,11 +62,32 @@ class SeedSideNavigation extends StatefulWidget {
 
 class _SeedSideNavigationState extends State<SeedSideNavigation> {
   late bool _internalCollapsed;
+  bool? _wasLargeViewport;
 
   @override
   void initState() {
     super.initState();
     _internalCollapsed = widget.defaultCollapsed;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bool isLarge =
+        MediaQuery.sizeOf(context).width >= _sideNavigationLargeBreakpoint;
+    if (_wasLargeViewport == null) {
+      _wasLargeViewport = isLarge;
+      if (widget.collapsed == null && !widget.defaultCollapsed && !isLarge) {
+        _internalCollapsed = true;
+      }
+      return;
+    }
+    if (_wasLargeViewport != isLarge) {
+      _wasLargeViewport = isLarge;
+      if (widget.collapsed == null) {
+        _internalCollapsed = !isLarge;
+      }
+    }
   }
 
   bool get _collapsed => widget.collapsed ?? _internalCollapsed;
@@ -100,13 +122,15 @@ class _SeedSideNavigationState extends State<SeedSideNavigation> {
                 )
               : null,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (widget.header != null) widget.header!,
-            Expanded(child: widget.child),
-            if (widget.footer != null) widget.footer!,
-          ],
+        child: ClipRect(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              if (widget.header != null) widget.header!,
+              Expanded(child: widget.child),
+              if (widget.footer != null) widget.footer!,
+            ],
+          ),
         ),
       ),
     );

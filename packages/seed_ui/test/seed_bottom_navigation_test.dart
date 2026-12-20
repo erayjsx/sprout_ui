@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
@@ -16,15 +18,21 @@ Widget _host(
   ThemeData? theme,
   EdgeInsets padding = EdgeInsets.zero,
   double textScale = 1,
+  double devicePixelRatio = 1,
+  TargetPlatform? platform,
   bool disableAnimations = false,
 }) {
+  final ThemeData resolvedTheme = theme ?? SeedTheme.light();
   return MaterialApp(
     debugShowCheckedModeBanner: false,
-    theme: theme ?? SeedTheme.light(),
+    theme: platform == null
+        ? resolvedTheme
+        : resolvedTheme.copyWith(platform: platform),
     home: MediaQuery(
       data: MediaQueryData(
         size: _surfaceSize,
         padding: padding,
+        devicePixelRatio: devicePixelRatio,
         textScaler: TextScaler.linear(textScale),
         disableAnimations: disableAnimations,
       ),
@@ -86,7 +94,7 @@ BoxDecoration _rootDecoration(WidgetTester tester) {
     final Decoration decoration = box.decoration;
     return decoration is BoxDecoration &&
         decoration.border is Border &&
-        (decoration.border! as Border).top.width == 1;
+        (decoration.border! as Border).top.width > 0;
   }).decoration as BoxDecoration;
 }
 
@@ -547,6 +555,103 @@ void main() {
       expect(taps, 1);
       final Semantics semantics = _selectedSemantics(tester, 'Standalone');
       expect(semantics.properties.selected, isTrue);
+    });
+
+    testWidgets('positions small and large badges with source insets',
+        (WidgetTester tester) async {
+      await _setSurface(tester, _surfaceSize);
+      await tester.pumpWidget(
+        _host(
+          SeedBottomNavigation(
+            items: <SeedBottomNavigationItem>[
+              const SeedBottomNavigationItem(
+                value: 'small',
+                label: 'Small',
+                icon: Icon(Icons.notifications),
+                badge: SeedBottomNavigationBadge.small(),
+              ),
+              SeedBottomNavigationItem(
+                value: 'large',
+                label: 'Large',
+                icon: const Icon(Icons.chat),
+                badge: const SeedBottomNavigationBadge.large(count: 9),
+              ),
+            ],
+          ),
+        ),
+      );
+      final Rect smallIcon = tester.getRect(find.byIcon(Icons.notifications));
+      final Finder smallFinder = find.descendant(
+        of: find.byType(SeedBottomNavigation),
+        matching: find.byWidgetPredicate((Widget widget) {
+          if (widget is! Container) {
+            return false;
+          }
+          final Decoration? decoration = widget.decoration;
+          return widget.constraints ==
+                  const BoxConstraints.tightFor(width: 6, height: 6) &&
+              decoration is BoxDecoration &&
+              decoration.color == SeedColors.light.bgBrandSolid;
+        }),
+      );
+      final Rect smallRect = tester.getRect(smallFinder);
+      expect(smallRect.left, closeTo(smallIcon.left + 17, 0.001));
+      expect(smallRect.top, closeTo(smallIcon.top + 1, 0.001));
+      expect(smallRect.size, const Size(6, 6));
+
+      final Rect largeIcon = tester.getRect(find.byIcon(Icons.chat));
+      final Finder largeFinder = find.ancestor(
+        of: find.text('9'),
+        matching: find.byType(Container),
+      );
+      final Container largeContainer =
+          tester.widgetList<Container>(largeFinder).firstWhere((Container c) {
+        final Decoration? decoration = c.decoration;
+        return decoration is BoxDecoration &&
+            decoration.color == SeedColors.light.bgBrandSolid;
+      });
+      final Rect largeRect = tester.getRect(
+        find.byWidget(largeContainer),
+      );
+      expect(largeRect.left, closeTo(largeIcon.left + 16, 0.001));
+      expect(largeRect.top, closeTo(largeIcon.top - 4, 0.001));
+      expect(largeRect.bottom, closeTo(largeIcon.top + 14, 0.001));
+    });
+
+    testWidgets('uses iOS hairline divider and ignores max width on iOS',
+        (WidgetTester tester) async {
+      await _setSurface(tester, const Size(900, 800));
+      await tester.pumpWidget(
+        _host(
+          SeedBottomNavigation(items: _items()),
+          platform: TargetPlatform.iOS,
+          devicePixelRatio: 2,
+        ),
+      );
+      final BoxDecoration decoration = _rootDecoration(tester);
+      final Border border = decoration.border! as Border;
+      expect(border.top.width, closeTo(0.5, 0.000001));
+      expect(border.top.color, SeedColors.light.strokeNeutralMuted);
+      expect(
+        tester.getSize(find.byType(SeedPressSurface).first).width,
+        closeTo(180, 0.001),
+      );
+      expect(
+        tester.getSize(find.byType(SeedPressSurface).last).width,
+        closeTo(180, 0.001),
+      );
+    });
+
+    testWidgets('exposes navigation role semantics',
+        (WidgetTester tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await _setSurface(tester, _surfaceSize);
+      await tester.pumpWidget(_host(SeedBottomNavigation(items: _items())));
+      expect(
+        tester.getSemantics(find.byType(SeedBottomNavigation)).role,
+        SemanticsRole.navigation,
+      );
+      handle.dispose();
     });
 
     testWidgets('validates constructor arguments', (WidgetTester tester) async {

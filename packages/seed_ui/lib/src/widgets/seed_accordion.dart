@@ -239,6 +239,7 @@ class _SeedAccordionMetrics {
 
   static const double pressedMarginX = 6;
   static const double pressedPaddingX = 10;
+  static const double triggerPaddingX = 16;
   static const double pressedCornerRadius = 10;
   static const double prefixGap = 12;
   static const double prefixIconSize = 22;
@@ -316,6 +317,11 @@ class _SeedAccordionScope extends InheritedWidget {
   bool updateShouldNotify(covariant _SeedAccordionScope oldWidget) {
     return variant != oldWidget.variant ||
         disabled != oldWidget.disabled ||
+        metrics.paddingY != oldWidget.metrics.paddingY ||
+        metrics.titleScale != oldWidget.metrics.titleScale ||
+        metrics.descriptionScale != oldWidget.metrics.descriptionScale ||
+        metrics.suffixIconSize != oldWidget.metrics.suffixIconSize ||
+        metrics.sectionGap != oldWidget.metrics.sectionGap ||
         !_setEquals(openValues, oldWidget.openValues);
   }
 
@@ -389,6 +395,7 @@ class SeedAccordionItem extends StatefulWidget {
 class _SeedAccordionItemState extends State<SeedAccordionItem> {
   late final FocusNode _internalFocusNode;
   bool _pressed = false;
+  bool _hovered = false;
   _SeedAccordionScope? _scope;
   _SeedAccordionItemPosition? _order;
   bool _registered = false;
@@ -415,6 +422,7 @@ class _SeedAccordionItemState extends State<SeedAccordionItem> {
     final bool disabled = widget.disabled || (_scope?.disabled ?? false);
     if (disabled) {
       _pressed = false;
+      _hovered = false;
     }
     _syncRegistration();
   }
@@ -424,6 +432,7 @@ class _SeedAccordionItemState extends State<SeedAccordionItem> {
     super.didUpdateWidget(oldWidget);
     if (widget.disabled && !oldWidget.disabled) {
       _pressed = false;
+      _hovered = false;
     }
     if (oldWidget.value != widget.value ||
         oldWidget.disabled != widget.disabled ||
@@ -492,6 +501,19 @@ class _SeedAccordionItemState extends State<SeedAccordionItem> {
     }
     setState(() {
       _pressed = pressed;
+    });
+  }
+
+  void _handleHoverChanged(bool hovered) {
+    if (!mounted) {
+      return;
+    }
+    final bool enabled = !(widget.disabled || (_scope?.disabled ?? false));
+    if (!enabled || _hovered == hovered) {
+      return;
+    }
+    setState(() {
+      _hovered = hovered;
     });
   }
 
@@ -584,17 +606,19 @@ class _SeedAccordionItemState extends State<SeedAccordionItem> {
             color: suffixColor,
             size: metrics.suffixIconSize,
           ),
-          child: TweenAnimationBuilder<double>(
-            tween: Tween<double>(end: open ? 1 : 0),
-            duration: reduceMotion ? Duration.zero : SeedMotion.d6,
-            curve: SeedMotion.easing,
-            builder: (BuildContext context, double value, Widget? child) {
-              return Transform.rotate(
-                angle: math.pi * value,
-                child: child,
-              );
-            },
-            child: Center(child: suffixIcon),
+          child: ClipRect(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween<double>(end: open ? 1 : 0),
+              duration: reduceMotion ? Duration.zero : SeedMotion.d6,
+              curve: SeedMotion.easing,
+              builder: (BuildContext context, double value, Widget? child) {
+                return Transform.rotate(
+                  angle: math.pi * value,
+                  child: child,
+                );
+              },
+              child: Center(child: suffixIcon),
+            ),
           ),
         ),
       ),
@@ -639,6 +663,7 @@ class _SeedAccordionItemState extends State<SeedAccordionItem> {
       ),
     );
 
+    final bool separated = variant == SeedAccordionVariant.separated;
     final Widget trigger = LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double width =
@@ -653,15 +678,17 @@ class _SeedAccordionItemState extends State<SeedAccordionItem> {
           curve: _pressed ? SeedMotion.pressCurve : SeedMotion.releaseCurve,
           child: contentRow,
         );
-        final bool highlighted = _pressed && enabled;
+        final bool highlighted = enabled && (_pressed || _hovered);
         final Widget innerSurface = AnimatedContainer(
           duration: reduceMotion ? Duration.zero : SeedMotion.colorTransition,
           curve: SeedMotion.easing,
-          margin: const EdgeInsets.symmetric(
-            horizontal: _SeedAccordionMetrics.pressedMarginX,
+          margin: EdgeInsets.symmetric(
+            horizontal: separated ? 0 : _SeedAccordionMetrics.pressedMarginX,
           ),
           padding: EdgeInsets.symmetric(
-            horizontal: _SeedAccordionMetrics.pressedPaddingX,
+            horizontal: separated
+                ? _SeedAccordionMetrics.triggerPaddingX
+                : _SeedAccordionMetrics.pressedPaddingX,
             vertical: metrics.paddingY,
           ),
           decoration: BoxDecoration(
@@ -669,33 +696,38 @@ class _SeedAccordionItemState extends State<SeedAccordionItem> {
                 ? colors.bgTransparentPressed
                 : colors.bgTransparent,
             borderRadius: BorderRadius.circular(
-              _SeedAccordionMetrics.pressedCornerRadius,
+              separated ? 0 : _SeedAccordionMetrics.pressedCornerRadius,
             ),
           ),
           child: scaledContent,
         );
-        return SeedPressSurface(
-          onTap: enabled && scope != null
-              ? () => scope.toggle(widget.value)
-              : null,
-          enabled: enabled,
-          scaleOnPress: false,
-          backgroundColor: colors.bgTransparent,
-          pressedBackgroundColor: colors.bgTransparent,
-          padding: EdgeInsets.zero,
-          semanticLabel: widget.semanticLabel,
-          isButton: false,
-          focusNode: _focusNode,
-          autofocus: widget.autofocus,
-          cursor: enabled ? null : SystemMouseCursors.forbidden,
-          onPressStateChanged: enabled ? _handlePressStateChanged : null,
-          child: innerSurface,
+        return MouseRegion(
+          onEnter: enabled ? (_) => _handleHoverChanged(true) : null,
+          onExit: enabled ? (_) => _handleHoverChanged(false) : null,
+          child: SeedPressSurface(
+            onTap: enabled && scope != null
+                ? () => scope.toggle(widget.value)
+                : null,
+            enabled: enabled,
+            scaleOnPress: false,
+            backgroundColor: colors.bgTransparent,
+            pressedBackgroundColor: colors.bgTransparent,
+            padding: EdgeInsets.zero,
+            semanticLabel: widget.semanticLabel,
+            isButton: false,
+            focusNode: _focusNode,
+            autofocus: widget.autofocus,
+            cursor: enabled ? null : SystemMouseCursors.forbidden,
+            onPressStateChanged: enabled ? _handlePressStateChanged : null,
+            child: innerSurface,
+          ),
         );
       },
     );
 
     Widget interactiveTrigger = Semantics(
       container: true,
+      header: true,
       button: true,
       expanded: open,
       enabled: enabled,

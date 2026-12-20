@@ -168,7 +168,10 @@ void main() {
             )
             .first,
       );
-      expect(suffixPadding.padding, const EdgeInsets.only(left: 10));
+      expect(
+        suffixPadding.padding,
+        const EdgeInsetsDirectional.only(start: 10),
+      );
 
       expect(
         find.byWidgetPredicate(
@@ -233,7 +236,10 @@ void main() {
             )
             .first,
       );
-      expect(suffixPadding.padding, const EdgeInsets.only(left: 8));
+      expect(
+        suffixPadding.padding,
+        const EdgeInsetsDirectional.only(start: 8),
+      );
     });
 
     testWidgets('moves to next segment on typing and reports values in order',
@@ -731,12 +737,85 @@ void main() {
       final Text description = tester.widget<Text>(find.text('설명을 써주세요'));
       expect(description.style?.fontSize, 14);
       expect(description.style?.color, SeedColors.light.fgNeutralSubtle);
+      final Finder requiredMark = find.byWidgetPredicate(
+        (Widget widget) =>
+            widget is CustomPaint && widget.size == const Size.square(6),
+      );
+      expect(requiredMark, findsOneWidget);
+      final Padding requiredPadding = tester.widget<Padding>(
+        find.ancestor(of: requiredMark, matching: find.byType(Padding)).first,
+      );
       expect(
-        find.byWidgetPredicate(
-          (Widget widget) =>
-              widget is CustomPaint && widget.size == const Size.square(6),
+        requiredPadding.padding,
+        const EdgeInsets.only(left: 2, top: 4),
+      );
+    });
+
+    testWidgets('static prefix and suffix use spacing only for dots',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedSegmentedTextInput(
+            children: <Widget>[
+              SeedSegmentedTextInputSegment(
+                length: 1,
+                placeholder: '0',
+                staticPrefix: Text('#'),
+                staticSuffix: SeedSegmentedTextInputDots(count: 2),
+              ),
+            ],
+          ),
         ),
-        findsOneWidget,
+      );
+      final Text prefix = tester.widget<Text>(find.text('#'));
+      final double fieldLeft = tester.getTopLeft(find.byType(TextField)).dx;
+      final double prefixRight = tester.getTopRight(find.text('#')).dx;
+      expect(prefix.data, '#');
+      expect(fieldLeft - prefixRight, lessThan(4));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('suffix padding follows inline start in rtl',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: SeedTheme.light(),
+          home: const Directionality(
+            textDirection: TextDirection.rtl,
+            child: Scaffold(
+              body: Center(
+                child: SizedBox(
+                  width: 358,
+                  child: SeedSegmentedTextInput(
+                    children: <Widget>[
+                      SeedSegmentedTextInputSegment(length: 4),
+                      SeedSegmentedTextInputSuffix(
+                        child: SizedBox(width: 20, height: 20),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final Padding suffixPadding = tester.widget<Padding>(
+        find
+            .descendant(
+              of: find.byType(SeedSegmentedTextInputSuffix),
+              matching: find.byType(Padding),
+            )
+            .first,
+      );
+      expect(
+        suffixPadding.padding,
+        const EdgeInsetsDirectional.only(start: 10),
+      );
+      expect(
+        suffixPadding.padding.resolve(TextDirection.rtl),
+        const EdgeInsets.only(right: 10),
       );
     });
 

@@ -231,24 +231,26 @@ class _SeedSegmentedControlState extends State<SeedSegmentedControl> {
           final double segmentWidth = innerWidth / widget.items.length;
           final BorderRadius borderRadius = BorderRadius.circular(radii.full);
 
-          final Widget row = Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: <Widget>[
-              for (int index = 0; index < widget.items.length; index++)
-                Expanded(
-                  child: _SeedSegmentedControlSegment(
-                    key: ValueKey<int>(index),
-                    item: widget.items[index],
-                    selected: index == selectedIndex,
-                    disabled: widget.disabled || widget.items[index].disabled,
-                    focusNode: _focusNodes[index],
-                    autofocus: index == autofocusIndex,
-                    labelStyle: labelStyle,
-                    onSelect: () => _selectAt(index),
-                    onMove: (int delta) => _moveFocus(index, delta),
+          final Widget row = IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                for (int index = 0; index < widget.items.length; index++)
+                  Expanded(
+                    child: _SeedSegmentedControlSegment(
+                      key: ValueKey<int>(index),
+                      item: widget.items[index],
+                      selected: index == selectedIndex,
+                      disabled: widget.disabled || widget.items[index].disabled,
+                      focusNode: _focusNodes[index],
+                      autofocus: index == autofocusIndex,
+                      labelStyle: labelStyle,
+                      onSelect: () => _selectAt(index),
+                      onMove: (int delta) => _moveFocus(index, delta),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           );
 
           final Widget stack = Stack(
@@ -461,6 +463,9 @@ class _SeedSegmentedControlSegmentState
     );
     final BorderRadius borderRadius = BorderRadius.circular(radii.full);
     final Widget surface = AnimatedContainer(
+      key: ValueKey<String>(
+        'seed_segmented_control_segment_${widget.item.value}',
+      ),
       duration: reduceMotion ? Duration.zero : SeedMotion.colorTransition,
       curve: SeedMotion.easing,
       constraints: const BoxConstraints(minHeight: _segmentMinHeight),

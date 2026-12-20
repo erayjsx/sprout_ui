@@ -292,6 +292,46 @@ void main() {
       );
     });
 
+    testWidgets('clips oversized explicit prefix and suffix icons to slots',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedList(
+            children: <Widget>[
+              SeedListItem(
+                title: 'Icon item',
+                prefixIcon: Icon(Icons.person_outline, size: 32),
+                suffixIcon: Icon(Icons.chevron_right, size: 32),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byIcon(Icons.person_outline)),
+        const Size(22, 22),
+      );
+      expect(
+        tester.getSize(find.byIcon(Icons.chevron_right)),
+        const Size(18, 18),
+      );
+      final Finder prefixClip = find
+          .ancestor(
+            of: find.byIcon(Icons.person_outline),
+            matching: find.byType(ClipRect),
+          )
+          .first;
+      final Finder suffixClip = find
+          .ancestor(
+            of: find.byIcon(Icons.chevron_right),
+            matching: find.byType(ClipRect),
+          )
+          .first;
+      expect(tester.getSize(prefixClip), const Size(22, 22));
+      expect(tester.getSize(suffixClip), const Size(18, 18));
+    });
+
     testWidgets('supports leading, description, and suffix aliases',
         (WidgetTester tester) async {
       await tester.pumpWidget(
@@ -626,6 +666,8 @@ void main() {
           disableAnimations: true,
         ),
       );
+      expect(_backgroundPosition(tester).duration, Duration.zero);
+      expect(_backgroundContainer(tester).duration, Duration.zero);
       final TestGesture gesture = await tester.startGesture(
         tester.getCenter(find.byType(SeedPressSurface)),
       );

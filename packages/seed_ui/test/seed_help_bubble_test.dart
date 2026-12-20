@@ -175,6 +175,60 @@ void main() {
       expect(find.text('Custom content'), findsOneWidget);
     });
 
+    testWidgets('keeps the close button target height for empty content',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedHelpBubble(
+            open: true,
+            showCloseButton: true,
+            content: const SizedBox.shrink(),
+            child: _anchor(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final Material material =
+          tester.widgetList<Material>(find.byType(Material)).firstWhere(
+                (Material item) =>
+                    item.shape is RoundedRectangleBorder &&
+                    item.color == SeedColors.light.bgNeutralSolid,
+              );
+      expect(tester.getSize(find.byWidget(material)).height, 38);
+      final Finder closeFinder = find
+          .ancestor(
+            of: find.byIcon(Icons.close),
+            matching: find.byType(SeedPressSurface),
+          )
+          .first;
+      expect(tester.getSize(closeFinder), const Size(38, 38));
+      expect(
+        tester.getRect(closeFinder).top,
+        closeTo(tester.getRect(find.byWidget(material)).top, 0.01),
+      );
+    });
+
+    testWidgets('activates the trigger from the keyboard',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedHelpBubble(
+            title: 'Keyboard tip',
+            child: _anchor(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('Keyboard tip'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expect(find.text('Keyboard tip'), findsNothing);
+    });
+
     testWidgets('places bubble on each side and alignment',
         (WidgetTester tester) async {
       Future<Rect> measure(SeedHelpBubblePlacement placement) async {

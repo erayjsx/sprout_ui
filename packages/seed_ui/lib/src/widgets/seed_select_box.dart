@@ -306,6 +306,7 @@ class _SeedSelectBoxState extends State<SeedSelectBox> {
   late FocusNode _focusNode;
   bool _ownsFocusNode = false;
   bool _pressed = false;
+  double _pressedScale = SeedMotion.pressScale;
   bool _hovered = false;
   bool _focused = false;
   _SeedSelectBoxGroupScope? _group;
@@ -419,9 +420,22 @@ class _SeedSelectBoxState extends State<SeedSelectBox> {
     if (_isDisabled && pressed) {
       return;
     }
-    if (_pressed != pressed && mounted) {
+    if (!mounted) {
+      return;
+    }
+    double scale = 1;
+    if (pressed && !MediaQuery.disableAnimationsOf(context)) {
+      final RenderObject? renderObject = context.findRenderObject();
+      if (renderObject is RenderBox && renderObject.hasSize) {
+        scale = SeedMotion.scaleForSize(renderObject.size);
+      } else {
+        scale = SeedMotion.pressScale;
+      }
+    }
+    if (_pressed != pressed || _pressedScale != scale) {
       setState(() {
         _pressed = pressed;
+        _pressedScale = scale;
       });
     }
   }
@@ -735,6 +749,7 @@ class _SeedSelectBoxState extends State<SeedSelectBox> {
     final Color idleBackground = !disabled && _hovered
         ? colors.bgTransparentPressed
         : colors.bgTransparent;
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Widget surfaceContent = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -742,6 +757,20 @@ class _SeedSelectBoxState extends State<SeedSelectBox> {
         trigger,
         if (footer != null) footer,
       ],
+    );
+    final double contentScale =
+        widget.scaleOnPress && _pressed && !disabled && !reduceMotion
+            ? _pressedScale
+            : 1;
+    final Widget scaledContent = TweenAnimationBuilder<double>(
+      key: const ValueKey<String>('seed_select_box_content_scale'),
+      tween: Tween<double>(begin: 1, end: contentScale),
+      duration: _pressed ? SeedMotion.pressDown : SeedMotion.pressRelease,
+      curve: _pressed ? SeedMotion.pressCurve : SeedMotion.releaseCurve,
+      builder: (BuildContext context, double scale, Widget? child) {
+        return Transform.scale(scale: scale, child: child);
+      },
+      child: surfaceContent,
     );
 
     final Widget pressSurface = SeedPressSurface(
@@ -752,13 +781,13 @@ class _SeedSelectBoxState extends State<SeedSelectBox> {
       borderRadius: borderRadius,
       border: Border.all(color: borderColor, width: borderWidth),
       padding: EdgeInsets.zero,
-      scaleOnPress: widget.scaleOnPress,
+      scaleOnPress: false,
       clipBehavior: Clip.antiAlias,
       cursor: disabled ? SystemMouseCursors.forbidden : null,
       focusNode: _focusNode,
       autofocus: widget.autofocus,
       onPressStateChanged: _handlePressStateChanged,
-      child: surfaceContent,
+      child: scaledContent,
     );
     final Widget keyboardSurface = Shortcuts(
       shortcuts: const <ShortcutActivator, Intent>{
@@ -792,6 +821,10 @@ class _SeedSelectBoxState extends State<SeedSelectBox> {
             ? widget.title
             : widget.description;
     final String? resolvedSemanticLabel = widget.semanticLabel ?? fallbackLabel;
+    final String? resolvedSemanticHint = widget.semanticHint ??
+        (widget.title != null && widget.description != null
+            ? widget.description
+            : null);
     return Semantics(
       container: true,
       checked: selected,
@@ -800,7 +833,7 @@ class _SeedSelectBoxState extends State<SeedSelectBox> {
       focusable: !disabled,
       focused: _focused,
       label: resolvedSemanticLabel,
-      hint: widget.semanticHint,
+      hint: resolvedSemanticHint,
       onTap: disabled ? null : _handleSemanticsTap,
       child: ExcludeSemantics(child: hoverable),
     );

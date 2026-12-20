@@ -197,6 +197,42 @@ void main() {
       expect(separator.style?.fontSize, 13);
     });
 
+    testWidgets('clips oversized explicit icons to source slot sizes',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedTagGroup(
+            children: <Widget>[
+              SeedTagGroupItem(
+                label: 'Label',
+                prefixIcon: Icon(Icons.place, size: 24),
+                suffixIcon: Icon(Icons.star, size: 24),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byIcon(Icons.place)), const Size(12, 12));
+      expect(tester.getSize(find.byIcon(Icons.star)), const Size(12, 12));
+      for (final IconData icon in <IconData>[Icons.place, Icons.star]) {
+        final Finder clip = find
+            .ancestor(of: find.byIcon(icon), matching: find.byType(ClipRect))
+            .first;
+        expect(tester.getSize(clip), const Size(12, 12));
+      }
+      expect(
+        tester.getTopLeft(find.text('Label')).dx -
+            tester.getTopRight(find.byIcon(Icons.place)).dx,
+        closeTo(2, 0.001),
+      );
+      expect(
+        tester.getTopLeft(find.byIcon(Icons.star)).dx -
+            tester.getTopRight(find.text('Label')).dx,
+        closeTo(2, 0.001),
+      );
+    });
+
     testWidgets('icons apply tone color and x0_5 spacing around label',
         (WidgetTester tester) async {
       await tester.pumpWidget(

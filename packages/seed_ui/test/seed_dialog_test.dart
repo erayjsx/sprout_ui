@@ -376,6 +376,83 @@ void main() {
         throwsAssertionError,
       );
     });
+
+    testWidgets('applies overflow body padding and horizontal safe width',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedDialog(
+            title: 'Long',
+            content: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: List<Widget>.generate(
+                40,
+                (int index) => Text('Body line ${index + 1}'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final SingleChildScrollView scrollView = tester
+          .widget<SingleChildScrollView>(find.byType(SingleChildScrollView));
+      expect(
+        scrollView.padding,
+        const EdgeInsets.fromLTRB(24, 0, 24, 48),
+      );
+      await tester.pumpWidget(
+        _host(
+          const SeedDialog(
+            title: 'Short',
+            content: Text('Body'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final SingleChildScrollView shortScroll = tester
+          .widget<SingleChildScrollView>(find.byType(SingleChildScrollView));
+      expect(
+        shortScroll.padding,
+        const EdgeInsets.fromLTRB(24, 0, 24, 0),
+      );
+      await tester.pumpWidget(
+        _host(
+          MediaQuery(
+            data: const MediaQueryData(
+              size: Size(390, 844),
+              padding: EdgeInsets.only(left: 30, right: 10),
+            ),
+            child: const SeedDialog(
+              title: 'Safe',
+              content: Text('Safe body'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final Material material = _dialogMaterial(tester, find.text('Safe'));
+      expect(
+        tester.getSize(find.byWidget(material)).width,
+        closeTo((390 - 40) * 0.9, 0.01),
+      );
+    });
+
+    testWidgets('reserves header spacing for headerless close button',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedDialog(
+            showCloseButton: true,
+            content: Text('Headerless body'),
+          ),
+        ),
+      );
+      final Material material =
+          _dialogMaterial(tester, find.text('Headerless body'));
+      final Rect materialRect = tester.getRect(find.byWidget(material));
+      final Rect bodyRect = tester.getRect(find.text('Headerless body'));
+      expect(bodyRect.top - materialRect.top, closeTo(40, 0.01));
+    });
   });
 
   group('showSeedDialog', () {

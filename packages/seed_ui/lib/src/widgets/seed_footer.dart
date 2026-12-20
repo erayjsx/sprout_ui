@@ -129,6 +129,15 @@ class _SeedFooterLinkTextState extends State<SeedFooterLinkText> {
   bool _hovered = false;
   bool _pressed = false;
 
+  @override
+  void didUpdateWidget(covariant SeedFooterLinkText oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!widget.enabled) {
+      _hovered = false;
+      _pressed = false;
+    }
+  }
+
   void _setHovered(bool value) {
     if (!widget.enabled || _hovered == value) {
       return;
@@ -139,7 +148,7 @@ class _SeedFooterLinkTextState extends State<SeedFooterLinkText> {
   }
 
   void _setPressed(bool value) {
-    if (_pressed == value) {
+    if (!widget.enabled || _pressed == value) {
       return;
     }
     setState(() {
@@ -186,7 +195,8 @@ class _SeedFooterLinkTextState extends State<SeedFooterLinkText> {
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final _SeedFooterLinkMetrics metrics = _metricsFor(widget.size);
     final bool active = widget.enabled && (_pressed || _hovered);
-    final Color color = active ? _activeColor(colors) : _baseColor(colors);
+    final Color baseColor = _baseColor(colors);
+    final Color color = active ? _activeColor(colors) : baseColor;
     final TextStyle textStyle = SeedTypography.fromScale(
       metrics.textScale,
       weight: SeedTypography.medium,
@@ -218,13 +228,13 @@ class _SeedFooterLinkTextState extends State<SeedFooterLinkText> {
           SizedBox(
             width: metrics.suffixIconSize,
             height: metrics.suffixIconSize,
-            child: Center(
-              child: IconTheme(
-                data: IconThemeData(
-                  color: color,
-                  size: metrics.suffixIconSize,
-                ),
-                child: suffix,
+            child: IconTheme(
+              data: IconThemeData(
+                color: baseColor,
+                size: metrics.suffixIconSize,
+              ),
+              child: ClipRect(
+                child: Center(child: suffix),
               ),
             ),
           ),
@@ -238,7 +248,9 @@ class _SeedFooterLinkTextState extends State<SeedFooterLinkText> {
       scaleOnPress: false,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
-      cursor: widget.enabled ? null : SystemMouseCursors.forbidden,
+      cursor: widget.enabled
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.forbidden,
       onPressStateChanged: _setPressed,
       child: row,
     );

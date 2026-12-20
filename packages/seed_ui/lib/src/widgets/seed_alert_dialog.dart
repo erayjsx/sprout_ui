@@ -13,7 +13,6 @@ enum SeedAlertDialogActionsLayout { auto, horizontal, vertical }
 
 const double _alertDialogMaxWidth = 272;
 const double _alertDialogMarginX = 32;
-const double _alertDialogMarginY = 64;
 const double _alertDialogEnterScale = 1.3;
 const double _alertDialogHeaderPaddingX = 20;
 const double _alertDialogHeaderPaddingTop = 20;
@@ -58,7 +57,7 @@ class SeedAlertDialog extends StatelessWidget {
     final SeedTypography typography = SeedTypography.of(context);
     final MediaQueryData media = MediaQuery.of(context);
     final double verticalInset =
-        math.max(media.padding.top, media.padding.bottom) + _alertDialogMarginY;
+        math.max(media.padding.top, media.padding.bottom);
     final double availableWidth = math.max(
       0,
       media.size.width -

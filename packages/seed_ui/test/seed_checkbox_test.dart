@@ -10,6 +10,7 @@ Widget _host(
   ThemeData? theme,
   bool disableAnimations = false,
   double? width,
+  double textScale = 1,
 }) {
   return MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -18,7 +19,10 @@ Widget _host(
       builder: (BuildContext context) {
         final MediaQueryData media = MediaQuery.of(context);
         return MediaQuery(
-          data: media.copyWith(disableAnimations: disableAnimations),
+          data: media.copyWith(
+            disableAnimations: disableAnimations,
+            textScaler: TextScaler.linear(textScale),
+          ),
           child: Scaffold(
             body: Center(
               child:
@@ -226,6 +230,63 @@ void main() {
       expect(largeLabelTopLeft - largeRootTopLeft, const Offset(32, 7));
       expect(tester.getSize(find.byType(SeedCheckmark)), const Size(24, 24));
       expect(tester.getSize(find.byType(SeedCheckbox)).height, 36);
+    });
+
+    testWidgets('scales label top margin with the ambient text scaler',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedCheckbox(label: 'Scaled'),
+          textScale: 1.5,
+        ),
+      );
+      final Offset rootTopLeft = tester.getTopLeft(find.byType(SeedCheckbox));
+      final Offset labelTopLeft = tester.getTopLeft(find.text('Scaled'));
+      final double scaledLineHeight =
+          TextScaler.linear(1.5).scale(14) * 19 / 14;
+      expect(
+        labelTopLeft.dy - rootTopLeft.dy,
+        closeTo((32 - scaledLineHeight) / 2, 0.001),
+      );
+      expect(labelTopLeft.dx - rootTopLeft.dx, closeTo(28, 0.001));
+    });
+
+    testWidgets('falls back to defaultChecked when becoming uncontrolled',
+        (WidgetTester tester) async {
+      const ValueKey<String> checkboxKey = ValueKey<String>('fallback');
+      await tester.pumpWidget(
+        _host(
+          const SeedCheckbox(
+            key: checkboxKey,
+            label: 'Fallback',
+            checked: false,
+            defaultChecked: false,
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        _host(
+          const SeedCheckbox(
+            key: checkboxKey,
+            label: 'Fallback',
+            checked: true,
+            defaultChecked: false,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(_checkmark(tester).checked, isTrue);
+      await tester.pumpWidget(
+        _host(
+          const SeedCheckbox(
+            key: checkboxKey,
+            label: 'Fallback',
+            defaultChecked: false,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(_checkmark(tester).checked, isFalse);
     });
 
     testWidgets('renders large and bold typography variants',

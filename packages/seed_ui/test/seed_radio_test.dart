@@ -10,6 +10,7 @@ Widget _host(
   ThemeData? theme,
   bool disableAnimations = false,
   double? width,
+  double textScale = 1,
 }) {
   return MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -18,7 +19,10 @@ Widget _host(
       builder: (BuildContext context) {
         final MediaQueryData media = MediaQuery.of(context);
         return MediaQuery(
-          data: media.copyWith(disableAnimations: disableAnimations),
+          data: media.copyWith(
+            disableAnimations: disableAnimations,
+            textScaler: TextScaler.linear(textScale),
+          ),
           child: Scaffold(
             body: Center(
               child:
@@ -209,6 +213,63 @@ void main() {
       expect(style.style.height, closeTo(22 / 16, 0.000001));
       expect(style.style.fontWeight, FontWeight.w700);
       expect(style.style.color, SeedColors.light.fgNeutral);
+    });
+
+    testWidgets('scales label top margin with the ambient text scaler',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedRadio(label: 'Scaled'),
+          textScale: 1.5,
+        ),
+      );
+      final Offset rootTopLeft = tester.getTopLeft(find.byType(SeedRadio));
+      final Offset labelTopLeft = tester.getTopLeft(find.text('Scaled'));
+      final double scaledLineHeight =
+          TextScaler.linear(1.5).scale(14) * 19 / 14;
+      expect(
+        labelTopLeft.dy - rootTopLeft.dy,
+        closeTo((32 - scaledLineHeight) / 2, 0.001),
+      );
+      expect(labelTopLeft.dx - rootTopLeft.dx, closeTo(28, 0.001));
+    });
+
+    testWidgets('falls back to defaultChecked when becoming uncontrolled',
+        (WidgetTester tester) async {
+      const ValueKey<String> radioKey = ValueKey<String>('fallback');
+      await tester.pumpWidget(
+        _host(
+          const SeedRadio(
+            key: radioKey,
+            label: 'Fallback',
+            checked: false,
+            defaultChecked: false,
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        _host(
+          const SeedRadio(
+            key: radioKey,
+            label: 'Fallback',
+            checked: true,
+            defaultChecked: false,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(_mark(tester).checked, isTrue);
+      await tester.pumpWidget(
+        _host(
+          const SeedRadio(
+            key: radioKey,
+            label: 'Fallback',
+            defaultChecked: false,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(_mark(tester).checked, isFalse);
     });
 
     testWidgets('rejects both label and child', (WidgetTester tester) async {

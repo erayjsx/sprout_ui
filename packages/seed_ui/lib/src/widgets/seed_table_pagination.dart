@@ -116,6 +116,11 @@ class SeedTablePagination extends StatefulWidget {
     this.pageSizeSemanticLabel = _defaultPageSizeSemanticLabel,
     this.previousPageSemanticLabel = _defaultPreviousSemanticLabel,
     this.nextPageSemanticLabel = _defaultNextSemanticLabel,
+    this.pageSizeSuffix = '씩 보기',
+    this.numberFormatter,
+    this.pageSizeLabelBuilder,
+    this.pageRangeLabelBuilder,
+    this.totalLabelBuilder,
   })  : assert(
           totalItems != null ||
               (hasPreviousPage != null && hasNextPage != null),
@@ -147,6 +152,11 @@ class SeedTablePagination extends StatefulWidget {
   final String pageSizeSemanticLabel;
   final String previousPageSemanticLabel;
   final String nextPageSemanticLabel;
+  final String pageSizeSuffix;
+  final String Function(int value)? numberFormatter;
+  final String Function(int pageSize)? pageSizeLabelBuilder;
+  final String Function(int start, int end)? pageRangeLabelBuilder;
+  final String Function(int totalItems)? totalLabelBuilder;
 
   @override
   State<SeedTablePagination> createState() => _SeedTablePaginationState();
@@ -154,6 +164,7 @@ class SeedTablePagination extends StatefulWidget {
 
 class _SeedTablePaginationState extends State<SeedTablePagination> {
   late SeedTablePaginationValue _internalValue;
+  String? _constraintKey;
 
   bool get _controlled => widget.value != null;
 
@@ -163,6 +174,7 @@ class _SeedTablePaginationState extends State<SeedTablePagination> {
   void initState() {
     super.initState();
     _internalValue = widget.defaultValue;
+    _scheduleConstraintCheck();
   }
 
   @override
@@ -177,6 +189,35 @@ class _SeedTablePaginationState extends State<SeedTablePagination> {
         _internalValue = clamped;
       }
     }
+    _scheduleConstraintCheck();
+  }
+
+  void _scheduleConstraintCheck() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final SeedTablePaginationValue? rawValue = widget.value;
+      if (rawValue == null || rawValue.pageSize <= 0) {
+        _constraintKey = null;
+        return;
+      }
+      final SeedTablePaginationValue clamped = _clampTablePaginationValue(
+        rawValue,
+        widget.totalItems,
+      );
+      if (clamped == rawValue) {
+        _constraintKey = null;
+        return;
+      }
+      final String key =
+          '${rawValue.page}:${rawValue.pageSize}:${widget.totalItems}:${clamped.page}';
+      if (_constraintKey == key) {
+        return;
+      }
+      _constraintKey = key;
+      widget.onValueChange?.call(clamped);
+    });
   }
 
   _ResolvedTablePagination _resolve() {
@@ -243,15 +284,31 @@ class _SeedTablePaginationState extends State<SeedTablePagination> {
     final _ResolvedTablePagination data = _resolve();
     final TextStyle bodyTextStyle =
         SeedTypography.fromScale(4).copyWith(color: colors.fgNeutral);
+    final String Function(int value) formatNumber =
+        widget.numberFormatter ?? _formatNumber;
+    String formatPageSize(int pageSize) {
+      return widget.pageSizeLabelBuilder?.call(pageSize) ??
+          '${formatNumber(pageSize)}개';
+    }
+
+    String formatPageRange(int start, int end) {
+      return widget.pageRangeLabelBuilder?.call(start, end) ??
+          '${formatNumber(start)}-${formatNumber(end)}';
+    }
+
+    String formatTotal(int totalItems) {
+      return widget.totalLabelBuilder?.call(totalItems) ??
+          '/ 총 ${formatNumber(totalItems)}개';
+    }
 
     final Widget pageSizeSelect = _SeedTableSelect(
       value: data.pageSize,
-      valueLabel: '${_formatNumber(data.pageSize)}개',
+      valueLabel: formatPageSize(data.pageSize),
       options: data.pageSizeOptions
           .map(
             (int option) => _SeedSelectOption(
               value: option,
-              label: '${_formatNumber(option)}개',
+              label: formatPageSize(option),
             ),
           )
           .toList(growable: false),
@@ -269,7 +326,7 @@ class _SeedTablePaginationState extends State<SeedTablePagination> {
         pageSizeSelect,
         const SizedBox(width: _tablePaginationGroupGap),
         Text(
-          '씩 보기',
+          widget.pageSizeSuffix,
           style: bodyTextStyle,
           maxLines: 1,
           softWrap: false,
@@ -281,14 +338,12 @@ class _SeedTablePaginationState extends State<SeedTablePagination> {
     if (data.totalKnown && widget.totalItems != null) {
       final Widget pageRangeSelect = _SeedTableSelect(
         value: data.page,
-        valueLabel:
-            '${_formatNumber(data.rangeStart)}-${_formatNumber(data.rangeEnd)}',
+        valueLabel: formatPageRange(data.rangeStart, data.rangeEnd),
         options: data.pageRangeOptions
             .map(
               (_PageRangeOption option) => _SeedSelectOption(
                 value: option.page,
-                label:
-                    '${_formatNumber(option.start)}-${_formatNumber(option.end)}',
+                label: formatPageRange(option.start, option.end),
               ),
             )
             .toList(growable: false),
@@ -303,7 +358,7 @@ class _SeedTablePaginationState extends State<SeedTablePagination> {
         ..add(const SizedBox(width: _tablePaginationGroupGap))
         ..add(
           Text(
-            '/ 총 ${_formatNumber(widget.totalItems!)}개',
+            formatTotal(widget.totalItems!),
             style: bodyTextStyle,
             maxLines: 1,
             softWrap: false,
@@ -312,7 +367,7 @@ class _SeedTablePaginationState extends State<SeedTablePagination> {
     } else {
       rangeChildren.add(
         Text(
-          '${_formatNumber(data.rangeStart)}-${_formatNumber(data.rangeEnd)}',
+          formatPageRange(data.rangeStart, data.rangeEnd),
           style: bodyTextStyle,
           maxLines: 1,
           softWrap: false,
@@ -601,6 +656,15 @@ class _SeedTableSelectState extends State<_SeedTableSelect> {
   final GlobalKey _triggerKey = GlobalKey();
   final FocusNode _focusNode = FocusNode();
   bool _open = false;
+  bool _hovered = false;
+
+  void _setHovered(bool value) {
+    if (_hovered != value) {
+      setState(() {
+        _hovered = value;
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -694,8 +758,9 @@ class _SeedTableSelectState extends State<_SeedTableSelect> {
     final SeedRadii radii = SeedRadii.of(context);
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final bool enabled = widget.enabled;
-    final Color backgroundColor =
-        enabled ? colors.bgTransparent : colors.bgDisabled;
+    final Color backgroundColor = !enabled
+        ? colors.bgDisabled
+        : (_hovered ? colors.bgTransparentPressed : colors.bgTransparent);
     final Color pressedBackgroundColor =
         enabled ? colors.bgTransparentPressed : colors.bgDisabled;
     final Color valueColor = enabled ? colors.fgNeutral : colors.fgDisabled;
@@ -760,7 +825,11 @@ class _SeedTableSelectState extends State<_SeedTableSelect> {
 
     return Semantics(
       value: widget.valueLabel,
-      child: trigger,
+      child: MouseRegion(
+        onEnter: (_) => _setHovered(true),
+        onExit: (_) => _setHovered(false),
+        child: trigger,
+      ),
     );
   }
 }

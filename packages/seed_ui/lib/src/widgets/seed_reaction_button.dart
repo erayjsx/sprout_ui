@@ -65,6 +65,7 @@ class SeedReactionButton extends StatefulWidget {
 
 class _SeedReactionButtonState extends State<SeedReactionButton> {
   late bool _internalPressed;
+  bool _hovered = false;
 
   @override
   void initState() {
@@ -72,9 +73,29 @@ class _SeedReactionButtonState extends State<SeedReactionButton> {
     _internalPressed = widget.defaultPressed;
   }
 
+  @override
+  void didUpdateWidget(covariant SeedReactionButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.disabled) {
+      _hovered = false;
+    }
+  }
+
   bool get _selected => widget.pressed ?? _internalPressed;
 
   bool get _loading => widget.loading || widget.isLoading;
+
+  void _handleHoverChanged(bool hovered) {
+    if (!mounted) {
+      return;
+    }
+    if (widget.disabled || _hovered == hovered) {
+      return;
+    }
+    setState(() {
+      _hovered = hovered;
+    });
+  }
 
   void _toggle() {
     if (widget.disabled) {
@@ -156,13 +177,13 @@ class _SeedReactionButtonState extends State<SeedReactionButton> {
         SizedBox(
           width: _reactionIconSize,
           height: _reactionIconSize,
-          child: Center(
-            child: IconTheme(
-              data: IconThemeData(
-                color: contentColor,
-                size: _reactionIconSize,
-              ),
-              child: widget.prefixIcon!,
+          child: IconTheme(
+            data: IconThemeData(
+              color: contentColor,
+              size: _reactionIconSize,
+            ),
+            child: ClipRect(
+              child: Center(child: widget.prefixIcon!),
             ),
           ),
         ),
@@ -237,23 +258,32 @@ class _SeedReactionButtonState extends State<SeedReactionButton> {
       );
     }
 
-    final Widget surface = SeedPressSurface(
-      onTap: disabled ? null : _toggle,
-      enabled: !disabled,
-      backgroundColor: background,
-      pressedBackgroundColor: colors.bgTransparentPressed,
-      borderRadius: BorderRadius.circular(radii.full),
-      border: border,
-      padding: EdgeInsets.symmetric(
-        horizontal: metrics.paddingX,
-        vertical: metrics.paddingY,
+    final bool hovered = !disabled && !loading && _hovered;
+    final Color surfaceBackground =
+        hovered ? colors.bgTransparentPressed : background;
+    final Color pressedBackgroundColor =
+        loading && !selected ? background : colors.bgTransparentPressed;
+    final Widget surface = MouseRegion(
+      onEnter: disabled ? null : (_) => _handleHoverChanged(true),
+      onExit: disabled ? null : (_) => _handleHoverChanged(false),
+      child: SeedPressSurface(
+        onTap: disabled ? null : _toggle,
+        enabled: !disabled,
+        backgroundColor: surfaceBackground,
+        pressedBackgroundColor: pressedBackgroundColor,
+        borderRadius: BorderRadius.circular(radii.full),
+        border: border,
+        padding: EdgeInsets.symmetric(
+          horizontal: metrics.paddingX,
+          vertical: metrics.paddingY,
+        ),
+        minHeight: metrics.minHeight,
+        isButton: true,
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
+        cursor: disabled ? SystemMouseCursors.forbidden : null,
+        child: content,
       ),
-      minHeight: metrics.minHeight,
-      isButton: true,
-      focusNode: widget.focusNode,
-      autofocus: widget.autofocus,
-      cursor: disabled ? SystemMouseCursors.forbidden : null,
-      child: content,
     );
 
     return Semantics(

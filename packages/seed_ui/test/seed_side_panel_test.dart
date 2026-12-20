@@ -606,6 +606,54 @@ void main() {
       );
     });
 
+    testWidgets('embedded persistent close does not pop the enclosing route',
+        (WidgetTester tester) async {
+      _setSurface(tester, const Size(1440, 900));
+      int closeCalls = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: SeedTheme.light(),
+          home: Builder(
+            builder: (BuildContext context) {
+              return Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: SeedButton(
+                    label: 'Open embedded',
+                    variant: SeedButtonVariant.neutralSolid,
+                    onPressed: () {
+                      Navigator.of(context).push<void>(
+                        MaterialPageRoute<void>(
+                          builder: (BuildContext routeContext) {
+                            return Scaffold(
+                              body: SeedSidePanel(
+                                title: 'Embedded panel',
+                                type: SeedSidePanelType.persistent,
+                                body: const Text('Embedded body'),
+                                onClose: () => closeCalls++,
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open embedded'));
+      await tester.pumpAndSettle();
+      expect(find.text('Embedded panel'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(closeCalls, 1);
+      expect(find.text('Embedded panel'), findsOneWidget);
+      expect(find.text('Open embedded'), findsNothing);
+    });
+
     testWidgets('validates mutually exclusive content and footer arguments',
         (WidgetTester tester) async {
       expect(
@@ -813,6 +861,46 @@ void main() {
       expect(find.text('Route panel'), findsOneWidget);
       await tester.pumpAndSettle();
       expect(find.text('Route panel'), findsOneWidget);
+    });
+
+    testWidgets('forwards custom barrier color to the route panel',
+        (WidgetTester tester) async {
+      _setSurface(tester, const Size(1440, 900));
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: SeedTheme.light(),
+          home: Builder(
+            builder: (BuildContext context) {
+              return Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: SeedButton(
+                    label: 'Open tinted',
+                    variant: SeedButtonVariant.neutralSolid,
+                    onPressed: () {
+                      showSeedSidePanel<void>(
+                        context: context,
+                        title: 'Tinted panel',
+                        body: const Text('Tinted body'),
+                        barrierColor: const Color(0xFF102030),
+                      );
+                    },
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open tinted'));
+      await tester.pumpAndSettle();
+      expect(
+        find.byWidgetPredicate(
+          (Widget widget) =>
+              widget is ColoredBox && widget.color == const Color(0xFF102030),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('validates direct content arguments',

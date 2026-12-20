@@ -1,3 +1,6 @@
+import 'dart:ui' show SemanticsInputType;
+
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
@@ -100,6 +103,8 @@ void main() {
       expect(field.readOnly, isFalse);
       expect(_semanticsWithLabel(tester, '\uAC80\uC0C9').properties.label,
           '\uAC80\uC0C9');
+      expect(_semanticsWithLabel(tester, '\uAC80\uC0C9').properties.inputType,
+          SemanticsInputType.search);
     });
 
     testWidgets('shows clear button for input and preserves focus on clear',
@@ -421,7 +426,59 @@ void main() {
       await tester.pump();
       await tester.tapAt(const Offset(700, 500));
       await tester.pump();
+      expect(focusNode.hasFocus, isFalse);
+    });
+
+    testWidgets('keyboard clear moves focus to the input',
+        (WidgetTester tester) async {
+      final TextEditingController controller =
+          TextEditingController(text: 'abc');
+      final FocusNode focusNode = FocusNode();
+      addTearDown(controller.dispose);
+      addTearDown(focusNode.dispose);
+      int clears = 0;
+      await tester.pumpWidget(
+        _host(
+          SeedSearchBar(
+            controller: controller,
+            focusNode: focusNode,
+            onClear: () => clears++,
+          ),
+        ),
+      );
+      await tester.pump();
+      final SeedPressSurface clearSurface =
+          tester.widget<SeedPressSurface>(find.byKey(_clearKey));
+      clearSurface.focusNode!.requestFocus();
+      await tester.pump();
+      expect(clearSurface.focusNode!.hasFocus, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expect(clears, 1);
+      expect(controller.text, '');
       expect(focusNode.hasFocus, isTrue);
+    });
+
+    testWidgets('pointer clear does not focus an unfocused input',
+        (WidgetTester tester) async {
+      final TextEditingController controller =
+          TextEditingController(text: 'abc');
+      final FocusNode focusNode = FocusNode();
+      addTearDown(controller.dispose);
+      addTearDown(focusNode.dispose);
+      await tester.pumpWidget(
+        _host(
+          SeedSearchBar(
+            controller: controller,
+            focusNode: focusNode,
+          ),
+        ),
+      );
+      expect(focusNode.hasFocus, isFalse);
+      await tester.tap(find.byKey(_clearKey));
+      await tester.pump();
+      expect(controller.text, '');
+      expect(focusNode.hasFocus, isFalse);
     });
 
     testWidgets('uses dark theme tokens across bar and input parts',

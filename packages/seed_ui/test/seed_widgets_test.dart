@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
@@ -237,6 +239,34 @@ void main() {
       expect(_surfaceScale(tester), closeTo(1, 0.0001));
     });
 
+    testWidgets('uses pressed background on mouse hover without scaling',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedPressSurface(
+            onTap: () {},
+            backgroundColor: SeedColors.light.bgLayer,
+            pressedBackgroundColor: SeedColors.light.bgLayerDefaultPressed,
+            child: const SizedBox(width: 120, height: 48),
+          ),
+        ),
+      );
+      final TestGesture mouse =
+          await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byType(SeedPressSurface)));
+      await tester.pumpAndSettle();
+      expect(
+        _surfaceTargetColor(tester),
+        SeedColors.light.bgLayerDefaultPressed,
+      );
+      expect(_surfaceScale(tester), closeTo(1, 0.0001));
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+      expect(_surfaceTargetColor(tester), SeedColors.light.bgLayer);
+    });
+
     testWidgets('supports explicit pressed scale override',
         (WidgetTester tester) async {
       await tester.pumpWidget(
@@ -326,6 +356,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(focusNode.hasFocus, isFalse);
       expect(_focusRingPaints(tester), isEmpty);
+    });
+  });
+
+  group('SeedButton hover', () {
+    testWidgets('uses pressed background on hover and restores on exit',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedButton(
+            label: 'Hover',
+            variant: SeedButtonVariant.brandSolid,
+            onPressed: () {},
+          ),
+        ),
+      );
+      final TestGesture mouse =
+          await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.text('Hover')));
+      await tester.pumpAndSettle();
+      expect(
+        _surfaceTargetColor(tester),
+        SeedColors.light.bgBrandSolidPressed,
+      );
+      expect(_surfaceScale(tester), closeTo(1, 0.0001));
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+      expect(_surfaceTargetColor(tester), SeedColors.light.bgBrandSolid);
     });
   });
 
@@ -1052,6 +1111,47 @@ void main() {
       expect(sheet, isNotNull);
       expect(
           tester.getSize(find.byWidget(sheet!)).height, lessThanOrEqualTo(100));
+    });
+
+    testWidgets('scrolls long body while keeping header and footer fixed',
+        (WidgetTester tester) async {
+      late BuildContext captured;
+      await tester.pumpWidget(
+        _host(
+          Builder(
+            builder: (BuildContext context) {
+              captured = context;
+              return const SizedBox.expand();
+            },
+          ),
+        ),
+      );
+      showSeedBottomSheet<void>(
+        context: captured,
+        title: 'Long sheet',
+        description: 'Scrollable body',
+        body: Column(
+          children: List<Widget>.generate(
+            40,
+            (int index) => Text('Row ${index + 1}'),
+          ),
+        ),
+        footer: const Text('Sheet footer'),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Long sheet'), findsOneWidget);
+      final Finder scrollView = find.byType(SingleChildScrollView);
+      expect(scrollView, findsOneWidget);
+      final double headerBefore = tester.getTopLeft(find.text('Long sheet')).dy;
+      final double footerBefore =
+          tester.getTopLeft(find.text('Sheet footer')).dy;
+      final double firstRowBefore = tester.getTopLeft(find.text('Row 1')).dy;
+      await tester.drag(scrollView, const Offset(0, -200));
+      await tester.pump();
+      expect(tester.getTopLeft(find.text('Long sheet')).dy, headerBefore);
+      expect(tester.getTopLeft(find.text('Sheet footer')).dy, footerBefore);
+      expect(
+          tester.getTopLeft(find.text('Row 1')).dy, lessThan(firstRowBefore));
     });
   });
 }

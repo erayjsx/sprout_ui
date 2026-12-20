@@ -367,6 +367,31 @@ void main() {
       expect(tappedUrls.last, 'figma.design/action-button');
     });
 
+    testWidgets('exposes tap actions on link semantics',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedProgressBoard(
+            components: const <SeedProgressBoardComponent>[_singleComponent],
+            onUrlTap: (_) {},
+          ),
+        ),
+      );
+      final List<Semantics> semantics =
+          tester.widgetList<Semantics>(find.byType(Semantics)).toList();
+      final Semantics nameLink = semantics.firstWhere(
+        (Semantics item) =>
+            item.properties.link == true &&
+            item.properties.label == 'Action Button',
+      );
+      expect(nameLink.properties.onTap, isNotNull);
+      final Semantics statusLink = semantics.firstWhere(
+        (Semantics item) =>
+            item.properties.link == true && item.properties.label == 'Done',
+      );
+      expect(statusLink.properties.onTap, isNotNull);
+    });
+
     testWidgets('shows note tooltip and note semantics',
         (WidgetTester tester) async {
       await tester.pumpWidget(
@@ -400,6 +425,24 @@ void main() {
         expect(icon.size, 16);
         expect(icon.color, SeedColors.light.fgNeutralMuted);
       }
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse
+          .moveTo(tester.getCenter(find.byIcon(Icons.info_outline).first));
+      await tester.pump();
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.info_outline).first).color,
+        SeedColors.light.fgNeutral,
+      );
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.info_outline).first).color,
+        SeedColors.light.fgNeutralMuted,
+      );
     });
 
     testWidgets('scrolls platform columns while first column stays sticky',

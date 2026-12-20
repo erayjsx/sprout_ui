@@ -72,7 +72,7 @@ double _surfaceScale(WidgetTester tester, {int index = 0}) {
           of: find.byType(SeedPressSurface).at(index),
           matching: find.byType(Transform),
         )
-        .first,
+        .last,
   );
   return transform.transform.storage[0];
 }
@@ -507,6 +507,15 @@ void main() {
       expect(_surfaceColor(tester), colors.bgTransparentPressed);
       expect(
           _surfaceScale(tester), closeTo(SeedMotion.scaleForSize(size), 0.001));
+      final Transform outerTransform = tester.widget<Transform>(
+        find
+            .descendant(
+              of: find.byType(SeedPressSurface),
+              matching: find.byType(Transform),
+            )
+            .first,
+      );
+      expect(outerTransform.transform.storage[0], closeTo(1, 0.0001));
       expect(
         tester
             .widget<SeedSelectBoxCheckmark>(find.byType(SeedSelectBoxCheckmark))
@@ -1345,6 +1354,19 @@ void main() {
         ),
       );
       expect(_itemSemantics(tester).properties.label, 'Description only');
+
+      await tester.pumpWidget(
+        _host(
+          const SeedSelectBox(
+            title: 'Apple',
+            description: 'Fresh fruit',
+          ),
+          width: 320,
+        ),
+      );
+      final Semantics semantics = _itemSemantics(tester);
+      expect(semantics.properties.label, 'Apple');
+      expect(semantics.properties.hint, 'Fresh fruit');
     });
   });
 

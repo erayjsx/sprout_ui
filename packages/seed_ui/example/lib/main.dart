@@ -919,6 +919,7 @@ class _SectionCard extends StatelessWidget {
     final SeedColors colors = context.seedColors;
     final SeedTypography typography = context.seedTypography;
     return SeedCard(
+      margin: const EdgeInsets.only(bottom: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

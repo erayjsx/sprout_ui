@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsValidationResult;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
@@ -311,6 +313,11 @@ void main() {
               semantics.properties.label == 'Email field');
       expect(fieldSemantics.properties.enabled, isFalse);
       expect(fieldSemantics.properties.readOnly, isTrue);
+      expect(fieldSemantics.properties.isRequired, isTrue);
+      expect(
+        fieldSemantics.properties.validationResult,
+        SemanticsValidationResult.invalid,
+      );
       expect(fieldSemantics.properties.label, 'Email field');
       final Semantics labelSemantics = tester
           .widgetList<Semantics>(find.byType(Semantics))

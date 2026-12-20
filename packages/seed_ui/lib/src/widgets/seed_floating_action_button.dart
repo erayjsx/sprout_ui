@@ -17,6 +17,7 @@ const double _extendedPaddingX = 18;
 const double _extendedPaddingY = 12;
 const double _extendedHeight = 48;
 const double _extendedIconSize = 16;
+const double _maxExtendedWidth = 999;
 const double _collapsedSize = 56;
 const double _collapsedIconSize = 24;
 const double _legacyFabSize = 44;
@@ -29,7 +30,7 @@ const double _mediumPaddingY = 12;
 const double _mediumMinHeight = 48;
 const double _extendedFabIconSize = 16;
 
-class SeedFloatingActionButton extends StatelessWidget {
+class SeedFloatingActionButton extends StatefulWidget {
   const SeedFloatingActionButton({
     super.key,
     required this.icon,
@@ -52,28 +53,47 @@ class SeedFloatingActionButton extends StatelessWidget {
   final bool autofocus;
 
   @override
+  State<SeedFloatingActionButton> createState() =>
+      _SeedFloatingActionButtonState();
+}
+
+class _SeedFloatingActionButtonState extends State<SeedFloatingActionButton> {
+  bool _hovered = false;
+
+  void _setHovered(bool value) {
+    if (_hovered != value) {
+      setState(() {
+        _hovered = value;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final SeedColors colors = SeedColors.of(context);
     final SeedRadii radii = SeedRadii.of(context);
     final SeedTypography typography = SeedTypography.of(context);
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
     final Brightness brightness = Theme.of(context).brightness;
-    final bool disabled = !enabled || onPressed == null;
+    final bool disabled = !widget.enabled || widget.onPressed == null;
     final Color contentColor = colors.fgOnBrandSolid;
     final BorderRadius borderRadius = BorderRadius.circular(radii.full);
     final TextStyle labelStyle = typography.title.copyWith(color: contentColor);
     final TextPainter labelPainter = TextPainter(
-      text: TextSpan(text: label, style: labelStyle),
+      text: TextSpan(text: widget.label, style: labelStyle),
       maxLines: 1,
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
     final double labelWidth = labelPainter.width;
     labelPainter.dispose();
+    final Color resolvedBackground = !disabled && _hovered
+        ? colors.bgBrandSolidPressed
+        : colors.bgBrandSolid;
 
     Widget buildLabel({required bool excludeSemantics}) {
       final Widget text = Text(
-        label,
+        widget.label,
         style: labelStyle,
         maxLines: 1,
         softWrap: false,
@@ -83,97 +103,108 @@ class SeedFloatingActionButton extends StatelessWidget {
       return excludeSemantics ? ExcludeSemantics(child: text) : text;
     }
 
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final double naturalExtendedWidth = _collapsedSize + labelWidth;
-        final double maxAvailableWidth = constraints.hasBoundedWidth
-            ? constraints.maxWidth
-            : naturalExtendedWidth;
-        final double extendedWidth =
-            math.min(naturalExtendedWidth, maxAvailableWidth);
-        final double targetLabelWidth =
-            math.max(0, extendedWidth - _collapsedSize);
-        final Widget animated = TweenAnimationBuilder<double>(
-          tween: Tween<double>(end: extended ? 1 : 0),
-          duration: reduceMotion ? Duration.zero : SeedMotion.d4,
-          curve: SeedMotion.easing,
-          builder: (BuildContext context, double t, Widget? child) {
-            final double width = _lerpDouble(_collapsedSize, extendedWidth, t);
-            final double height =
-                _lerpDouble(_collapsedSize, _extendedHeight, t);
-            final double horizontalPadding = _extendedPaddingX * t;
-            final double verticalPadding = _extendedPaddingY * t;
-            final double iconSize =
-                _lerpDouble(_collapsedIconSize, _extendedIconSize, t);
-            final double currentGap = _gap * t;
-            final double labelSlotWidth = targetLabelWidth * t;
-            return SizedBox(
-              width: width,
-              height: height,
-              child: SeedPressSurface(
-                onTap: disabled ? null : onPressed,
-                enabled: !disabled,
-                backgroundColor: colors.bgBrandSolid,
-                pressedBackgroundColor: colors.bgBrandSolidPressed,
-                borderRadius: borderRadius,
-                padding: EdgeInsets.symmetric(
-                  horizontal: horizontalPadding,
-                  vertical: verticalPadding,
-                ),
-                minWidth: extended ? null : _collapsedSize,
-                minHeight: extended ? _extendedHeight : _collapsedSize,
-                semanticLabel: semanticLabel ?? (extended ? null : label),
-                isButton: true,
-                focusNode: focusNode,
-                autofocus: autofocus,
-                cursor: disabled ? SystemMouseCursors.forbidden : null,
-                child: OverflowBox(
-                  alignment: Alignment.center,
-                  maxWidth: double.infinity,
-                  maxHeight: double.infinity,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: <Widget>[
-                      SizedBox(
-                        width: iconSize,
-                        height: iconSize,
-                        child: Center(
-                          child: IconTheme(
-                            data: IconThemeData(
-                              color: contentColor,
-                              size: iconSize,
+    return MouseRegion(
+      onEnter: (_) => _setHovered(true),
+      onExit: (_) => _setHovered(false),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints constraints) {
+          final double naturalExtendedWidth = math.min(
+            _maxExtendedWidth,
+            _collapsedSize + labelWidth,
+          );
+          final double maxAvailableWidth = constraints.hasBoundedWidth
+              ? constraints.maxWidth
+              : naturalExtendedWidth;
+          final double extendedWidth =
+              math.min(naturalExtendedWidth, maxAvailableWidth);
+          final double targetLabelWidth =
+              math.max(0, extendedWidth - _collapsedSize);
+          final Widget animated = TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: widget.extended ? 1 : 0),
+            duration: reduceMotion ? Duration.zero : SeedMotion.d4,
+            curve: SeedMotion.easing,
+            builder: (BuildContext context, double t, Widget? child) {
+              final double width =
+                  _lerpDouble(_collapsedSize, extendedWidth, t);
+              final double height =
+                  _lerpDouble(_collapsedSize, _extendedHeight, t);
+              final double horizontalPadding = _extendedPaddingX * t;
+              final double verticalPadding = _extendedPaddingY * t;
+              final double iconSize =
+                  _lerpDouble(_collapsedIconSize, _extendedIconSize, t);
+              final double currentGap = _gap * t;
+              final double labelSlotWidth = targetLabelWidth * t;
+              return SizedBox(
+                width: width,
+                height: height,
+                child: SeedPressSurface(
+                  onTap: disabled ? null : widget.onPressed,
+                  enabled: !disabled,
+                  backgroundColor: resolvedBackground,
+                  pressedBackgroundColor: colors.bgBrandSolidPressed,
+                  borderRadius: borderRadius,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: horizontalPadding,
+                    vertical: verticalPadding,
+                  ),
+                  minWidth: widget.extended ? null : _collapsedSize,
+                  minHeight: widget.extended ? _extendedHeight : _collapsedSize,
+                  semanticLabel: widget.semanticLabel ??
+                      (widget.extended ? null : widget.label),
+                  isButton: true,
+                  focusNode: widget.focusNode,
+                  autofocus: widget.autofocus,
+                  cursor: disabled ? SystemMouseCursors.forbidden : null,
+                  child: OverflowBox(
+                    alignment: Alignment.center,
+                    maxWidth: double.infinity,
+                    maxHeight: double.infinity,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: <Widget>[
+                        SizedBox(
+                          width: iconSize,
+                          height: iconSize,
+                          child: Center(
+                            child: IconTheme(
+                              data: IconThemeData(
+                                color: contentColor,
+                                size: iconSize,
+                              ),
+                              child: widget.icon,
                             ),
-                            child: icon,
                           ),
                         ),
-                      ),
-                      SizedBox(width: currentGap),
-                      SizedBox(
-                        width: labelSlotWidth,
-                        child: Opacity(
-                          opacity: t,
-                          child: ClipRect(
-                            child: buildLabel(excludeSemantics: !extended),
+                        SizedBox(width: currentGap),
+                        SizedBox(
+                          width: labelSlotWidth,
+                          child: Opacity(
+                            opacity: t,
+                            child: ClipRect(
+                              child: buildLabel(
+                                excludeSemantics: !widget.extended,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
-        );
-        return DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: borderRadius,
-            boxShadow: _resolveS3Shadow(brightness),
-          ),
-          child: animated,
-        );
-      },
+              );
+            },
+          );
+          return DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: borderRadius,
+              boxShadow: _resolveS3Shadow(brightness),
+            ),
+            child: animated,
+          );
+        },
+      ),
     );
   }
 }

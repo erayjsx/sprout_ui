@@ -15,6 +15,10 @@ enum SeedRadioWeight { regular, bold }
 
 enum SeedRadioTone { brand, neutral }
 
+class _SeedRadioActivateIntent extends Intent {
+  const _SeedRadioActivateIntent();
+}
+
 const double _dimensionX0_5 = 2;
 const double _dimensionX1 = 4;
 const double _dimensionX2 = 8;
@@ -62,9 +66,6 @@ class _SeedRadioGroupState extends State<SeedRadioGroup> {
   @override
   void didUpdateWidget(covariant SeedRadioGroup oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.value != widget.value && widget.value != null) {
-      _uncontrolledValue = widget.value!;
-    }
   }
 
   String? get _resolvedValue => widget.value ?? _uncontrolledValue;
@@ -211,9 +212,6 @@ class _SeedRadioState extends State<SeedRadio> {
   @override
   void didUpdateWidget(covariant SeedRadio oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.checked != oldWidget.checked && widget.checked != null) {
-      _internalChecked = widget.checked!;
-    }
     if (widget.disabled && !oldWidget.disabled) {
       _pressed = false;
       _hovered = false;
@@ -317,6 +315,12 @@ class _SeedRadioState extends State<SeedRadio> {
       labelWidget = DefaultTextStyle(style: labelStyle, child: widget.child!);
     }
 
+    final double scaledLabelLineHeight =
+        MediaQuery.textScalerOf(context).scale(metrics.labelFontSize) *
+            metrics.labelLineHeight /
+            metrics.labelFontSize;
+    final double labelMarginTop =
+        (metrics.minHeight - scaledLabelLineHeight) / 2;
     final Widget mark = Padding(
       padding: EdgeInsets.only(top: metrics.markMarginTop),
       child: SeedRadiomark(
@@ -341,9 +345,22 @@ class _SeedRadioState extends State<SeedRadio> {
             SizedBox(width: metrics.gap),
             Flexible(
               fit: FlexFit.loose,
-              child: Padding(
-                padding: EdgeInsets.only(top: metrics.labelMarginTop),
-                child: labelWidget,
+              child: Builder(
+                builder: (BuildContext context) {
+                  Widget labelBox = Padding(
+                    padding: EdgeInsets.only(
+                      top: labelMarginTop < 0 ? 0 : labelMarginTop,
+                    ),
+                    child: labelWidget,
+                  );
+                  if (labelMarginTop < 0) {
+                    labelBox = Transform.translate(
+                      offset: Offset(0, labelMarginTop),
+                      child: labelBox,
+                    );
+                  }
+                  return labelBox;
+                },
               ),
             ),
           ],
@@ -375,15 +392,15 @@ class _SeedRadioState extends State<SeedRadio> {
       onShowFocusHighlight: _setFocusVisible,
       shortcuts: const <ShortcutActivator, Intent>{
         SingleActivator(LogicalKeyboardKey.space, includeRepeats: false):
-            ActivateIntent(),
+            _SeedRadioActivateIntent(),
         SingleActivator(LogicalKeyboardKey.enter, includeRepeats: false):
-            ActivateIntent(),
+            _SeedRadioActivateIntent(),
         SingleActivator(LogicalKeyboardKey.numpadEnter, includeRepeats: false):
-            ActivateIntent(),
+            _SeedRadioActivateIntent(),
       },
       actions: <Type, Action<Intent>>{
-        ActivateIntent: CallbackAction<ActivateIntent>(
-          onInvoke: (ActivateIntent intent) {
+        _SeedRadioActivateIntent: CallbackAction<_SeedRadioActivateIntent>(
+          onInvoke: (_SeedRadioActivateIntent intent) {
             _handleSelect();
             return null;
           },
@@ -408,6 +425,7 @@ class _SeedRadioState extends State<SeedRadio> {
       focusable: interactive,
       focused: _focused,
       label: widget.semanticLabel,
+      excludeSemantics: widget.semanticLabel != null,
       hint: widget.semanticHint,
       onTap: interactive ? _handleSelect : null,
       child: hoverable,
@@ -581,7 +599,6 @@ class _SeedRadioMetrics {
     required this.gap,
     required this.labelFontSize,
     required this.labelLineHeight,
-    required this.labelMarginTop,
     required this.markMarginTop,
   });
 
@@ -592,7 +609,6 @@ class _SeedRadioMetrics {
   final double gap;
   final double labelFontSize;
   final double labelLineHeight;
-  final double labelMarginTop;
   final double markMarginTop;
 
   static _SeedRadioMetrics of(SeedRadioSize size) {
@@ -606,7 +622,6 @@ class _SeedRadioMetrics {
           gap: _dimensionX2,
           labelFontSize: 14,
           labelLineHeight: 19,
-          labelMarginTop: 6.5,
           markMarginTop: 6,
         );
       case SeedRadioSize.large:
@@ -618,7 +633,6 @@ class _SeedRadioMetrics {
           gap: _dimensionX2,
           labelFontSize: 16,
           labelLineHeight: 22,
-          labelMarginTop: 7,
           markMarginTop: 6,
         );
     }

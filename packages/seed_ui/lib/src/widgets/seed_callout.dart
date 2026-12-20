@@ -421,6 +421,7 @@ class _SeedCalloutMagicSurface extends StatefulWidget {
 
 class _SeedCalloutMagicSurfaceState extends State<_SeedCalloutMagicSurface> {
   bool _pressed = false;
+  bool _hovered = false;
 
   void _handlePressStateChanged(bool pressed) {
     if (_pressed != pressed) {
@@ -430,33 +431,46 @@ class _SeedCalloutMagicSurfaceState extends State<_SeedCalloutMagicSurface> {
     }
   }
 
+  void _setHovered(bool value) {
+    if (_hovered != value) {
+      setState(() {
+        _hovered = value;
+      });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final bool dark = Theme.of(context).brightness == Brightness.dark;
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
-    return SeedPressSurface(
-      onTap: widget.onTap,
-      backgroundColor: null,
-      pressedBackgroundColor: null,
-      borderRadius: widget.borderRadius,
-      minHeight: widget.minHeight,
-      padding: EdgeInsets.zero,
-      semanticLabel: widget.semanticLabel,
-      isButton: true,
-      focusNode: widget.focusNode,
-      autofocus: widget.autofocus,
-      cursor: SystemMouseCursors.click,
-      onPressStateChanged: _handlePressStateChanged,
-      child: AnimatedContainer(
-        duration: reduceMotion ? Duration.zero : SeedMotion.colorTransition,
-        curve: SeedMotion.easing,
-        constraints: BoxConstraints(minHeight: widget.minHeight),
-        padding: widget.padding,
-        decoration: BoxDecoration(
-          gradient: _magicGradient(dark: dark, pressed: _pressed),
-          borderRadius: widget.borderRadius,
+    final bool highlighted = _pressed || _hovered;
+    return MouseRegion(
+      onEnter: (_) => _setHovered(true),
+      onExit: (_) => _setHovered(false),
+      child: SeedPressSurface(
+        onTap: widget.onTap,
+        backgroundColor: null,
+        pressedBackgroundColor: null,
+        borderRadius: widget.borderRadius,
+        minHeight: widget.minHeight,
+        padding: EdgeInsets.zero,
+        semanticLabel: widget.semanticLabel,
+        isButton: true,
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
+        cursor: SystemMouseCursors.click,
+        onPressStateChanged: _handlePressStateChanged,
+        child: AnimatedContainer(
+          duration: reduceMotion ? Duration.zero : SeedMotion.colorTransition,
+          curve: SeedMotion.easing,
+          constraints: BoxConstraints(minHeight: widget.minHeight),
+          padding: widget.padding,
+          decoration: BoxDecoration(
+            gradient: _magicGradient(dark: dark, pressed: highlighted),
+            borderRadius: widget.borderRadius,
+          ),
+          child: widget.child,
         ),
-        child: widget.child,
       ),
     );
   }
@@ -555,17 +569,18 @@ class _SeedCalloutFocusRingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final double inset = _offset + _strokeWidth / 2;
     final Rect rect = Rect.fromLTRB(
-      -_offset,
-      -_offset,
-      size.width + _offset,
-      size.height + _offset,
+      -inset,
+      -inset,
+      size.width + inset,
+      size.height + inset,
     );
     final BorderRadius ringRadius = BorderRadius.only(
-      topLeft: Radius.circular(borderRadius.topLeft.x + _offset),
-      topRight: Radius.circular(borderRadius.topRight.x + _offset),
-      bottomLeft: Radius.circular(borderRadius.bottomLeft.x + _offset),
-      bottomRight: Radius.circular(borderRadius.bottomRight.x + _offset),
+      topLeft: Radius.circular(borderRadius.topLeft.x + inset),
+      topRight: Radius.circular(borderRadius.topRight.x + inset),
+      bottomLeft: Radius.circular(borderRadius.bottomLeft.x + inset),
+      bottomRight: Radius.circular(borderRadius.bottomRight.x + inset),
     );
     final Paint paint = Paint()
       ..color = color

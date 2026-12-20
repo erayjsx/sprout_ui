@@ -28,6 +28,7 @@ class SeedPressSurface extends StatefulWidget {
     this.clipBehavior = Clip.none,
     this.cursor,
     this.onPressStateChanged,
+    this.focusRingInside = false,
   });
 
   final Widget child;
@@ -50,6 +51,7 @@ class SeedPressSurface extends StatefulWidget {
   final Clip clipBehavior;
   final MouseCursor? cursor;
   final ValueChanged<bool>? onPressStateChanged;
+  final bool focusRingInside;
 
   @override
   State<SeedPressSurface> createState() => _SeedPressSurfaceState();
@@ -57,6 +59,7 @@ class SeedPressSurface extends StatefulWidget {
 
 class _SeedPressSurfaceState extends State<SeedPressSurface> {
   bool _pressed = false;
+  bool _hovered = false;
   bool _focused = false;
   double _targetScale = 1;
   int? _activePointer;
@@ -72,6 +75,18 @@ class _SeedPressSurfaceState extends State<SeedPressSurface> {
       _targetScale = 1;
       _activePointer = null;
     }
+    if (!_interactive && _hovered) {
+      _hovered = false;
+    }
+  }
+
+  void _setHovered(bool value) {
+    if (!_interactive || _hovered == value) {
+      return;
+    }
+    setState(() {
+      _hovered = value;
+    });
   }
 
   void _startPress() {
@@ -150,8 +165,9 @@ class _SeedPressSurfaceState extends State<SeedPressSurface> {
   Widget build(BuildContext context) {
     final bool interactive = _interactive;
     final bool pressed = interactive && _pressed;
+    final bool engaged = pressed || (interactive && _hovered);
     final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final Color? background = pressed
+    final Color? background = engaged
         ? (widget.pressedBackgroundColor ?? widget.backgroundColor)
         : widget.backgroundColor;
     final bool needsDecoration =
@@ -174,42 +190,46 @@ class _SeedPressSurfaceState extends State<SeedPressSurface> {
         minHeight: widget.minHeight ?? 0,
       ),
       decoration: decoration,
-      child: Listener(
-        behavior: HitTestBehavior.opaque,
-        onPointerDown: _handlePointerDown,
-        onPointerUp: _handlePointerUp,
-        onPointerCancel: _handlePointerCancel,
-        child: Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            focusNode: widget.focusNode,
-            autofocus: widget.autofocus,
-            onTap: interactive ? _handleTap : null,
-            onLongPress: interactive && widget.onLongPress != null
-                ? _handleLongPress
-                : null,
-            onTapUp: interactive ? (_) => _release() : null,
-            onTapCancel: interactive ? _release : null,
-            onFocusChange: (bool focused) {
-              if (_focused != focused) {
-                setState(() => _focused = focused);
-              }
-            },
-            splashFactory: NoSplash.splashFactory,
-            splashColor: Colors.transparent,
-            highlightColor: Colors.transparent,
-            hoverColor: Colors.transparent,
-            focusColor: Colors.transparent,
-            overlayColor:
-                const WidgetStatePropertyAll<Color>(Colors.transparent),
-            mouseCursor: widget.cursor ??
-                (interactive
-                    ? SystemMouseCursors.click
-                    : SystemMouseCursors.basic),
-            borderRadius: widget.borderRadius,
-            child: Padding(
-              padding: widget.padding ?? EdgeInsets.zero,
-              child: widget.child,
+      child: MouseRegion(
+        onEnter: interactive ? (_) => _setHovered(true) : null,
+        onExit: interactive ? (_) => _setHovered(false) : null,
+        child: Listener(
+          behavior: HitTestBehavior.opaque,
+          onPointerDown: _handlePointerDown,
+          onPointerUp: _handlePointerUp,
+          onPointerCancel: _handlePointerCancel,
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              focusNode: widget.focusNode,
+              autofocus: widget.autofocus,
+              onTap: interactive ? _handleTap : null,
+              onLongPress: interactive && widget.onLongPress != null
+                  ? _handleLongPress
+                  : null,
+              onTapUp: interactive ? (_) => _release() : null,
+              onTapCancel: interactive ? _release : null,
+              onFocusChange: (bool focused) {
+                if (_focused != focused) {
+                  setState(() => _focused = focused);
+                }
+              },
+              splashFactory: NoSplash.splashFactory,
+              splashColor: Colors.transparent,
+              highlightColor: Colors.transparent,
+              hoverColor: Colors.transparent,
+              focusColor: Colors.transparent,
+              overlayColor:
+                  const WidgetStatePropertyAll<Color>(Colors.transparent),
+              mouseCursor: widget.cursor ??
+                  (interactive
+                      ? SystemMouseCursors.click
+                      : SystemMouseCursors.basic),
+              borderRadius: widget.borderRadius,
+              child: Padding(
+                padding: widget.padding ?? EdgeInsets.zero,
+                child: widget.child,
+              ),
             ),
           ),
         ),
@@ -231,6 +251,7 @@ class _SeedPressSurfaceState extends State<SeedPressSurface> {
           ? _SeedFocusRingPainter(
               color: SeedColors.of(context).strokeFocusRing,
               borderRadius: widget.borderRadius,
+              inside: widget.focusRingInside,
             )
           : null,
       child: borderedSurface,
@@ -259,28 +280,45 @@ class _SeedFocusRingPainter extends CustomPainter {
   const _SeedFocusRingPainter({
     required this.color,
     this.borderRadius,
+    this.inside = false,
   });
 
   final Color color;
   final BorderRadius? borderRadius;
+  final bool inside;
 
   static const double strokeWidth = 2;
   static const double offset = 2;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final Rect rect = Rect.fromLTRB(
-      -offset,
-      -offset,
-      size.width + offset,
-      size.height + offset,
-    );
+    final double inset = inside ? strokeWidth / 2 : offset + strokeWidth / 2;
+    final Rect rect = inside
+        ? Rect.fromLTWH(
+            inset,
+            inset,
+            size.width - inset * 2,
+            size.height - inset * 2,
+          )
+        : Rect.fromLTRB(
+            -inset,
+            -inset,
+            size.width + inset,
+            size.height + inset,
+          );
     final BorderRadius base = borderRadius ?? BorderRadius.zero;
+    Radius adjust(Radius radius) {
+      final double next = inside
+          ? (radius.x - inset).clamp(0, double.infinity)
+          : radius.x + inset;
+      return Radius.circular(next);
+    }
+
     final BorderRadius ringRadius = BorderRadius.only(
-      topLeft: Radius.circular(base.topLeft.x + offset),
-      topRight: Radius.circular(base.topRight.x + offset),
-      bottomLeft: Radius.circular(base.bottomLeft.x + offset),
-      bottomRight: Radius.circular(base.bottomRight.x + offset),
+      topLeft: adjust(base.topLeft),
+      topRight: adjust(base.topRight),
+      bottomLeft: adjust(base.bottomLeft),
+      bottomRight: adjust(base.bottomRight),
     );
     final Paint paint = Paint()
       ..color = color
@@ -292,6 +330,7 @@ class _SeedFocusRingPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SeedFocusRingPainter oldDelegate) {
     return oldDelegate.color != color ||
-        oldDelegate.borderRadius != borderRadius;
+        oldDelegate.borderRadius != borderRadius ||
+        oldDelegate.inside != inside;
   }
 }

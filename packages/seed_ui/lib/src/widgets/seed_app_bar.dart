@@ -306,6 +306,7 @@ class SeedAppBarIconButton extends StatelessWidget {
       padding: EdgeInsets.zero,
       semanticLabel: semanticLabel,
       isButton: true,
+      focusRingInside: true,
       focusNode: focusNode,
       autofocus: autofocus,
       child: SizedBox(
@@ -374,6 +375,7 @@ class SeedAppBarTextButton extends StatelessWidget {
       minHeight: _textButtonHeight,
       semanticLabel: semanticLabel,
       isButton: true,
+      focusRingInside: true,
       focusNode: focusNode,
       autofocus: autofocus,
       child: Center(

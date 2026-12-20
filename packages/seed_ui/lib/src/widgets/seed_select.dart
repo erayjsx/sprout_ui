@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' show SemanticsValidationResult;
 
 import 'package:flutter/services.dart'
     show KeyDownEvent, KeyRepeatEvent, LogicalKeyboardKey;
@@ -437,7 +438,11 @@ class _SeedSelectState extends State<SeedSelect> with TickerProviderStateMixin {
   }
 
   Widget? _resolvePrefixIcon(List<SeedSelectItem> selected) {
-    if (selected.length == 1 && selected.first.prefixIcon != null) {
+    final Set<String> values = _resolvedValues;
+    if (values.length == 1 &&
+        selected.length == 1 &&
+        selected.first.value == values.first &&
+        selected.first.prefixIcon != null) {
       return selected.first.prefixIcon;
     }
     return widget.prefixIcon;
@@ -677,6 +682,9 @@ class _SeedSelectState extends State<SeedSelect> with TickerProviderStateMixin {
     final int? codePoint =
         character == null || character.isEmpty ? null : character.codeUnitAt(0);
     if (codePoint == null || codePoint < 0x20 || codePoint == 0x7F) {
+      return false;
+    }
+    if (!_resolvedOpen && widget.multiple) {
       return false;
     }
     _typeaheadTimer?.cancel();
@@ -1275,6 +1283,10 @@ class _SeedSelectTriggerState extends State<SeedSelectTrigger> {
         child: Semantics(
           expanded: widget.open,
           value: resolvedSemanticValue,
+          readOnly: widget.readOnly ? true : null,
+          validationResult: widget.invalid
+              ? SemanticsValidationResult.invalid
+              : SemanticsValidationResult.none,
           child: surface,
         ),
       ),

@@ -341,13 +341,13 @@ class _SeedListItemState extends State<SeedListItem> {
       content = SizedBox(
         width: _prefixIconSize,
         height: _prefixIconSize,
-        child: Center(
-          child: IconTheme(
-            data: IconThemeData(
-              color: iconColor,
-              size: _prefixIconSize,
-            ),
-            child: prefixWidget,
+        child: IconTheme(
+          data: IconThemeData(
+            color: iconColor,
+            size: _prefixIconSize,
+          ),
+          child: ClipRect(
+            child: Center(child: prefixWidget),
           ),
         ),
       );
@@ -448,13 +448,13 @@ class _SeedListItemState extends State<SeedListItem> {
         SizedBox(
           width: _suffixIconSize,
           height: _suffixIconSize,
-          child: Center(
-            child: IconTheme(
-              data: IconThemeData(
-                color: iconColor,
-                size: _suffixIconSize,
-              ),
-              child: widget.suffixIcon!,
+          child: IconTheme(
+            data: IconThemeData(
+              color: iconColor,
+              size: _suffixIconSize,
+            ),
+            child: ClipRect(
+              child: Center(child: widget.suffixIcon!),
             ),
           ),
         ),
@@ -573,7 +573,7 @@ class _SeedListItemState extends State<SeedListItem> {
     );
 
     final Widget background = AnimatedPositioned(
-      duration: SeedMotion.d3,
+      duration: reduceMotion ? Duration.zero : SeedMotion.d3,
       curve: SeedMotion.easing,
       top: 0,
       bottom: 0,
@@ -581,7 +581,7 @@ class _SeedListItemState extends State<SeedListItem> {
       right: active ? _itemMarginX : 0,
       child: IgnorePointer(
         child: AnimatedContainer(
-          duration: SeedMotion.colorTransition,
+          duration: reduceMotion ? Duration.zero : SeedMotion.colorTransition,
           curve: SeedMotion.easing,
           decoration: BoxDecoration(
             color: backgroundColor,

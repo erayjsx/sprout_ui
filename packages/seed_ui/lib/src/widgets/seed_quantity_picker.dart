@@ -279,8 +279,9 @@ class _SeedQuantityPickerState extends State<SeedQuantityPicker> {
         widget.loadingIndicator,
       );
     } else if (_isRemoveButton) {
-      decrementIconContent =
-          widget.removeIcon ?? const Icon(Icons.delete_outline);
+      decrementIconContent = widget.removeIcon ??
+          widget.decrementIcon ??
+          const Icon(Icons.delete_outline);
     } else {
       decrementIconContent = widget.decrementIcon ?? const Icon(Icons.remove);
     }
@@ -383,6 +384,15 @@ class _SeedQuantityPickerState extends State<SeedQuantityPicker> {
       ),
     );
 
+    final Widget sizedContainer = fill
+        ? container
+        : Align(
+            alignment: AlignmentDirectional.centerStart,
+            widthFactor: 1,
+            heightFactor: 1,
+            child: container,
+          );
+
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -391,7 +401,7 @@ class _SeedQuantityPickerState extends State<SeedQuantityPicker> {
       validationResult: widget.invalid
           ? SemanticsValidationResult.invalid
           : SemanticsValidationResult.none,
-      child: container,
+      child: sizedContainer,
     );
   }
 

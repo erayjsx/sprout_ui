@@ -243,6 +243,8 @@ class SeedPageBanner extends StatefulWidget {
 class _SeedPageBannerState extends State<SeedPageBanner> {
   bool _open = true;
   bool _pressed = false;
+  bool _hovered = false;
+  bool _closeHovered = false;
 
   @override
   void initState() {
@@ -258,6 +260,13 @@ class _SeedPageBannerState extends State<SeedPageBanner> {
     }
     if (widget.onTap == null && _pressed) {
       _pressed = false;
+    }
+    if (!widget.enabled || widget.onTap == null) {
+      _hovered = false;
+    }
+    if (!widget.enabled ||
+        (widget.onDismiss == null && widget.onClose == null)) {
+      _closeHovered = false;
     }
   }
 
@@ -289,6 +298,33 @@ class _SeedPageBannerState extends State<SeedPageBanner> {
         _pressed = pressed;
       });
     }
+  }
+
+  void _handleHoverChanged(bool hovered) {
+    if (!mounted) {
+      return;
+    }
+    final bool enabled = widget.enabled && widget.onTap != null;
+    if (!enabled || _hovered == hovered) {
+      return;
+    }
+    setState(() {
+      _hovered = hovered;
+    });
+  }
+
+  void _handleCloseHoverChanged(bool hovered) {
+    if (!mounted) {
+      return;
+    }
+    final bool enabled =
+        widget.enabled && (widget.onDismiss != null || widget.onClose != null);
+    if (!enabled || _closeHovered == hovered) {
+      return;
+    }
+    setState(() {
+      _closeHovered = hovered;
+    });
   }
 
   double _measureActionWidth(BuildContext context, TextStyle style) {
@@ -326,23 +362,23 @@ class _SeedPageBannerState extends State<SeedPageBanner> {
     ).copyWith(color: palette.contentColor);
     final bool hasInlineText =
         widget.title != null || widget.description != null;
-    final Widget? inlineText = hasInlineText
-        ? Text.rich(
-            TextSpan(
-              style: descriptionStyle,
-              children: <InlineSpan>[
-                if (widget.title != null)
-                  TextSpan(text: '${widget.title}  ', style: titleStyle),
-                if (widget.description != null)
-                  TextSpan(
-                    text: widget.description,
-                    style: descriptionStyle,
-                  ),
-              ],
-            ),
-            textAlign: TextAlign.start,
+    final TextSpan? inlineTextSpan = hasInlineText
+        ? TextSpan(
+            style: descriptionStyle,
+            children: <InlineSpan>[
+              if (widget.title != null)
+                TextSpan(text: '${widget.title}  ', style: titleStyle),
+              if (widget.description != null)
+                TextSpan(
+                  text: widget.description,
+                  style: descriptionStyle,
+                ),
+            ],
           )
         : null;
+    final Widget? inlineText = inlineTextSpan == null
+        ? null
+        : Text.rich(inlineTextSpan, textAlign: TextAlign.start);
     final Widget? customContent = widget.content ?? widget.child;
     final Widget bodyContent;
     if (inlineText != null && customContent != null) {
@@ -365,13 +401,13 @@ class _SeedPageBannerState extends State<SeedPageBanner> {
             child: SizedBox(
               width: _dimensionX4,
               height: _dimensionX4,
-              child: Center(
-                child: IconTheme(
-                  data: IconThemeData(
-                    color: palette.contentColor,
-                    size: _dimensionX4,
-                  ),
-                  child: widget.prefixIcon!,
+              child: IconTheme(
+                data: IconThemeData(
+                  color: palette.contentColor,
+                  size: _dimensionX4,
+                ),
+                child: ClipRect(
+                  child: Center(child: widget.prefixIcon!),
                 ),
               ),
             ),
@@ -384,18 +420,6 @@ class _SeedPageBannerState extends State<SeedPageBanner> {
     ).copyWith(color: palette.contentColor);
     final double actionTextWidth =
         hasActionLabel ? _measureActionWidth(context, actionTextStyle) : 0;
-    final double trailingReserve = (dismissible ? _closeReservedWidth : 0) +
-        (hasActionLabel
-            ? actionTextWidth +
-                _actionGap +
-                (dismissible ? _dimensionX10 + _actionGap : 0)
-            : 0);
-    final EdgeInsets bodyPadding = EdgeInsets.fromLTRB(
-      _dimensionX4,
-      _dimensionX2_5,
-      _dimensionX4 + trailingReserve,
-      _dimensionX2_5,
-    );
     Widget buildBodyRow({required bool trailingChevron}) {
       return Row(
         mainAxisSize: MainAxisSize.max,
@@ -416,13 +440,13 @@ class _SeedPageBannerState extends State<SeedPageBanner> {
               child: SizedBox(
                 width: _dimensionX4,
                 height: _dimensionX4,
-                child: Center(
-                  child: IconTheme(
-                    data: IconThemeData(
-                      color: palette.contentColor,
-                      size: _dimensionX4,
-                    ),
-                    child: chevron,
+                child: IconTheme(
+                  data: IconThemeData(
+                    color: palette.contentColor,
+                    size: _dimensionX4,
+                  ),
+                  child: ClipRect(
+                    child: Center(child: chevron),
                   ),
                 ),
               ),
@@ -446,36 +470,43 @@ class _SeedPageBannerState extends State<SeedPageBanner> {
           child: buildBodyRow(trailingChevron: true),
         ),
       );
+      final bool active = widget.enabled && (_pressed || _hovered);
       final Widget content;
       if (palette.isMagic) {
         content = AnimatedContainer(
           duration: reduceMotion ? Duration.zero : SeedMotion.colorTransition,
           curve: SeedMotion.easing,
           decoration: BoxDecoration(
-            gradient: _magicGradient(dark: dark, pressed: _pressed),
+            gradient: _magicGradient(dark: dark, pressed: active),
           ),
           child: row,
         );
       } else {
         content = row;
       }
-      final Widget surface = SeedPressSurface(
-        onTap: _handleTap,
-        enabled: widget.enabled,
-        scaleOnPress: false,
-        backgroundColor: palette.isMagic ? null : palette.background,
-        pressedBackgroundColor:
-            palette.isMagic ? null : palette.pressedBackground,
-        padding: EdgeInsets.zero,
-        semanticLabel: widget.semanticLabel,
-        isButton: true,
-        focusNode: widget.focusNode,
-        autofocus: widget.autofocus,
-        cursor: SystemMouseCursors.click,
-        onPressStateChanged: _handlePressStateChanged,
-        child: ExcludeSemantics(
-          excluding: widget.semanticLabel != null,
-          child: content,
+      final Widget surface = MouseRegion(
+        onEnter: widget.enabled ? (_) => _handleHoverChanged(true) : null,
+        onExit: widget.enabled ? (_) => _handleHoverChanged(false) : null,
+        child: SeedPressSurface(
+          onTap: _handleTap,
+          enabled: widget.enabled,
+          scaleOnPress: false,
+          backgroundColor: palette.isMagic
+              ? null
+              : (active ? palette.pressedBackground : palette.background),
+          pressedBackgroundColor:
+              palette.isMagic ? null : palette.pressedBackground,
+          padding: EdgeInsets.zero,
+          semanticLabel: widget.semanticLabel,
+          isButton: true,
+          focusNode: widget.focusNode,
+          autofocus: widget.autofocus,
+          cursor: SystemMouseCursors.click,
+          onPressStateChanged: _handlePressStateChanged,
+          child: ExcludeSemantics(
+            excluding: widget.semanticLabel != null,
+            child: content,
+          ),
         ),
       );
       return SizedBox(
@@ -494,90 +525,198 @@ class _SeedPageBannerState extends State<SeedPageBanner> {
     }
 
     final Widget bodyRow = buildBodyRow(trailingChevron: false);
-    final List<Widget> stackChildren = <Widget>[
-      Padding(padding: bodyPadding, child: bodyRow),
-    ];
-    if (hasActionLabel) {
-      final double actionRight = dismissible
-          ? _closeReservedWidth + _actionVisualRight + 4
-          : _actionVisualRight;
-      stackChildren.add(
-        Positioned(
-          right: actionRight,
-          top: _trailingTop,
-          child: SeedPageBannerButton(
-            label: widget.actionLabel,
-            onPressed: widget.onAction,
-            enabled: widget.enabled,
-            color: palette.contentColor,
-            semanticLabel: widget.actionSemanticLabel,
-          ),
-        ),
-      );
-    }
-    if (dismissible) {
-      final String closeLabel = widget.closeButtonSemanticLabel ??
-          MaterialLocalizations.of(context).closeButtonTooltip;
-      stackChildren.add(
-        Positioned(
-          right: _closeVisualRight,
-          top: _trailingTop,
-          child: SeedPressSurface(
-            onTap: _handleDismiss,
-            enabled: widget.enabled,
-            backgroundColor: colors.bgTransparent,
-            pressedBackgroundColor: colors.bgTransparentPressed,
-            borderRadius: BorderRadius.circular(radii.r2),
-            minWidth: _dimensionX10,
-            minHeight: _dimensionX10,
-            padding: EdgeInsets.zero,
-            isButton: true,
-            semanticLabel: closeLabel,
-            cursor: SystemMouseCursors.click,
-            child: SizedBox(
-              width: _dimensionX10,
-              height: _dimensionX10,
-              child: Center(
-                child: IconTheme(
-                  data: IconThemeData(
-                    color: palette.contentColor,
-                    size: _dimensionX4,
-                  ),
-                  child: widget.closeIcon ??
-                      const Icon(Icons.close, size: _dimensionX4),
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
-    }
-    final Widget stack = Stack(
-      clipBehavior: Clip.none,
-      children: stackChildren,
-    );
-    final Widget decorated = Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: palette.isMagic ? null : palette.background,
-        gradient:
-            palette.isMagic ? _magicGradient(dark: dark, pressed: false) : null,
-      ),
-      child: stack,
-    );
-    final Widget root = widget.semanticLabel == null
-        ? decorated
-        : Semantics(
-            container: true,
-            explicitChildNodes: true,
-            label: widget.semanticLabel,
-            child: decorated,
-          );
     return DefaultTextStyle(
       style: descriptionStyle,
       child: IconTheme(
         data: IconThemeData(color: palette.contentColor, size: _dimensionX4),
-        child: root,
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            bool actionWraps = false;
+            if (hasActionLabel &&
+                inlineTextSpan != null &&
+                constraints.hasBoundedWidth) {
+              final TextPainter painter = TextPainter(
+                text: inlineTextSpan,
+                textDirection: Directionality.of(context),
+                textScaler: MediaQuery.textScalerOf(context),
+              )..layout();
+              final double prefixSpace =
+                  prefix != null ? _dimensionX4 + _dimensionX2 : 0;
+              final double closeSpace = dismissible ? _closeReservedWidth : 0;
+              final double available = constraints.maxWidth -
+                  _dimensionX4 * 2 -
+                  prefixSpace -
+                  closeSpace;
+              actionWraps =
+                  painter.width + _actionGap + actionTextWidth > available;
+            }
+            final double trailingReserve =
+                (dismissible ? _closeReservedWidth : 0) +
+                    (hasActionLabel
+                        ? actionTextWidth +
+                            _actionGap +
+                            (dismissible ? _dimensionX10 + _actionGap : 0)
+                        : 0);
+            final List<Widget> stackChildren = <Widget>[];
+            if (hasActionLabel && actionWraps) {
+              final double prefixOffset =
+                  prefix != null ? _dimensionX4 + _dimensionX2 : 0;
+              final double closeReserve = dismissible ? _closeReservedWidth : 0;
+              stackChildren.add(
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        _dimensionX4,
+                        _dimensionX2_5,
+                        _dimensionX4 + closeReserve,
+                        0,
+                      ),
+                      child: bodyRow,
+                    ),
+                    const SizedBox(height: _actionGap),
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(
+                        _dimensionX4 + prefixOffset,
+                        0,
+                        _dimensionX4 + closeReserve,
+                        _dimensionX2_5,
+                      ),
+                      child: SizedBox(
+                        height: _lineHeightT3,
+                        child: OverflowBox(
+                          alignment: Alignment.centerLeft,
+                          minWidth: 0,
+                          maxWidth: double.infinity,
+                          minHeight: _dimensionX10,
+                          maxHeight: _dimensionX10,
+                          child: SeedPageBannerButton(
+                            label: widget.actionLabel,
+                            onPressed: widget.onAction,
+                            enabled: widget.enabled,
+                            color: palette.contentColor,
+                            semanticLabel: widget.actionSemanticLabel,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            } else {
+              final EdgeInsets bodyPadding = EdgeInsets.fromLTRB(
+                _dimensionX4,
+                _dimensionX2_5,
+                _dimensionX4 + trailingReserve,
+                _dimensionX2_5,
+              );
+              stackChildren.add(
+                Padding(padding: bodyPadding, child: bodyRow),
+              );
+              if (hasActionLabel) {
+                final double actionRight = dismissible
+                    ? _closeReservedWidth + _actionVisualRight + 4
+                    : _actionVisualRight;
+                stackChildren.add(
+                  Positioned(
+                    right: actionRight,
+                    top: _trailingTop,
+                    child: SeedPageBannerButton(
+                      label: widget.actionLabel,
+                      onPressed: widget.onAction,
+                      enabled: widget.enabled,
+                      color: palette.contentColor,
+                      semanticLabel: widget.actionSemanticLabel,
+                    ),
+                  ),
+                );
+              }
+            }
+            if (dismissible) {
+              final String closeLabel = widget.closeButtonSemanticLabel ??
+                  MaterialLocalizations.of(context).closeButtonTooltip;
+              stackChildren.add(
+                Positioned(
+                  right: _closeVisualRight,
+                  top: _trailingTop,
+                  child: MouseRegion(
+                    onEnter: widget.enabled
+                        ? (_) => _handleCloseHoverChanged(true)
+                        : null,
+                    onExit: widget.enabled
+                        ? (_) => _handleCloseHoverChanged(false)
+                        : null,
+                    child: SeedPressSurface(
+                      onTap: _handleDismiss,
+                      enabled: widget.enabled,
+                      backgroundColor: _closeHovered && widget.enabled
+                          ? colors.bgTransparentPressed
+                          : colors.bgTransparent,
+                      pressedBackgroundColor: colors.bgTransparentPressed,
+                      borderRadius: BorderRadius.circular(radii.r2),
+                      minWidth: _dimensionX10,
+                      minHeight: _dimensionX10,
+                      padding: EdgeInsets.zero,
+                      isButton: true,
+                      semanticLabel: closeLabel,
+                      cursor: SystemMouseCursors.click,
+                      child: SizedBox(
+                        width: _dimensionX10,
+                        height: _dimensionX10,
+                        child: Center(
+                          child: IconTheme(
+                            data: IconThemeData(
+                              color: palette.contentColor,
+                              size: _dimensionX4,
+                            ),
+                            child: SizedBox(
+                              width: _dimensionX4,
+                              height: _dimensionX4,
+                              child: ClipRect(
+                                child: Center(
+                                  child: widget.closeIcon ??
+                                      const Icon(
+                                        Icons.close,
+                                        size: _dimensionX4,
+                                      ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            }
+            final Widget stack = Stack(
+              clipBehavior: Clip.none,
+              children: stackChildren,
+            );
+            final Widget decorated = Container(
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: palette.isMagic ? null : palette.background,
+                gradient: palette.isMagic
+                    ? _magicGradient(dark: dark, pressed: false)
+                    : null,
+              ),
+              child: stack,
+            );
+            final Widget root = widget.semanticLabel == null
+                ? decorated
+                : Semantics(
+                    container: true,
+                    explicitChildNodes: true,
+                    label: widget.semanticLabel,
+                    child: decorated,
+                  );
+            return root;
+          },
+        ),
       ),
     );
   }

@@ -76,6 +76,11 @@ class SeedContextualFloatingButton extends StatelessWidget {
         : disabled
             ? variantColors.disabledBackground
             : variantColors.background;
+    final Color hoverBackgroundColor = loading
+        ? variantColors.loadingBackground
+        : disabled
+            ? variantColors.disabledBackground
+            : variantColors.pressedBackground;
     final Color pressedBackgroundColor = disabled && !loading
         ? variantColors.disabledBackground
         : variantColors.pressedBackground;
@@ -165,12 +170,15 @@ class SeedContextualFloatingButton extends StatelessWidget {
       surfaceChild = content;
     }
 
-    final Widget surface = SeedPressSurface(
+    return _ContextualFloatingButtonSurface(
       onTap: disabled ? null : onPressed,
       enabled: !disabled,
+      hoverable: !disabled && !loading,
       backgroundColor: backgroundColor,
+      hoverBackgroundColor: hoverBackgroundColor,
       pressedBackgroundColor: pressedBackgroundColor,
       borderRadius: borderRadius,
+      shadow: _resolveShadow(brightness),
       padding: iconOnlyLayout
           ? EdgeInsets.zero
           : const EdgeInsets.symmetric(
@@ -180,19 +188,98 @@ class SeedContextualFloatingButton extends StatelessWidget {
       minWidth: iconOnlyLayout ? _iconOnlySize : null,
       minHeight: iconOnlyLayout ? _iconOnlySize : _minHeight,
       semanticLabel: semanticLabel,
-      isButton: true,
       focusNode: focusNode,
       autofocus: autofocus,
       cursor: disabled ? SystemMouseCursors.forbidden : null,
       child: surfaceChild,
     );
+  }
+}
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: borderRadius,
-        boxShadow: _resolveShadow(brightness),
+class _ContextualFloatingButtonSurface extends StatefulWidget {
+  const _ContextualFloatingButtonSurface({
+    required this.child,
+    required this.onTap,
+    required this.enabled,
+    required this.hoverable,
+    required this.backgroundColor,
+    required this.hoverBackgroundColor,
+    required this.pressedBackgroundColor,
+    required this.borderRadius,
+    required this.shadow,
+    required this.padding,
+    required this.minWidth,
+    required this.minHeight,
+    required this.semanticLabel,
+    required this.focusNode,
+    required this.autofocus,
+    required this.cursor,
+  });
+
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool enabled;
+  final bool hoverable;
+  final Color backgroundColor;
+  final Color hoverBackgroundColor;
+  final Color pressedBackgroundColor;
+  final BorderRadius borderRadius;
+  final List<BoxShadow> shadow;
+  final EdgeInsetsGeometry padding;
+  final double? minWidth;
+  final double? minHeight;
+  final String? semanticLabel;
+  final FocusNode? focusNode;
+  final bool autofocus;
+  final MouseCursor? cursor;
+
+  @override
+  State<_ContextualFloatingButtonSurface> createState() =>
+      _ContextualFloatingButtonSurfaceState();
+}
+
+class _ContextualFloatingButtonSurfaceState
+    extends State<_ContextualFloatingButtonSurface> {
+  bool _hovered = false;
+
+  void _setHovered(bool value) {
+    if (_hovered != value) {
+      setState(() {
+        _hovered = value;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final Color resolvedBackground = widget.hoverable && _hovered
+        ? widget.hoverBackgroundColor
+        : widget.backgroundColor;
+    return MouseRegion(
+      onEnter: (_) => _setHovered(true),
+      onExit: (_) => _setHovered(false),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: widget.borderRadius,
+          boxShadow: widget.shadow,
+        ),
+        child: SeedPressSurface(
+          onTap: widget.onTap,
+          enabled: widget.enabled,
+          backgroundColor: resolvedBackground,
+          pressedBackgroundColor: widget.pressedBackgroundColor,
+          borderRadius: widget.borderRadius,
+          padding: widget.padding,
+          minWidth: widget.minWidth,
+          minHeight: widget.minHeight,
+          semanticLabel: widget.semanticLabel,
+          isButton: true,
+          focusNode: widget.focusNode,
+          autofocus: widget.autofocus,
+          cursor: widget.cursor,
+          child: widget.child,
+        ),
       ),
-      child: surface,
     );
   }
 }

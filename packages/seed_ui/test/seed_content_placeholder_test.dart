@@ -240,7 +240,9 @@ void main() {
         _iconThemeOf(tester).data.color,
         SeedColors.light.palette.gray400,
       );
+      expect(_iconThemeOf(tester).data.size, 75);
       expect(tester.getSize(find.byKey(_assetKey)), const Size(75, 75));
+      expect(tester.getSize(find.byIcon(Icons.apple)), const Size(75, 75));
 
       await tester.pumpWidget(
         _host(

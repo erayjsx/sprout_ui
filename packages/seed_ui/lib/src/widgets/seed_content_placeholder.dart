@@ -65,7 +65,10 @@ class SeedContentPlaceholder extends StatelessWidget {
             dimension: assetSize,
             child: child != null
                 ? IconTheme(
-                    data: IconThemeData(color: resolvedAssetColor),
+                    data: IconThemeData(
+                      color: resolvedAssetColor,
+                      size: assetSize,
+                    ),
                     child: FittedBox(
                       fit: BoxFit.contain,
                       child: child,

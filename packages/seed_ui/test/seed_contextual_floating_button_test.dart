@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
@@ -503,6 +505,51 @@ void main() {
         tester.widget<Text>(find.text('Dark layer')).style?.color,
         SeedColors.dark.fgNeutral,
       );
+    });
+
+    testWidgets('hover applies pressed background unless disabled',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedContextualFloatingButton(
+            variant: SeedContextualFloatingButtonVariant.layer,
+            prefixIcon: const Icon(Icons.add),
+            label: 'Hover',
+            onPressed: () {},
+          ),
+        ),
+      );
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.byType(SeedPressSurface)));
+      await tester.pumpAndSettle();
+      expect(_surfaceOf(tester).backgroundColor,
+          SeedColors.light.bgLayerFloatingPressed);
+      expect(_targetColor(tester), SeedColors.light.bgLayerFloatingPressed);
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+      expect(
+          _surfaceOf(tester).backgroundColor, SeedColors.light.bgLayerFloating);
+      expect(_targetColor(tester), SeedColors.light.bgLayerFloating);
+      await tester.pumpWidget(
+        _host(
+          SeedContextualFloatingButton(
+            key: const ValueKey<String>('disabled-hover'),
+            prefixIcon: const Icon(Icons.add),
+            label: 'Disabled',
+            enabled: false,
+            onPressed: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await mouse.moveTo(tester.getCenter(find.byType(SeedPressSurface)));
+      await tester.pumpAndSettle();
+      expect(_surfaceOf(tester).backgroundColor, SeedColors.light.bgDisabled);
+      expect(_targetColor(tester), SeedColors.light.bgDisabled);
     });
   });
 }

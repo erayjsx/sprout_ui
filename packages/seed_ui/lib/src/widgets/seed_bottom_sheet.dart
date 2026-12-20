@@ -21,6 +21,7 @@ const double _headerlessHandleSpacer = 16;
 const double _bodyHorizontalPadding = 16;
 const double _footerTopPadding = 12;
 const double _footerBottomPadding = 16;
+const double _compactScrollThreshold = 220;
 
 enum SeedBottomSheetHeaderAlign { left, center }
 
@@ -193,21 +194,9 @@ class _SeedBottomSheetContent extends StatelessWidget {
                 ? _headerlessHandleSpacer
                 : 0;
 
-    final Widget sheetContent = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        if (topSpacer > 0) SizedBox(height: topSpacer),
-        if (header != null) header,
-        if (content != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: _bodyHorizontalPadding,
-            ),
-            child: content,
-          ),
-        if (footer != null)
-          Padding(
+    final Widget? footerWidget = footer == null
+        ? null
+        : Padding(
             padding: const EdgeInsets.fromLTRB(
               _bodyHorizontalPadding,
               _footerTopPadding,
@@ -215,10 +204,60 @@ class _SeedBottomSheetContent extends StatelessWidget {
               _footerBottomPadding,
             ),
             child: footer,
-          ),
-        if (bottomSafeArea > 0) SizedBox(height: bottomSafeArea),
-      ],
-    );
+          );
+    final bool compactScroll = maxSheetHeight < _compactScrollThreshold;
+    final Widget sheetContent;
+    if (compactScroll) {
+      sheetContent = SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            if (topSpacer > 0) SizedBox(height: topSpacer),
+            if (header != null) header,
+            if (content != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: _bodyHorizontalPadding,
+                ),
+                child: content,
+              ),
+            if (footerWidget != null) footerWidget,
+          ],
+        ),
+      );
+    } else {
+      sheetContent = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          if (topSpacer > 0) SizedBox(height: topSpacer),
+          if (header != null) header,
+          if (content != null)
+            Flexible(
+              fit: FlexFit.loose,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: _bodyHorizontalPadding,
+                ),
+                child: content,
+              ),
+            ),
+          if (footerWidget != null) footerWidget,
+        ],
+      );
+    }
+
+    final Widget framedContent = bottomSafeArea > 0
+        ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              Flexible(fit: FlexFit.loose, child: sheetContent),
+              SizedBox(height: bottomSafeArea),
+            ],
+          )
+        : sheetContent;
 
     final Widget sheet = Material(
       color: resolvedSheetColor,
@@ -228,7 +267,7 @@ class _SeedBottomSheetContent extends StatelessWidget {
       ),
       child: Stack(
         children: <Widget>[
-          SingleChildScrollView(child: sheetContent),
+          framedContent,
           if (showHandle)
             const Positioned(
               top: 0,

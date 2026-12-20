@@ -21,7 +21,7 @@ const double _headerPaddingTop = 24;
 const double _headerPaddingBottom = 16;
 const double _headerGap = 6;
 const double _bodyPaddingX = 24;
-const double _bodyBottomPadding = 24;
+const double _bodyBottomPadding = 48;
 const double _footerPaddingX = 24;
 const double _footerPaddingTop = 16;
 const double _footerPaddingBottom = 24;
@@ -30,7 +30,6 @@ const double _closeIconSize = 22;
 const double _closeVisualTop = 28;
 const double _closeVisualRight = 24;
 const double _closeHeaderGap = 6;
-const double _headerlessDialogSpacer = 24;
 
 class SeedDialog extends StatelessWidget {
   const SeedDialog({
@@ -76,10 +75,10 @@ class SeedDialog extends StatelessWidget {
     final SeedTypography typography = SeedTypography.of(context);
     final MediaQueryData media = MediaQuery.of(context);
     final bool compact = media.size.width < _dialogBreakpoint;
-    final double maxHorizontalSafe =
-        math.max(media.padding.left, media.padding.right);
-    final double availableWidth =
-        math.max(0, media.size.width - maxHorizontalSafe * 2);
+    final double availableWidth = math.max(
+      0,
+      media.size.width - media.padding.left - media.padding.right,
+    );
     final double resolvedWidth = compact
         ? math.min(_sizeWidth, availableWidth * 0.9)
         : math.min(
@@ -149,22 +148,15 @@ class SeedDialog extends StatelessWidget {
     final double topSpacer = hasHeader
         ? 0
         : showCloseButton
-            ? _closeVisualTop + _closeIconSize
-            : (bodyContent != null || resolvedFooter != null)
-                ? _headerlessDialogSpacer
-                : 0;
+            ? _headerPaddingTop + _headerPaddingBottom
+            : 0;
 
     final Widget? bodyWidget = bodyContent == null
         ? null
         : Flexible(
             fit: FlexFit.loose,
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                _bodyPaddingX,
-                0,
-                _bodyPaddingX,
-                resolvedFooter == null ? _bodyBottomPadding : 0,
-              ),
+            child: _SeedDialogBody(
+              hasHeader: hasHeader,
               child: bodyContent,
             ),
           );
@@ -258,6 +250,144 @@ class SeedDialog extends StatelessWidget {
               child: card,
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SeedDialogBody extends StatefulWidget {
+  const _SeedDialogBody({
+    required this.hasHeader,
+    required this.child,
+  });
+
+  final bool hasHeader;
+  final Widget child;
+
+  @override
+  State<_SeedDialogBody> createState() => _SeedDialogBodyState();
+}
+
+class _SeedDialogBodyState extends State<_SeedDialogBody> {
+  final ScrollController _controller = ScrollController();
+  bool _overflow = false;
+  bool _scrolled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_controller.hasClients) {
+        return;
+      }
+      _syncMetrics(_controller.position);
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  bool _shouldOverflow(ScrollMetrics metrics) {
+    final double appliedPadding = _overflow ? _bodyBottomPadding : 0;
+    return metrics.maxScrollExtent > appliedPadding;
+  }
+
+  void _syncMetrics(ScrollMetrics metrics) {
+    final bool nextOverflow = _shouldOverflow(metrics);
+    final bool nextScrolled = metrics.pixels > 0.5;
+    if (nextOverflow != _overflow || nextScrolled != _scrolled) {
+      setState(() {
+        _overflow = nextOverflow;
+        _scrolled = nextScrolled;
+      });
+    }
+  }
+
+  bool _handleMetrics(ScrollMetricsNotification notification) {
+    if (notification.depth != 0) {
+      return false;
+    }
+    final bool nextOverflow = _shouldOverflow(notification.metrics);
+    if (nextOverflow != _overflow) {
+      setState(() {
+        _overflow = nextOverflow;
+      });
+    }
+    return false;
+  }
+
+  bool _handleScroll(ScrollNotification notification) {
+    if (notification.depth != 0) {
+      return false;
+    }
+    final bool nextScrolled = notification.metrics.pixels > 0.5;
+    if (nextScrolled != _scrolled) {
+      setState(() {
+        _scrolled = nextScrolled;
+      });
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final SeedColors colors = SeedColors.of(context);
+    Widget scroll = SingleChildScrollView(
+      key: const ValueKey<String>('seed_dialog_body_scroll'),
+      controller: _controller,
+      padding: EdgeInsets.fromLTRB(
+        _bodyPaddingX,
+        0,
+        _bodyPaddingX,
+        _overflow ? _bodyBottomPadding : 0,
+      ),
+      child: widget.child,
+    );
+    scroll = ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (Rect bounds) {
+        if (!_overflow) {
+          return const LinearGradient(
+            colors: <Color>[Color(0xFFFFFFFF), Color(0xFFFFFFFF)],
+          ).createShader(bounds);
+        }
+        final double start =
+            math.max(0, 1 - _bodyBottomPadding / math.max(1, bounds.height));
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: const <Color>[
+            Color(0xFFFFFFFF),
+            Color(0xFFFFFFFF),
+            Color(0x00FFFFFF),
+          ],
+          stops: <double>[0, start, 1],
+        ).createShader(bounds);
+      },
+      child: scroll,
+    );
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: _handleMetrics,
+      child: NotificationListener<ScrollNotification>(
+        onNotification: _handleScroll,
+        child: Stack(
+          children: <Widget>[
+            scroll,
+            if (widget.hasHeader && _scrolled)
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: 1,
+                child: IgnorePointer(
+                  child: ColoredBox(color: colors.strokeNeutralMuted),
+                ),
+              ),
+          ],
         ),
       ),
     );

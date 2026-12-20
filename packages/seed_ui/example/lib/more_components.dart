@@ -1,7 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
 
+String _dateLabel(DateTime date) {
+  final String month = date.month.toString().padLeft(2, '0');
+  final String day = date.day.toString().padLeft(2, '0');
+  return '${date.year}.$month.$day';
+}
+
 List<Widget> moreComponentSections(BuildContext context) {
+  String bottomNavigationValue = 'home';
+  String menuAction = 'None';
+  DateTime? selectedDate;
+  SeedDateRange? selectedRange;
   return <Widget>[
     _MoreCard(
       title: 'List',
@@ -28,53 +38,59 @@ List<Widget> moreComponentSections(BuildContext context) {
       title: 'Bottom navigation',
       child: StatefulBuilder(
         builder: (BuildContext context, StateSetter setState) {
-          String selected = 'home';
-          return SeedBottomNavigation(
-            items: <SeedBottomNavigationItem>[
-              const SeedBottomNavigationItem(
-                value: 'home',
-                label: 'Home',
-                icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home),
-              ),
-              SeedBottomNavigationItem(
-                value: 'inbox',
-                label: 'Inbox',
-                icon: const Icon(Icons.inbox_outlined),
-                selectedIcon: const Icon(Icons.inbox),
-                badge: const SeedBottomNavigationBadge.large(count: 3),
-              ),
-              const SeedBottomNavigationItem(
-                value: 'me',
-                label: 'Me',
-                icon: Icon(Icons.person_outline),
-                selectedIcon: Icon(Icons.person),
-              ),
-            ],
-            selectedValue: selected,
-            onValueChange: (String value) {
-              setState(() {
-                selected = value;
-              });
-            },
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(context.seedRadii.r4),
+            child: SeedBottomNavigation(
+              semanticLabel: 'Bottom navigation',
+              items: <SeedBottomNavigationItem>[
+                const SeedBottomNavigationItem(
+                  value: 'home',
+                  label: 'Home',
+                  icon: Icon(Icons.home_outlined),
+                  selectedIcon: Icon(Icons.home),
+                ),
+                SeedBottomNavigationItem(
+                  value: 'inbox',
+                  label: 'Inbox',
+                  icon: const Icon(Icons.inbox_outlined),
+                  selectedIcon: const Icon(Icons.inbox),
+                  badge: const SeedBottomNavigationBadge.large(count: 3),
+                ),
+                const SeedBottomNavigationItem(
+                  value: 'me',
+                  label: 'Me',
+                  icon: Icon(Icons.person_outline),
+                  selectedIcon: Icon(Icons.person),
+                ),
+              ],
+              selectedValue: bottomNavigationValue,
+              onValueChange: (String value) {
+                setState(() {
+                  bottomNavigationValue = value;
+                });
+              },
+            ),
           );
         },
       ),
     ),
     _MoreCard(
       title: 'Tabs',
-      child: SeedTabs(
-        defaultValue: 'home',
-        onValueChange: (String value) {},
-        children: <Widget>[
-          SeedTabList(
-            tabs: const <SeedTab>[
-              SeedTab(value: 'home', label: 'Home'),
-              SeedTab(value: 'saved', label: 'Saved', notification: true),
-              SeedTab(value: 'settings', label: 'Settings'),
-            ],
-          ),
-        ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(context.seedRadii.r4),
+        child: SeedTabs(
+          defaultValue: 'home',
+          onValueChange: (String value) {},
+          children: <Widget>[
+            SeedTabList(
+              tabs: const <SeedTab>[
+                SeedTab(value: 'home', label: 'Home'),
+                SeedTab(value: 'saved', label: 'Saved', notification: true),
+                SeedTab(value: 'settings', label: 'Settings'),
+              ],
+            ),
+          ],
+        ),
       ),
     ),
     const _MoreCard(
@@ -103,7 +119,7 @@ List<Widget> moreComponentSections(BuildContext context) {
           const SeedTagGroupItem(label: 'Seoul'),
           const SeedTagGroupItem(
             label: 'Verified',
-            prefixIcon: Icon(Icons.verified_outlined, size: 14),
+            prefixIcon: Icon(Icons.verified_outlined),
           ),
           SeedTagGroupItem(
             label: 'Selected',
@@ -150,12 +166,30 @@ List<Widget> moreComponentSections(BuildContext context) {
         title: 'Help title',
         description: 'Tap the anchor to open this bubble.',
         showCloseButton: true,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: Text(
-            'Help anchor',
-            style: context.seedTypography.body.copyWith(
-              color: context.seedColors.fgBrand,
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: context.seedColors.bgNeutralWeakPressed,
+              borderRadius: BorderRadius.circular(context.seedRadii.r3),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: <Widget>[
+                Icon(
+                  Icons.help_outline,
+                  size: 18,
+                  color: context.seedColors.fgBrand,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'Help anchor',
+                  style: context.seedTypography.body.copyWith(
+                    color: context.seedColors.fgBrand,
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -165,21 +199,35 @@ List<Widget> moreComponentSections(BuildContext context) {
       title: 'Menu',
       child: StatefulBuilder(
         builder: (BuildContext context, StateSetter setState) {
-          String action = 'None';
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               SeedMenu(
-                trigger: Padding(
+                trigger: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
+                    horizontal: 14,
                     vertical: 10,
                   ),
-                  child: Text(
-                    'Open menu',
-                    style: context.seedTypography.body.copyWith(
-                      color: context.seedColors.fgNeutral,
-                    ),
+                  decoration: BoxDecoration(
+                    color: context.seedColors.bgNeutralWeakPressed,
+                    borderRadius: BorderRadius.circular(context.seedRadii.r3),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Icon(
+                        Icons.more_horiz,
+                        size: 18,
+                        color: context.seedColors.fgNeutral,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Open menu',
+                        style: context.seedTypography.body.copyWith(
+                          color: context.seedColors.fgNeutral,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 groups: <Widget>[
@@ -192,7 +240,7 @@ List<Widget> moreComponentSections(BuildContext context) {
                         prefixIcon: const Icon(Icons.add),
                         onTap: () {
                           setState(() {
-                            action = 'Add';
+                            menuAction = 'Add';
                           });
                         },
                       ),
@@ -201,7 +249,7 @@ List<Widget> moreComponentSections(BuildContext context) {
                         prefixIcon: const Icon(Icons.delete_outline),
                         onTap: () {
                           setState(() {
-                            action = 'Delete';
+                            menuAction = 'Delete';
                           });
                         },
                       ),
@@ -211,7 +259,7 @@ List<Widget> moreComponentSections(BuildContext context) {
               ),
               const SizedBox(height: 8),
               Text(
-                'Last action: $action',
+                'Last action: $menuAction',
                 style: context.seedTypography.caption.copyWith(
                   color: context.seedColors.fgNeutralMuted,
                 ),
@@ -256,10 +304,14 @@ List<Widget> moreComponentSections(BuildContext context) {
     ),
     _MoreCard(
       title: 'Search bar',
-      child: SeedSearchBar(
-        placeholder: 'Search components',
-        onChanged: (String value) {},
-        onSubmitted: (String value) {},
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(context.seedRadii.r4),
+        child: SeedSearchBar(
+          placeholder: 'Search components',
+          closeLabel: 'Close',
+          onChanged: (String value) {},
+          onSubmitted: (String value) {},
+        ),
       ),
     ),
     _MoreCard(
@@ -341,34 +393,96 @@ List<Widget> moreComponentSections(BuildContext context) {
     ),
     _MoreCard(
       title: 'Date picker',
-      child: SeedDatePicker(
-        today: DateTime(2026, 12, 20),
-        defaultViewDate: DateTime(2026, 12, 1),
-        defaultValue: DateTime(2026, 12, 20),
-        onValueChange: (DateTime value) {},
+      child: StatefulBuilder(
+        builder: (BuildContext context, StateSetter setState) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: <Widget>[
+              SeedInputButton(
+                value: selectedDate == null ? null : _dateLabel(selectedDate!),
+                placeholder: 'Select a date',
+                prefixIcon: const Icon(Icons.calendar_today_outlined),
+                onPressed: () async {
+                  final DateTime? result = await showSeedDatePickerSheet(
+                    context: context,
+                    title: 'Select date',
+                    description: 'Choose a date to continue.',
+                    initialViewDate: DateTime(2026, 12, 1),
+                    initialDate: selectedDate,
+                    today: DateTime(2026, 12, 20),
+                    locale: 'en-US',
+                    confirmLabel: 'Select',
+                    cancelLabel: 'Cancel',
+                  );
+                  if (!context.mounted || result == null) {
+                    return;
+                  }
+                  setState(() {
+                    selectedDate = result;
+                  });
+                },
+              ),
+              const SizedBox(height: 8),
+              SeedInputButton(
+                value: selectedRange == null
+                    ? null
+                    : '${_dateLabel(selectedRange!.start)} - '
+                        '${_dateLabel(selectedRange!.end!)}',
+                placeholder: 'Select a date range',
+                prefixIcon: const Icon(Icons.date_range_outlined),
+                onPressed: () async {
+                  final SeedDateRange? result =
+                      await showSeedDateRangePickerSheet(
+                    context: context,
+                    title: 'Select date range',
+                    description: 'Choose check-in and check-out dates.',
+                    initialViewDate: DateTime(2026, 12, 1),
+                    initialRange: selectedRange,
+                    today: DateTime(2026, 12, 20),
+                    locale: 'en-US',
+                    confirmLabel: 'Select',
+                    cancelLabel: 'Cancel',
+                  );
+                  if (!context.mounted || result == null) {
+                    return;
+                  }
+                  setState(() {
+                    selectedRange = result;
+                  });
+                },
+              ),
+            ],
+          );
+        },
       ),
     ),
     _MoreCard(
       title: 'Time picker',
-      child: SeedTimePicker(
-        defaultValue: const TimeOfDay(hour: 10, minute: 30),
-        width: 280,
-        onValueChange: (TimeOfDay value) {},
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(context.seedRadii.r4),
+        child: SeedTimePicker(
+          defaultValue: const TimeOfDay(hour: 10, minute: 30),
+          width: 280,
+          onValueChange: (TimeOfDay value) {},
+        ),
       ),
     ),
     _MoreCard(
       title: 'Wheel picker',
-      child: SeedWheelPicker(
-        options: const <SeedWheelPickerOption>[
-          SeedWheelPickerOption(value: 'a', label: 'Alpha'),
-          SeedWheelPickerOption(value: 'b', label: 'Bravo'),
-          SeedWheelPickerOption(value: 'c', label: 'Charlie'),
-          SeedWheelPickerOption(value: 'd', label: 'Delta'),
-        ],
-        defaultValue: 'b',
-        width: 220,
-        height: 180,
-        onValueChange: (String value) {},
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(context.seedRadii.r4),
+        child: SeedWheelPicker(
+          options: const <SeedWheelPickerOption>[
+            SeedWheelPickerOption(value: 'a', label: 'Alpha'),
+            SeedWheelPickerOption(value: 'b', label: 'Bravo'),
+            SeedWheelPickerOption(value: 'c', label: 'Charlie'),
+            SeedWheelPickerOption(value: 'd', label: 'Delta'),
+          ],
+          defaultValue: 'b',
+          width: 220,
+          height: 180,
+          onValueChange: (String value) {},
+        ),
       ),
     ),
     _MoreCard(
@@ -407,10 +521,18 @@ List<Widget> moreComponentSections(BuildContext context) {
       child: SeedResultSection(
         title: 'All done!',
         description: 'Your changes have been saved.',
-        primaryActionLabel: 'Continue',
-        onPrimaryAction: () {},
-        secondaryActionLabel: 'Back',
-        onSecondaryAction: () {},
+        primaryAction: SeedButton(
+          label: 'Continue',
+          variant: SeedButtonVariant.neutralSolid,
+          size: SeedButtonSize.medium,
+          onPressed: () {},
+        ),
+        secondaryAction: SeedButton(
+          label: 'Back',
+          variant: SeedButtonVariant.ghost,
+          size: SeedButtonSize.small,
+          onPressed: () {},
+        ),
       ),
     ),
     _MoreCard(
@@ -456,18 +578,19 @@ List<Widget> moreComponentSections(BuildContext context) {
               SeedFooterLinkItem(label: 'Careers', onTap: () {}),
             ],
           ),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          Row(
             children: <Widget>[
+              Expanded(
+                child: SeedFooterLinkText(
+                  label: 'Terms',
+                  size: SeedFooterLinkTextSize.large,
+                  onTap: () {},
+                ),
+              ),
               SeedFooterSocialButton(
                 icon: const Icon(Icons.public),
                 semanticLabel: 'Website',
                 onPressed: () {},
-              ),
-              SeedFooterLinkText(
-                label: 'Terms',
-                onTap: () {},
               ),
             ],
           ),
@@ -537,6 +660,7 @@ List<Widget> moreComponentSections(BuildContext context) {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             SeedSideNavigation(
+              semanticLabel: 'Side navigation',
               header: const SeedSideNavigationHeader(
                 child: Text('design system'),
               ),
@@ -663,6 +787,7 @@ List<Widget> moreComponentSections(BuildContext context) {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SeedPagination(
+          semanticLabel: 'Pagination',
           totalPages: 10,
           defaultPage: 4,
           onPageChange: (int page) {},
@@ -674,8 +799,13 @@ List<Widget> moreComponentSections(BuildContext context) {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SeedTablePagination(
+          semanticLabel: 'Table pagination',
           totalItems: 42,
           defaultValue: const SeedTablePaginationValue(page: 1, pageSize: 10),
+          pageSizeSuffix: 'per page',
+          pageSizeLabelBuilder: (int pageSize) => '$pageSize',
+          pageRangeLabelBuilder: (int start, int end) => '$start-$end',
+          totalLabelBuilder: (int totalItems) => '/ $totalItems',
           onValueChange: (SeedTablePaginationValue value) {},
         ),
       ),
@@ -774,6 +904,7 @@ class _MoreCard extends StatelessWidget {
     final SeedColors colors = context.seedColors;
     final SeedTypography typography = context.seedTypography;
     return SeedCard(
+      margin: const EdgeInsets.only(bottom: 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[

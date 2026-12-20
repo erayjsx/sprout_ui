@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsRole;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/seed_colors.dart';
@@ -134,6 +136,7 @@ class SeedPagination extends StatefulWidget {
     this.previousPageSemanticLabel = _defaultPreviousSemanticLabel,
     this.nextPageSemanticLabel = _defaultNextSemanticLabel,
     this.pageSemanticLabelBuilder,
+    this.numberFormatter,
   })  : assert(totalPages >= 0),
         assert(
           visibleItemCount == null ||
@@ -151,6 +154,7 @@ class SeedPagination extends StatefulWidget {
   final String previousPageSemanticLabel;
   final String nextPageSemanticLabel;
   final String Function(int page)? pageSemanticLabelBuilder;
+  final String Function(int value)? numberFormatter;
 
   @override
   State<SeedPagination> createState() => _SeedPaginationState();
@@ -158,6 +162,7 @@ class SeedPagination extends StatefulWidget {
 
 class _SeedPaginationState extends State<SeedPagination> {
   late int _internalPage;
+  String? _constraintKey;
 
   bool get _controlled => widget.page != null;
 
@@ -169,6 +174,7 @@ class _SeedPaginationState extends State<SeedPagination> {
   void initState() {
     super.initState();
     _internalPage = widget.defaultPage;
+    _scheduleConstraintCheck();
   }
 
   @override
@@ -180,6 +186,31 @@ class _SeedPaginationState extends State<SeedPagination> {
         _internalPage = clamped;
       }
     }
+    _scheduleConstraintCheck();
+  }
+
+  void _scheduleConstraintCheck() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final int? rawPage = widget.page;
+      if (rawPage == null) {
+        _constraintKey = null;
+        return;
+      }
+      final int clamped = _clampPage(rawPage, widget.totalPages);
+      if (clamped == rawPage) {
+        _constraintKey = null;
+        return;
+      }
+      final String key = '$rawPage:${widget.totalPages}:$clamped';
+      if (_constraintKey == key) {
+        return;
+      }
+      _constraintKey = key;
+      widget.onPageChange?.call(clamped);
+    });
   }
 
   void _goToPage(int nextPage) {
@@ -230,6 +261,8 @@ class _SeedPaginationState extends State<SeedPagination> {
     final bool hasPreviousPage = currentPage > 1;
     final bool hasNextPage = currentPage < totalPages;
     final bool disabled = widget.disabled;
+    final String Function(int value) formatNumber =
+        widget.numberFormatter ?? _formatNumber;
 
     final List<Widget> children = <Widget>[];
     if (hasPreviousPage) {
@@ -253,7 +286,7 @@ class _SeedPaginationState extends State<SeedPagination> {
           ),
         );
       } else {
-        final String formatted = _formatNumber(entry.page);
+        final String formatted = formatNumber(entry.page);
         final String pageLabel =
             widget.pageSemanticLabelBuilder?.call(entry.page) ??
                 '$formatted페이지';
@@ -286,6 +319,7 @@ class _SeedPaginationState extends State<SeedPagination> {
     return Semantics(
       container: true,
       explicitChildNodes: true,
+      role: SemanticsRole.navigation,
       label: widget.semanticLabel ?? _defaultRootSemanticLabel,
       enabled: disabled ? false : null,
       child: Row(
@@ -298,7 +332,7 @@ class _SeedPaginationState extends State<SeedPagination> {
   }
 }
 
-class SeedPaginationButton extends StatelessWidget {
+class SeedPaginationButton extends StatefulWidget {
   const SeedPaginationButton({
     super.key,
     required this.child,
@@ -317,38 +351,60 @@ class SeedPaginationButton extends StatelessWidget {
   final bool autofocus;
 
   @override
+  State<SeedPaginationButton> createState() => _SeedPaginationButtonState();
+}
+
+class _SeedPaginationButtonState extends State<SeedPaginationButton> {
+  bool _hovered = false;
+
+  void _setHovered(bool value) {
+    if (_hovered != value) {
+      setState(() {
+        _hovered = value;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final SeedColors colors = SeedColors.of(context);
     final SeedRadii radii = SeedRadii.of(context);
-    final bool interactive = enabled && onPressed != null;
+    final bool interactive = widget.enabled && widget.onPressed != null;
     final Color iconColor = interactive ? colors.fgNeutral : colors.fgDisabled;
+    final Color backgroundColor = interactive && _hovered
+        ? colors.bgTransparentPressed
+        : colors.bgTransparent;
 
-    return SeedPressSurface(
-      onTap: interactive ? onPressed : null,
-      enabled: interactive,
-      backgroundColor: colors.bgTransparent,
-      pressedBackgroundColor: colors.bgTransparentPressed,
-      borderRadius: BorderRadius.circular(radii.r2),
-      padding: EdgeInsets.zero,
-      semanticLabel: semanticLabel,
-      isButton: true,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      cursor: interactive ? null : SystemMouseCursors.forbidden,
-      child: SizedBox(
-        width: _paginationSlotSize,
-        height: _paginationSlotSize,
-        child: Center(
-          child: SizedBox(
-            width: _paginationIconSize,
-            height: _paginationIconSize,
-            child: Center(
-              child: IconTheme(
-                data: IconThemeData(
-                  color: iconColor,
-                  size: _paginationIconSize,
+    return MouseRegion(
+      onEnter: (_) => _setHovered(true),
+      onExit: (_) => _setHovered(false),
+      child: SeedPressSurface(
+        onTap: interactive ? widget.onPressed : null,
+        enabled: interactive,
+        backgroundColor: backgroundColor,
+        pressedBackgroundColor: colors.bgTransparentPressed,
+        borderRadius: BorderRadius.circular(radii.r2),
+        padding: EdgeInsets.zero,
+        semanticLabel: widget.semanticLabel,
+        isButton: true,
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
+        cursor: interactive ? null : SystemMouseCursors.forbidden,
+        child: SizedBox(
+          width: _paginationSlotSize,
+          height: _paginationSlotSize,
+          child: Center(
+            child: SizedBox(
+              width: _paginationIconSize,
+              height: _paginationIconSize,
+              child: Center(
+                child: IconTheme(
+                  data: IconThemeData(
+                    color: iconColor,
+                    size: _paginationIconSize,
+                  ),
+                  child: widget.child,
                 ),
-                child: child,
               ),
             ),
           ),
@@ -358,7 +414,7 @@ class SeedPaginationButton extends StatelessWidget {
   }
 }
 
-class SeedPaginationPageItem extends StatelessWidget {
+class SeedPaginationPageItem extends StatefulWidget {
   const SeedPaginationPageItem({
     super.key,
     required this.label,
@@ -379,15 +435,39 @@ class SeedPaginationPageItem extends StatelessWidget {
   final bool autofocus;
 
   @override
+  State<SeedPaginationPageItem> createState() => _SeedPaginationPageItemState();
+}
+
+class _SeedPaginationPageItemState extends State<SeedPaginationPageItem> {
+  bool _hovered = false;
+
+  void _setHovered(bool value) {
+    if (_hovered != value) {
+      setState(() {
+        _hovered = value;
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final SeedColors colors = SeedColors.of(context);
     final SeedRadii radii = SeedRadii.of(context);
-    final bool resolvedEnabled = enabled && (selected || onPressed != null);
-    final Color backgroundColor = !resolvedEnabled
+    final bool selected = widget.selected;
+    final bool resolvedEnabled =
+        widget.enabled && (selected || widget.onPressed != null);
+    final Color baseBackground = !resolvedEnabled
         ? (selected ? colors.bgDisabled : colors.bgTransparent)
         : (selected ? colors.bgNeutralSolid : colors.bgTransparent);
+    final Color hoverBackgroundColor = !resolvedEnabled
+        ? baseBackground
+        : (selected
+            ? colors.bgNeutralSolidPressed
+            : colors.bgTransparentPressed);
+    final Color backgroundColor =
+        resolvedEnabled && _hovered ? hoverBackgroundColor : baseBackground;
     final Color pressedBackgroundColor = !resolvedEnabled
-        ? backgroundColor
+        ? baseBackground
         : (selected
             ? colors.bgNeutralSolidPressed
             : colors.bgTransparentPressed);
@@ -399,35 +479,39 @@ class SeedPaginationPageItem extends StatelessWidget {
       weight: SeedTypography.bold,
     ).copyWith(color: labelColor);
 
-    final Widget surface = SeedPressSurface(
-      onTap: resolvedEnabled
-          ? () {
-              if (selected) {
-                return;
+    final Widget surface = MouseRegion(
+      onEnter: (_) => _setHovered(true),
+      onExit: (_) => _setHovered(false),
+      child: SeedPressSurface(
+        onTap: resolvedEnabled
+            ? () {
+                if (selected) {
+                  return;
+                }
+                widget.onPressed?.call();
               }
-              onPressed?.call();
-            }
-          : null,
-      enabled: resolvedEnabled,
-      backgroundColor: backgroundColor,
-      pressedBackgroundColor: pressedBackgroundColor,
-      borderRadius: BorderRadius.circular(radii.r2),
-      padding: EdgeInsets.zero,
-      semanticLabel: semanticLabel,
-      isButton: true,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      cursor: resolvedEnabled ? null : SystemMouseCursors.forbidden,
-      child: SizedBox(
-        width: _paginationSlotSize,
-        height: _paginationSlotSize,
-        child: Center(
-          child: Text(
-            label,
-            style: labelStyle,
-            maxLines: 1,
-            softWrap: false,
-            overflow: TextOverflow.ellipsis,
+            : null,
+        enabled: resolvedEnabled,
+        backgroundColor: backgroundColor,
+        pressedBackgroundColor: pressedBackgroundColor,
+        borderRadius: BorderRadius.circular(radii.r2),
+        padding: EdgeInsets.zero,
+        semanticLabel: widget.semanticLabel,
+        isButton: true,
+        focusNode: widget.focusNode,
+        autofocus: widget.autofocus,
+        cursor: resolvedEnabled ? null : SystemMouseCursors.forbidden,
+        child: SizedBox(
+          width: _paginationSlotSize,
+          height: _paginationSlotSize,
+          child: Center(
+            child: Text(
+              widget.label,
+              style: labelStyle,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ),
       ),

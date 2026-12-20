@@ -1097,4 +1097,179 @@ void main() {
           result, SeedDateRange(start: _d(2026, 7, 10), end: _d(2026, 7, 13)));
     });
   });
+
+  group('showSeedDatePickerSheet', () {
+    testWidgets('opens as a bottom sheet and confirms selected date',
+        (WidgetTester tester) async {
+      DateTime? result;
+      await tester.pumpWidget(
+        _host(
+          Builder(
+            builder: (BuildContext context) {
+              return SeedButton(
+                label: 'Open sheet',
+                onPressed: () async {
+                  result = await showSeedDatePickerSheet(
+                    context: context,
+                    title: 'Pick a date',
+                    description: 'Choose a day',
+                    today: _today,
+                    initialViewDate: _d(2026, 7, 1),
+                    locale: 'en-US',
+                    confirmLabel: 'Select',
+                    cancelLabel: 'Cancel',
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open sheet'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SeedDatePicker), findsOneWidget);
+      expect(find.text('Pick a date'), findsOneWidget);
+      expect(find.text('Choose a day'), findsOneWidget);
+      expect(find.text('Cancel'), findsOneWidget);
+
+      SeedPressSurface confirmSurface = tester.widget<SeedPressSurface>(
+        find
+            .ancestor(
+              of: find.text('Select'),
+              matching: find.byType(SeedPressSurface),
+            )
+            .first,
+      );
+      expect(confirmSurface.enabled, isFalse);
+
+      await tester.tap(_cell(_d(2026, 7, 15)));
+      await tester.pumpAndSettle();
+      confirmSurface = tester.widget<SeedPressSurface>(
+        find
+            .ancestor(
+              of: find.text('Select'),
+              matching: find.byType(SeedPressSurface),
+            )
+            .first,
+      );
+      expect(confirmSurface.enabled, isTrue);
+
+      await tester.tap(find.text('Select'));
+      await tester.pumpAndSettle();
+      expect(result, _d(2026, 7, 15));
+      expect(find.byType(SeedDatePicker), findsNothing);
+    });
+
+    testWidgets('supports initial date and cancel returns null',
+        (WidgetTester tester) async {
+      DateTime? result = _d(2026, 1, 1);
+      await tester.pumpWidget(
+        _host(
+          Builder(
+            builder: (BuildContext context) {
+              return SeedButton(
+                label: 'Open sheet',
+                onPressed: () async {
+                  result = await showSeedDatePickerSheet(
+                    context: context,
+                    initialDate: _d(2026, 7, 10),
+                    initialViewDate: _d(2026, 7, 1),
+                    today: _today,
+                    confirmLabel: 'Apply',
+                    cancelLabel: 'Dismiss',
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open sheet'));
+      await tester.pumpAndSettle();
+      final SeedPressSurface confirmSurface = tester.widget<SeedPressSurface>(
+        find
+            .ancestor(
+              of: find.text('Apply'),
+              matching: find.byType(SeedPressSurface),
+            )
+            .first,
+      );
+      expect(confirmSurface.enabled, isTrue);
+      await tester.tap(find.text('Dismiss'));
+      await tester.pumpAndSettle();
+      expect(result, isNull);
+      expect(find.byType(SeedDatePicker), findsNothing);
+    });
+
+    testWidgets('range sheet confirms only complete range',
+        (WidgetTester tester) async {
+      SeedDateRange? result;
+      await tester.pumpWidget(
+        _host(
+          Builder(
+            builder: (BuildContext context) {
+              return SeedButton(
+                label: 'Open range sheet',
+                onPressed: () async {
+                  result = await showSeedDateRangePickerSheet(
+                    context: context,
+                    title: 'Choose dates',
+                    initialViewDate: _d(2026, 7, 1),
+                    today: _today,
+                    confirmLabel: 'Select',
+                    cancelLabel: 'Cancel',
+                  );
+                },
+              );
+            },
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Open range sheet'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SeedDateRangePicker), findsOneWidget);
+      SeedPressSurface confirmSurface = tester.widget<SeedPressSurface>(
+        find
+            .ancestor(
+              of: find.text('Select'),
+              matching: find.byType(SeedPressSurface),
+            )
+            .first,
+      );
+      expect(confirmSurface.enabled, isFalse);
+
+      await tester.tap(_cell(_d(2026, 7, 10)));
+      await tester.pumpAndSettle();
+      confirmSurface = tester.widget<SeedPressSurface>(
+        find
+            .ancestor(
+              of: find.text('Select'),
+              matching: find.byType(SeedPressSurface),
+            )
+            .first,
+      );
+      expect(confirmSurface.enabled, isFalse);
+
+      await tester.tap(_cell(_d(2026, 7, 13)));
+      await tester.pumpAndSettle();
+      confirmSurface = tester.widget<SeedPressSurface>(
+        find
+            .ancestor(
+              of: find.text('Select'),
+              matching: find.byType(SeedPressSurface),
+            )
+            .first,
+      );
+      expect(confirmSurface.enabled, isTrue);
+      await tester.tap(find.text('Select'));
+      await tester.pumpAndSettle();
+      expect(
+        result,
+        SeedDateRange(start: _d(2026, 7, 10), end: _d(2026, 7, 13)),
+      );
+    });
+  });
 }

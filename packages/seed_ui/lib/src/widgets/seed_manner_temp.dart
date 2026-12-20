@@ -250,7 +250,7 @@ class SeedMannerTempBadge extends StatelessWidget {
         child: Text(
           _formatMannerTemperature(temperature),
           style: labelStyle,
-          textAlign: TextAlign.center,
+          textAlign: TextAlign.start,
         ),
       ),
     );

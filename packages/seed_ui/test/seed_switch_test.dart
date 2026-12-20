@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
@@ -16,6 +17,7 @@ Widget _host(
   Widget child, {
   ThemeData? theme,
   bool disableAnimations = false,
+  double textScale = 1,
 }) {
   return MaterialApp(
     debugShowCheckedModeBanner: false,
@@ -24,7 +26,10 @@ Widget _host(
       builder: (BuildContext context) {
         final MediaQueryData media = MediaQuery.of(context);
         return MediaQuery(
-          data: media.copyWith(disableAnimations: disableAnimations),
+          data: media.copyWith(
+            disableAnimations: disableAnimations,
+            textScaler: TextScaler.linear(textScale),
+          ),
           child: Scaffold(body: Center(child: child)),
         );
       },
@@ -506,6 +511,169 @@ void main() {
       semantics = _switchSemantics(tester);
       expect(semantics.properties.label, 'Custom switch');
       expect(semantics.excludeSemantics, isTrue);
+    });
+
+    testWidgets('uses defaultChecked fallback when becoming uncontrolled',
+        (WidgetTester tester) async {
+      const ValueKey<String> switchKey = ValueKey<String>('fallback-switch');
+      await tester.pumpWidget(
+        _host(
+          const SeedSwitch(
+            key: switchKey,
+            label: 'Fallback',
+            checked: false,
+            defaultChecked: false,
+          ),
+        ),
+      );
+      expect(_switchSemantics(tester).properties.toggled, isFalse);
+      await tester.pumpWidget(
+        _host(
+          const SeedSwitch(
+            key: switchKey,
+            label: 'Fallback',
+            checked: true,
+            defaultChecked: false,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(_switchSemantics(tester).properties.toggled, isTrue);
+      await tester.pumpWidget(
+        _host(
+          const SeedSwitch(
+            key: switchKey,
+            label: 'Fallback',
+            defaultChecked: false,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(_switchSemantics(tester).properties.toggled, isFalse);
+      await tester.pumpWidget(
+        _host(
+          SeedSwitch(
+            key: switchKey,
+            label: 'Fallback',
+            onCheckedChange: (bool value) {},
+          ),
+        ),
+      );
+      await tester.tap(find.byType(SeedSwitch));
+      await tester.pumpAndSettle();
+      expect(_switchSemantics(tester).properties.toggled, isTrue);
+      await tester.pumpWidget(
+        _host(
+          SeedSwitch(
+            key: switchKey,
+            label: 'Fallback',
+            checked: false,
+            onCheckedChange: (bool value) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _host(
+          SeedSwitch(
+            key: switchKey,
+            label: 'Fallback',
+            onCheckedChange: (bool value) {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(_switchSemantics(tester).properties.toggled, isTrue);
+    });
+
+    testWidgets('scales label top margin with the ambient text scaler',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedSwitch(
+            label: 'Scaled',
+            size: SeedSwitchSize.size16,
+          ),
+          textScale: 1.5,
+        ),
+      );
+      final Offset rootTopLeft = tester.getTopLeft(find.byType(SeedSwitch));
+      final Offset labelTopLeft = tester.getTopLeft(find.byKey(_labelKey));
+      final double scaledLineHeight =
+          TextScaler.linear(1.5).scale(13) * 18 / 13;
+      expect(
+        labelTopLeft.dy - rootTopLeft.dy,
+        closeTo((24 - scaledLineHeight) / 2, 0.001),
+      );
+    });
+
+    testWidgets('ignores repeated keyboard activations',
+        (WidgetTester tester) async {
+      final FocusNode focusNode = FocusNode();
+      addTearDown(focusNode.dispose);
+      final List<bool> changes = <bool>[];
+      await tester.pumpWidget(
+        _host(
+          SeedSwitch(
+            label: 'Repeat',
+            focusNode: focusNode,
+            onCheckedChange: changes.add,
+          ),
+        ),
+      );
+      focusNode.requestFocus();
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(changes, <bool>[true]);
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(changes, <bool>[true]);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(changes, <bool>[true, false]);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+    });
+
+    testWidgets('applies reduced motion changes without animating',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedSwitch(
+            label: 'Reduced',
+            onCheckedChange: (bool value) {},
+          ),
+          disableAnimations: true,
+        ),
+      );
+      await tester.tap(find.byType(SeedSwitch));
+      await tester.pump();
+      expect(_trackColor(tester), SeedColors.light.bgBrandSolid);
+      expect(_thumbColor(tester), SeedColors.light.fgOnBrandSolid);
+      expect(_thumbTranslate(tester), closeTo(20, 0.000001));
+      expect(_thumbScale(tester), closeTo(1, 0.000001));
+      expect(_trackColor(tester), SeedColors.light.bgBrandSolid);
+      await tester.tap(find.byType(SeedSwitch));
+      await tester.pump();
+      expect(_trackColor(tester), SeedColors.light.palette.gray600);
+      expect(_thumbTranslate(tester), closeTo(0, 0.000001));
+      expect(_thumbScale(tester), closeTo(0.8, 0.000001));
+    });
+
+    testWidgets('merges custom child label semantics into the switch node',
+        (WidgetTester tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      await tester.pumpWidget(
+        _host(const SeedSwitch(child: Text('Custom child'))),
+      );
+      expect(find.bySemanticsLabel('Custom child'), findsOneWidget);
+      final dynamic data =
+          tester.getSemantics(find.byType(SeedSwitch)).getSemanticsData();
+      expect(data.label, 'Custom child');
+      handle.dispose();
     });
 
     testWidgets('disabled label starts at source opacity without flashing',

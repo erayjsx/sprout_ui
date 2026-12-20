@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
@@ -325,6 +327,63 @@ void main() {
       );
       expect(find.byIcon(Icons.open_in_new), findsOneWidget);
       expect(find.byIcon(Icons.north_east), findsNothing);
+    });
+
+    testWidgets('clips oversized explicit suffix icons to source slot size',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedFooterLinkText(
+            label: 'External',
+            suffixIcon: Icon(Icons.open_in_new, size: 32),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getSize(find.byIcon(Icons.open_in_new)),
+        const Size(12, 12),
+      );
+      final Finder clip = find
+          .ancestor(
+            of: find.byIcon(Icons.open_in_new),
+            matching: find.byType(ClipRect),
+          )
+          .first;
+      expect(tester.getSize(clip), const Size(12, 12));
+    });
+
+    testWidgets('hover changes text color while suffix icon keeps base color',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedFooterLinkText(
+            label: '개인정보처리방침',
+            showExternalIcon: true,
+          ),
+        ),
+      );
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.byType(SeedFooterLinkText)));
+      await tester.pump();
+      expect(_linkTextStyle(tester).style.color, SeedColors.light.fgNeutral);
+      final IconTheme activeIconTheme = tester.widget<IconTheme>(
+        find
+            .ancestor(
+              of: find.byIcon(Icons.north_east),
+              matching: find.byType(IconTheme),
+            )
+            .first,
+      );
+      expect(activeIconTheme.data.color, SeedColors.light.fgNeutralMuted);
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      expect(
+          _linkTextStyle(tester).style.color, SeedColors.light.fgNeutralMuted);
     });
 
     testWidgets(

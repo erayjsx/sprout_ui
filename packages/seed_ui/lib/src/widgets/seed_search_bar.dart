@@ -1,3 +1,5 @@
+import 'dart:ui' show SemanticsInputType;
+
 import 'package:flutter/services.dart'
     show LengthLimitingTextInputFormatter, TextInputFormatter;
 import 'package:material_ui/material_ui.dart';
@@ -93,6 +95,7 @@ class SeedSearchBar extends StatefulWidget {
 class _SeedSearchBarState extends State<SeedSearchBar> {
   late TextEditingController _controller;
   late FocusNode _focusNode;
+  late FocusNode _clearFocusNode;
   bool _ownsController = false;
   bool _ownsFocusNode = false;
 
@@ -101,6 +104,7 @@ class _SeedSearchBarState extends State<SeedSearchBar> {
     super.initState();
     _attachController();
     _attachFocusNode();
+    _clearFocusNode = FocusNode(debugLabel: 'SeedSearchBarClear');
   }
 
   void _attachController() {
@@ -151,6 +155,7 @@ class _SeedSearchBarState extends State<SeedSearchBar> {
     if (_ownsFocusNode) {
       _focusNode.dispose();
     }
+    _clearFocusNode.dispose();
     super.dispose();
   }
 
@@ -181,7 +186,7 @@ class _SeedSearchBarState extends State<SeedSearchBar> {
     if (!widget.enabled || widget.readOnly) {
       return;
     }
-    final bool hadFocus = _focusNode.hasFocus;
+    final bool hadFocus = _focusNode.hasFocus || _clearFocusNode.hasFocus;
     _controller.clear();
     _handleChanged('');
     widget.onClear?.call();
@@ -287,7 +292,10 @@ class _SeedSearchBarState extends State<SeedSearchBar> {
       onEditingComplete: _handleEditingComplete,
       onSubmitted: _handleSubmitted,
       onTap: widget.onTap,
-      onTapOutside: widget.onTapOutside ?? (PointerDownEvent _) {},
+      onTapOutside: widget.onTapOutside ??
+          (PointerDownEvent _) {
+            _focusNode.unfocus();
+          },
       style: textStyle.copyWith(color: valueColor),
       decoration: InputDecoration(
         hintText: widget.placeholder,
@@ -307,6 +315,7 @@ class _SeedSearchBarState extends State<SeedSearchBar> {
 
     final Widget labeledInput = Semantics(
       label: widget.semanticLabel,
+      inputType: SemanticsInputType.search,
       child: textField,
     );
 
@@ -336,6 +345,7 @@ class _SeedSearchBarState extends State<SeedSearchBar> {
               padding: const EdgeInsets.all(_clearPadding),
               semanticLabel: widget.clearButtonLabel,
               isButton: true,
+              focusNode: _clearFocusNode,
               child: Icon(
                 Icons.cancel,
                 size: _clearIconSize,
@@ -346,6 +356,6 @@ class _SeedSearchBarState extends State<SeedSearchBar> {
       ),
     );
 
-    return inputContainer;
+    return TextFieldTapRegion(child: inputContainer);
   }
 }

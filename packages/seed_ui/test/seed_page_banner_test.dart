@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
@@ -6,6 +8,7 @@ Widget _host(
   Widget child, {
   ThemeData? theme,
   bool disableAnimations = false,
+  double width = 320,
 }) {
   final ThemeData resolvedTheme = theme ?? SeedTheme.light();
   return MaterialApp(
@@ -21,7 +24,7 @@ Widget _host(
           child: Scaffold(
             body: Align(
               alignment: Alignment.topCenter,
-              child: SizedBox(width: 320, child: child),
+              child: SizedBox(width: width, child: child),
             ),
           ),
         );
@@ -342,6 +345,98 @@ void main() {
       expect(actionCount, 1);
     });
 
+    testWidgets('wraps the action button below long content on narrow widths',
+        (WidgetTester tester) async {
+      const String description =
+          '아주 긴 안내 문구가 페이지 배너의 좁은 너비를 가득 채워서 액션 버튼이 다음 줄로 내려가야 합니다.';
+      await tester.pumpWidget(
+        _host(
+          const SeedPageBanner(
+            description: description,
+            actionLabel: '자세히 보기',
+          ),
+          width: 180,
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final Finder body = find.byWidget(_richTextWidget(tester));
+      final double actionTop = tester.getTopLeft(find.text('자세히 보기')).dy;
+      final double bodyBottom = tester.getBottomLeft(body).dy;
+      expect(actionTop, greaterThan(bodyBottom));
+      expect(
+          tester.getSize(find.byType(SeedPageBanner)).height, greaterThan(39));
+    });
+
+    testWidgets('clips oversized explicit prefix and close icons to slots',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedPageBanner(
+            description: 'Icons',
+            prefixIcon: const Icon(Icons.info, size: 32),
+            closeIcon: const Icon(Icons.close, size: 32),
+            onDismiss: () {},
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byIcon(Icons.info)), const Size(16, 16));
+      expect(tester.getSize(find.byIcon(Icons.close)), const Size(16, 16));
+      for (final IconData icon in <IconData>[Icons.info, Icons.close]) {
+        final Finder clip = find
+            .ancestor(of: find.byIcon(icon), matching: find.byType(ClipRect))
+            .first;
+        expect(tester.getSize(clip), const Size(16, 16));
+      }
+    });
+
+    testWidgets('highlights actionable banner and close button on hover',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedPageBanner(
+            description: 'Hover',
+            onTap: () {},
+          ),
+        ),
+      );
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.byType(SeedPageBanner)));
+      await tester.pump();
+      SeedPressSurface surface =
+          tester.widget<SeedPressSurface>(find.byType(SeedPressSurface));
+      expect(surface.backgroundColor, SeedColors.light.bgNeutralWeakPressed);
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      surface = tester.widget<SeedPressSurface>(find.byType(SeedPressSurface));
+      expect(surface.backgroundColor, SeedColors.light.bgNeutralWeak);
+
+      await tester.pumpWidget(
+        _host(
+          SeedPageBanner(
+            key: const ValueKey<String>('close-hover'),
+            description: 'Hover close',
+            onDismiss: () {},
+          ),
+        ),
+      );
+      await mouse.moveTo(tester.getCenter(find.byIcon(Icons.close)));
+      await tester.pump();
+      surface = tester.widget<SeedPressSurface>(find.byType(SeedPressSurface));
+      expect(
+        surface.backgroundColor,
+        SeedColors.light.bgTransparentPressed,
+      );
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      surface = tester.widget<SeedPressSurface>(find.byType(SeedPressSurface));
+      expect(surface.backgroundColor, SeedColors.light.bgTransparent);
+    });
+
     testWidgets('supports custom suffix slot', (WidgetTester tester) async {
       await tester.pumpWidget(
         _host(
@@ -462,6 +557,44 @@ void main() {
       await tester.pump();
       expect(tapCount, 1);
       semantics.dispose();
+    });
+
+    testWidgets('actionable magic banner switches gradient on hover and press',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedPageBanner(
+            tone: SeedPageBannerTone.magic,
+            description: 'Magic',
+            onTap: () {},
+          ),
+        ),
+      );
+      BoxDecoration decoration =
+          _gradientContainer(tester).decoration! as BoxDecoration;
+      expect(
+        _gradientColors(decoration),
+        <Color>[Color(0xFFFEF6F7), Color(0xFFFEF0E7), Color(0xFFF9F7F5)],
+      );
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.byType(SeedPageBanner)));
+      await tester.pump();
+      decoration = _gradientContainer(tester).decoration! as BoxDecoration;
+      expect(
+        _gradientColors(decoration),
+        <Color>[Color(0xFFFBF0F2), Color(0xFFFFE8DB), Color(0xFFF5F2EF)],
+      );
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      decoration = _gradientContainer(tester).decoration! as BoxDecoration;
+      expect(
+        _gradientColors(decoration),
+        <Color>[Color(0xFFFEF6F7), Color(0xFFFEF0E7), Color(0xFFF9F7F5)],
+      );
     });
 
     testWidgets('actionable magic banner switches to pressed gradient',

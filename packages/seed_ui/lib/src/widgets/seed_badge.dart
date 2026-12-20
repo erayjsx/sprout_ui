@@ -105,6 +105,8 @@ class SeedBadge extends StatelessWidget {
                       onTap: onAction,
                       enabled: true,
                       isButton: true,
+                      focusRingInside: true,
+                      borderRadius: BorderRadius.circular(metrics.radius),
                       minWidth: metrics.actionSize,
                       minHeight: metrics.actionSize,
                       padding: EdgeInsets.zero,

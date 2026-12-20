@@ -163,22 +163,20 @@ class SeedAttachmentInput extends StatelessWidget {
     if (hasItemsRow) {
       itemsRow = Transform.translate(
         offset: const Offset(0, -_dimensionX1),
-        child: Padding(
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          controller: scrollController,
           padding: const EdgeInsets.only(top: _dimensionX1),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            controller: scrollController,
-            child: Padding(
-              padding: const EdgeInsets.only(right: _removeButtonOffset),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                spacing: _dimensionX2,
-                children: <Widget>[
-                  if (resolvedTrigger != null) resolvedTrigger,
-                  ...children,
-                ],
-              ),
+          child: Padding(
+            padding: const EdgeInsets.only(right: _removeButtonOffset),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              spacing: _dimensionX2,
+              children: <Widget>[
+                if (resolvedTrigger != null) resolvedTrigger,
+                ...children,
+              ],
             ),
           ),
         ),
@@ -587,7 +585,8 @@ class SeedAttachmentInputItem extends StatelessWidget {
     final bool showRemove = showRemoveButton && !dragging;
     final bool canRemove =
         resolvedEnabled && !resolvedReadOnly && onRemove != null;
-    final bool canRetry = resolvedEnabled && !resolvedReadOnly;
+    final bool canRetry =
+        resolvedEnabled && !resolvedReadOnly && onRetry != null;
     final Color contentColor = muted ? colors.fgDisabled : colors.fgNeutral;
     final Color metaColor = muted ? colors.fgDisabled : colors.fgNeutralSubtle;
     final Color thumbnailIconColor =

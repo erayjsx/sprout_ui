@@ -721,6 +721,51 @@ void main() {
       );
     });
 
+    testWidgets('auto-collapses below the large breakpoint and clips',
+        (WidgetTester tester) async {
+      Widget buildNavigation() {
+        return SeedSideNavigation(
+          child: SeedSideNavigationContent(
+            children: <Widget>[
+              SeedSideNavigationGroup(
+                children: <Widget>[
+                  SeedSideNavigationItem(
+                    label: 'Home',
+                    prefixIcon: const Icon(Icons.home),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      }
+
+      await tester.pumpWidget(
+        _navigationHost(
+          buildNavigation(),
+          size: const Size(1024, 900),
+        ),
+      );
+      expect(tester.getSize(find.byType(SeedSideNavigation)).width, 56);
+      expect(find.text('Home'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(SeedSideNavigation),
+          matching: find.byType(ClipRect),
+        ),
+        findsWidgets,
+      );
+      await tester.pumpWidget(
+        _navigationHost(
+          buildNavigation(),
+          size: const Size(1440, 900),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(SeedSideNavigation)).width, 240);
+      expect(find.text('Home'), findsOneWidget);
+    });
+
     testWidgets('skips width animation when disableAnimations is true',
         (WidgetTester tester) async {
       await tester.pumpWidget(

@@ -221,18 +221,17 @@ class _SeedImageFrameState extends State<SeedImageFrame> {
       ),
     );
 
-    Widget sizedFrame = frame;
+    final Widget ratioFrame;
     if (widget.width != null || widget.height != null) {
-      sizedFrame = SizedBox(
-        width: widget.width,
-        height: widget.height,
+      final double width = widget.width ?? widget.height! * widget.ratio;
+      final double height = widget.height ?? widget.width! / widget.ratio;
+      ratioFrame = SizedBox(width: width, height: height, child: frame);
+    } else {
+      ratioFrame = AspectRatio(
+        aspectRatio: widget.ratio,
         child: frame,
       );
     }
-    final Widget ratioFrame = AspectRatio(
-      aspectRatio: widget.ratio,
-      child: sizedFrame,
-    );
 
     return Semantics(
       container: true,
@@ -518,6 +517,10 @@ class _SeedReactionHeartPainter extends CustomPainter {
   static const double _viewBoxLeft = 8;
   static const double _viewBoxTop = 9;
   static const double _viewBoxSize = 24;
+  static const double _heartGradientStartX = 7;
+  static const double _heartGradientStartY = 8.5;
+  static const double _heartGradientEndX = 26.0974;
+  static const double _heartGradientEndY = 10.5391;
   static const double _shadowOffsetY = 2;
   static const double _shadowSigma = 2;
 
@@ -545,16 +548,21 @@ class _SeedReactionHeartPainter extends CustomPainter {
           ),
       );
       canvas.restore();
-      final Rect bounds = Offset.zero & size;
       final Paint fillPaint = Paint()
         ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+          begin: Alignment(
+            (((_heartGradientStartX - _viewBoxLeft) / _viewBoxSize) * 2) - 1,
+            (((_heartGradientStartY - _viewBoxTop) / _viewBoxSize) * 2) - 1,
+          ),
+          end: Alignment(
+            (((_heartGradientEndX - _viewBoxLeft) / _viewBoxSize) * 2) - 1,
+            (((_heartGradientEndY - _viewBoxTop) / _viewBoxSize) * 2) - 1,
+          ),
           colors: const <Color>[
             _heartSelectedStartColor,
             _heartSelectedEndColor,
           ],
-        ).createShader(bounds);
+        ).createShader(Offset.zero & size);
       canvas.drawPath(fillPath, fillPaint);
       return;
     }

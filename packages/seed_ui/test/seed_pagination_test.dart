@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind, SemanticsRole;
+
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -571,6 +573,95 @@ void main() {
       await tester.tap(find.byType(SeedPaginationButton));
       await tester.pumpAndSettle();
       expect(presses, 2);
+    });
+
+    testWidgets('exposes navigation role and reports controlled constraints',
+        (WidgetTester tester) async {
+      final SemanticsHandle handle = tester.ensureSemantics();
+      final List<int> changes = <int>[];
+      await tester.pumpWidget(
+        _host(
+          SeedPagination(
+            totalPages: 10,
+            page: 99,
+            onPageChange: changes.add,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(changes, <int>[10]);
+      expect(
+        tester.getSemantics(find.byType(SeedPagination)).role,
+        SemanticsRole.navigation,
+      );
+      expect(_pageItem(tester, '10').selected, isTrue);
+      await tester.pump();
+      expect(changes, <int>[10]);
+      handle.dispose();
+    });
+
+    testWidgets('formats visible page labels with numberFormatter',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedPagination(
+            totalPages: 1000,
+            defaultPage: 500,
+            numberFormatter: (int value) => 'p$value',
+          ),
+        ),
+      );
+      for (final String label in <String>[
+        'p1',
+        'p499',
+        'p500',
+        'p501',
+        'p1000',
+      ]) {
+        expect(find.text(label), findsOneWidget);
+      }
+      expect(find.text('500'), findsNothing);
+      expect(_itemSurface(tester, 'p500').semanticLabel, 'p500페이지');
+    });
+
+    testWidgets('hover uses pressed backgrounds unless disabled',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(const SeedPagination(totalPages: 10, defaultPage: 5)),
+      );
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(_itemFinder('4')));
+      await tester.pumpAndSettle();
+      expect(
+        _itemSurface(tester, '4').backgroundColor,
+        SeedColors.light.bgTransparentPressed,
+      );
+      await mouse.moveTo(tester.getCenter(_itemFinder('5')));
+      await tester.pumpAndSettle();
+      expect(
+        _itemSurface(tester, '5').backgroundColor,
+        SeedColors.light.bgNeutralSolidPressed,
+      );
+      await mouse.moveTo(tester.getCenter(_buttonFinder('다음 페이지')));
+      await tester.pumpAndSettle();
+      expect(
+        _buttonSurface(tester, '다음 페이지').backgroundColor,
+        SeedColors.light.bgTransparentPressed,
+      );
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+      expect(
+        _itemSurface(tester, '5').backgroundColor,
+        SeedColors.light.bgNeutralSolid,
+      );
+      expect(
+        _buttonSurface(tester, '다음 페이지').backgroundColor,
+        SeedColors.light.bgTransparent,
+      );
     });
 
     testWidgets('supports selecting a page item with selected semantics',

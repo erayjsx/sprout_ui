@@ -186,6 +186,39 @@ void main() {
     expect(tester.getSize(indicatorFinder), const Size.square(6));
   });
 
+  testWidgets('scales required indicator and disables overlay motion',
+      (WidgetTester tester) async {
+    final Finder indicatorFinder = find.byWidgetPredicate(
+      (Widget widget) =>
+          widget is CustomPaint &&
+          widget.painter != null &&
+          widget.painter.runtimeType
+              .toString()
+              .contains('SeedRequiredIndicatorPainter'),
+    );
+    await tester.pumpWidget(
+      _host(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: const SeedTextField(
+            label: 'Label',
+            showRequiredIndicator: true,
+          ),
+        ),
+      ),
+    );
+    expect(tester.getSize(indicatorFinder), const Size.square(9));
+    await tester.pumpWidget(
+      _host(
+        const MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: SeedTextField(label: 'Reduced'),
+        ),
+      ),
+    );
+    expect(_overlay(tester).duration, Duration.zero);
+  });
+
   testWidgets('renders description and error footer states',
       (WidgetTester tester) async {
     await tester.pumpWidget(

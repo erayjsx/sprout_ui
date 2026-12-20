@@ -413,6 +413,9 @@ class _SeedTimePickerState extends State<SeedTimePicker> {
       itemHeight: _timePickerItemHeight,
       visibleItemCount: _timePickerVisibleItemCount,
       width: widget.width,
+      itemTextStyle: const TextStyle(
+        fontFeatures: <FontFeature>[FontFeature.tabularFigures()],
+      ),
     );
   }
 }

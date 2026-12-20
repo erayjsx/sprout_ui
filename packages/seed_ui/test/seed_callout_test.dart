@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
@@ -483,6 +485,40 @@ void main() {
       );
       await darkGesture.up();
       await tester.pump();
+    });
+
+    testWidgets('actionable magic hover uses pressed gradient',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedCallout(
+            variant: SeedCalloutVariant.actionable,
+            tone: SeedCalloutTone.magic,
+            description: 'Magic hover',
+            onTap: () {},
+          ),
+        ),
+      );
+      final TestGesture mouse =
+          await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(find.byType(SeedPressSurface)));
+      await tester.pump(const Duration(milliseconds: 110));
+      expect(
+        _gradientColors(
+          _gradientContainer(tester).decoration! as BoxDecoration,
+        ),
+        <Color>[Color(0xFFFBF0F2), Color(0xFFFFE8DB), Color(0xFFF5F2EF)],
+      );
+      await mouse.moveTo(Offset.zero);
+      await tester.pump(const Duration(milliseconds: 110));
+      expect(
+        _gradientColors(
+          _gradientContainer(tester).decoration! as BoxDecoration,
+        ),
+        <Color>[Color(0xFFFEF6F7), Color(0xFFFEF0E7), Color(0xFFF9F7F5)],
+      );
     });
 
     testWidgets('dismissible variant renders source close button and dismisses',

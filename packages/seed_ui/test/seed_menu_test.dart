@@ -856,6 +856,9 @@ void main() {
         return surface.focusNode?.hasFocus ?? false;
       }
 
+      expect(focused('First'), isFalse);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
       expect(focused('First'), isTrue);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pump();
@@ -878,6 +881,146 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
       expect(find.text('First'), findsNothing);
+    });
+
+    testWidgets('keyboard trigger opens and focuses first or last item',
+        (WidgetTester tester) async {
+      final List<(LogicalKeyboardKey, String, String)> cases =
+          <(LogicalKeyboardKey, String, String)>[
+        (LogicalKeyboardKey.arrowDown, 'First', 'keyboard_down'),
+        (LogicalKeyboardKey.arrowUp, 'Third', 'keyboard_up'),
+        (LogicalKeyboardKey.enter, 'First', 'keyboard_enter'),
+        (LogicalKeyboardKey.space, 'First', 'keyboard_space'),
+      ];
+      for (final (LogicalKeyboardKey key, String expectedLabel, String id)
+          in cases) {
+        await tester.pumpWidget(
+          _host(
+            Center(
+              child: SeedMenu(
+                key: ValueKey<String>(id),
+                trigger: const Text('Keyboard open'),
+                groups: const <Widget>[
+                  SeedMenuGroup(
+                    children: <Widget>[
+                      SeedMenuItem(label: 'First'),
+                      SeedMenuItem(label: 'Second'),
+                      SeedMenuItem(label: 'Third'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+        final SeedPressSurface triggerSurface = tester.widget<SeedPressSurface>(
+          find
+              .ancestor(
+                of: find.text('Keyboard open'),
+                matching: find.byType(SeedPressSurface),
+              )
+              .first,
+        );
+        triggerSurface.focusNode!.requestFocus();
+        await tester.pump();
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+        expect(find.text(expectedLabel), findsOneWidget, reason: id);
+        expect(
+          _itemSurface(tester, expectedLabel).focusNode?.hasFocus,
+          isTrue,
+          reason: id,
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.text(expectedLabel), findsNothing, reason: id);
+      }
+    });
+
+    testWidgets('mouse open keeps focus off items and supports typeahead',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          Center(
+            child: SeedMenu(
+              trigger: const Text('Typeahead open'),
+              groups: const <Widget>[
+                SeedMenuGroup(
+                  children: <Widget>[
+                    SeedMenuItem(label: 'Apple'),
+                    SeedMenuItem(label: 'Banana'),
+                    SeedMenuItem(label: 'Cherry'),
+                    SeedMenuItem(label: 'Résumé'),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Typeahead open'));
+      await tester.pumpAndSettle();
+      expect(_itemSurface(tester, 'Apple').focusNode?.hasFocus, isFalse);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyB, character: 'b');
+      await tester.pump();
+      expect(_itemSurface(tester, 'Banana').focusNode?.hasFocus, isTrue);
+      await tester.pump(const Duration(milliseconds: 800));
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyR, character: 'r');
+      await tester.pump();
+      expect(_itemSurface(tester, 'Résumé').focusNode?.hasFocus, isTrue);
+    });
+
+    testWidgets(
+        'outside press dismisses without blocking the underlying button',
+        (WidgetTester tester) async {
+      int outsideTaps = 0;
+      final List<SeedMenuOpenChangeReason> reasons =
+          <SeedMenuOpenChangeReason>[];
+      await tester.pumpWidget(
+        _host(
+          Stack(
+            children: <Widget>[
+              Positioned(
+                left: 20,
+                top: 20,
+                child: SeedMenu(
+                  trigger: const Text('Non modal'),
+                  onOpenChange: (
+                    bool open,
+                    SeedMenuOpenChangeReason reason,
+                  ) {
+                    reasons.add(reason);
+                  },
+                  groups: <Widget>[
+                    SeedMenuGroup(
+                      children: <Widget>[
+                        SeedMenuItem(label: 'Modal item', onTap: () {}),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                right: 20,
+                bottom: 20,
+                child: SeedButton(
+                  label: 'Outside button',
+                  variant: SeedButtonVariant.neutralWeak,
+                  onPressed: () => outsideTaps++,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.tap(find.text('Non modal'));
+      await tester.pumpAndSettle();
+      expect(find.text('Modal item'), findsOneWidget);
+      await tester.tap(find.text('Outside button'));
+      await tester.pumpAndSettle();
+      expect(outsideTaps, 1);
+      expect(find.text('Modal item'), findsNothing);
+      expect(reasons.last, SeedMenuOpenChangeReason.interactOutside);
     });
 
     testWidgets('disabled items ignore taps and selected exposes semantics',

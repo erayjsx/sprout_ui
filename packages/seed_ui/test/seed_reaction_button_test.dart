@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
@@ -412,6 +414,92 @@ void main() {
       expect(hasFocusRing, isTrue);
       focusNode.unfocus();
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('clips oversized explicit prefix icons to the source slot', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          SeedReactionButton(
+            prefixIcon: const Icon(Icons.face, size: 32),
+            label: 'Icon',
+            onPressedChanged: (_) {},
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byIcon(Icons.face)), const Size(18, 18));
+      final Finder clip = find
+          .ancestor(
+            of: find.byIcon(Icons.face),
+            matching: find.byType(ClipRect),
+          )
+          .first;
+      expect(tester.getSize(clip), const Size(18, 18));
+    });
+
+    testWidgets('uses pressed background on hover for toggled states', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          SeedReactionButton(
+            label: '도움돼요',
+            onPressedChanged: (_) {},
+          ),
+        ),
+      );
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.byType(SeedPressSurface)));
+      await tester.pump();
+      expect(_targetColor(tester), SeedColors.light.bgTransparentPressed);
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      expect(_targetColor(tester), SeedColors.light.bgTransparent);
+
+      await tester.pumpWidget(
+        _host(
+          SeedReactionButton(
+            key: const ValueKey<String>('selected-hover'),
+            label: '도움돼요',
+            pressed: true,
+            onPressedChanged: (_) {},
+          ),
+        ),
+      );
+      await mouse.moveTo(tester.getCenter(find.byType(SeedPressSurface)));
+      await tester.pump();
+      expect(_targetColor(tester), SeedColors.light.bgTransparentPressed);
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      expect(_targetColor(tester), SeedColors.light.bgTransparent);
+    });
+
+    testWidgets('keeps loading background while pressed', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(
+        _host(
+          SeedReactionButton(
+            label: '도움돼요',
+            loading: true,
+            onPressedChanged: (_) {},
+          ),
+        ),
+      );
+      final TestGesture gesture = await tester.startGesture(
+        tester.getCenter(find.byType(SeedPressSurface)),
+      );
+      await tester.pump();
+      expect(_targetColor(tester), SeedColors.light.bgNeutralWeakPressed);
+      await gesture.moveTo(const Offset(1, 1));
+      await gesture.up();
+      await tester.pump();
     });
 
     testWidgets('uses pressed background while pointer is down', (

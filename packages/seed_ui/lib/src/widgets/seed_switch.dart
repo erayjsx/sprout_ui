@@ -13,6 +13,10 @@ enum SeedSwitchTone { brand, neutral }
 
 enum SeedSwitchSize { size16, size24, size32 }
 
+class _SeedSwitchActivateIntent extends Intent {
+  const _SeedSwitchActivateIntent();
+}
+
 const Duration _seedColorDelay = Duration(milliseconds: 20);
 const double _seedDisabledTrackOpacity = 0.38;
 const double _seedDisabledLabelOpacity = 0.58;
@@ -85,9 +89,6 @@ class _SeedSwitchState extends State<SeedSwitch> {
   @override
   void didUpdateWidget(covariant SeedSwitch oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.checked != widget.checked && widget.checked != null) {
-      _uncontrolledChecked = widget.checked!;
-    }
     if (widget.disabled && _pressed) {
       _pressed = false;
     }
@@ -134,6 +135,13 @@ class _SeedSwitchState extends State<SeedSwitch> {
     final bool checked = _isChecked;
     final bool disabled = widget.disabled;
     final bool hasLabel = widget.label != null || widget.child != null;
+    final TextScaler textScaler = MediaQuery.textScalerOf(context);
+    final double scaledLabelLineHeight =
+        textScaler.scale(metrics.labelFontSize) *
+            metrics.labelLineHeight /
+            metrics.labelFontSize;
+    final double labelMarginTop =
+        (metrics.rootMinHeight - scaledLabelLineHeight) / 2;
     final TextStyle labelStyle = typography.label.copyWith(
       fontSize: metrics.labelFontSize,
       height: metrics.labelLineHeight / metrics.labelFontSize,
@@ -180,21 +188,34 @@ class _SeedSwitchState extends State<SeedSwitch> {
           if (hasLabel) ...<Widget>[
             SizedBox(width: metrics.gap),
             Flexible(
-              child: Padding(
-                padding: EdgeInsets.only(top: metrics.labelMarginTop),
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween<double>(
-                    begin: disabled ? _seedDisabledLabelOpacity : 1,
-                    end: disabled ? _seedDisabledLabelOpacity : 1,
-                  ),
-                  duration: reduceMotion ? Duration.zero : SeedMotion.d1,
-                  curve: SeedMotion.easing,
-                  builder:
-                      (BuildContext context, double opacity, Widget? child) {
-                    return Opacity(opacity: opacity, child: child);
-                  },
-                  child: labelContent,
-                ),
+              child: Builder(
+                builder: (BuildContext context) {
+                  Widget labelBox = Padding(
+                    padding: EdgeInsets.only(
+                      top: labelMarginTop < 0 ? 0 : labelMarginTop,
+                    ),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(
+                        begin: disabled ? _seedDisabledLabelOpacity : 1,
+                        end: disabled ? _seedDisabledLabelOpacity : 1,
+                      ),
+                      duration: reduceMotion ? Duration.zero : SeedMotion.d1,
+                      curve: SeedMotion.easing,
+                      builder: (BuildContext context, double opacity,
+                          Widget? child) {
+                        return Opacity(opacity: opacity, child: child);
+                      },
+                      child: labelContent,
+                    ),
+                  );
+                  if (labelMarginTop < 0) {
+                    labelBox = Transform.translate(
+                      offset: Offset(0, labelMarginTop),
+                      child: labelBox,
+                    );
+                  }
+                  return labelBox;
+                },
               ),
             ),
           ],
@@ -218,13 +239,16 @@ class _SeedSwitchState extends State<SeedSwitch> {
       mouseCursor:
           disabled ? SystemMouseCursors.forbidden : SystemMouseCursors.click,
       shortcuts: const <ShortcutActivator, Intent>{
-        SingleActivator(LogicalKeyboardKey.space): ActivateIntent(),
-        SingleActivator(LogicalKeyboardKey.enter): ActivateIntent(),
-        SingleActivator(LogicalKeyboardKey.numpadEnter): ActivateIntent(),
+        SingleActivator(LogicalKeyboardKey.space, includeRepeats: false):
+            _SeedSwitchActivateIntent(),
+        SingleActivator(LogicalKeyboardKey.enter, includeRepeats: false):
+            _SeedSwitchActivateIntent(),
+        SingleActivator(LogicalKeyboardKey.numpadEnter, includeRepeats: false):
+            _SeedSwitchActivateIntent(),
       },
       actions: <Type, Action<Intent>>{
-        ActivateIntent: CallbackAction<ActivateIntent>(
-          onInvoke: (ActivateIntent intent) {
+        _SeedSwitchActivateIntent: CallbackAction<_SeedSwitchActivateIntent>(
+          onInvoke: (_SeedSwitchActivateIntent intent) {
             _toggle();
             return null;
           },
@@ -251,7 +275,7 @@ class _SeedSwitchState extends State<SeedSwitch> {
     );
 
     final String? resolvedSemanticLabel = widget.semanticLabel ?? widget.label;
-    return Semantics(
+    final Widget semantics = Semantics(
       container: true,
       enabled: !disabled,
       toggled: checked,
@@ -262,6 +286,10 @@ class _SeedSwitchState extends State<SeedSwitch> {
       onTap: disabled ? null : _toggle,
       child: focusable,
     );
+    if (widget.child != null && resolvedSemanticLabel == null) {
+      return MergeSemantics(child: semantics);
+    }
+    return semantics;
   }
 }
 
@@ -297,6 +325,7 @@ class _SeedSwitchMarkState extends State<SeedSwitchMark>
   late final Listenable _animation;
 
   bool _colorsInitialized = false;
+  bool _reduceMotion = false;
   Color _trackFrom = const Color(0x00000000);
   Color _trackTo = const Color(0x00000000);
   Color _thumbFrom = const Color(0x00000000);
@@ -339,9 +368,45 @@ class _SeedSwitchMarkState extends State<SeedSwitchMark>
     ]);
   }
 
+  void _snapAnimations() {
+    if (_transformController.isAnimating) {
+      _transformController.stop();
+    }
+    _transformController.value = widget.checked ? 1 : 0;
+    if (_colorsInitialized) {
+      _trackFrom = _trackTo;
+      _thumbFrom = _thumbTo;
+      _colorController.value = 1;
+    }
+    if (_opacityController.isAnimating) {
+      _opacityController.stop();
+    }
+    _opacityController.value = widget.disabled ? _seedDisabledTrackOpacity : 1;
+    if (_pressController.isAnimating) {
+      _pressController.stop();
+    }
+    _pressController.value = widget.pressed && !widget.disabled ? 1 : 0;
+    if (_focusController.isAnimating) {
+      _focusController.stop();
+    }
+    _focusController.value = widget.focused ? 1 : 0;
+  }
+
+  bool _resolveReduceMotion() {
+    return _reduceMotion ||
+        (MediaQuery.maybeOf(context)?.disableAnimations ?? false);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final bool reduceMotion = MediaQuery.disableAnimationsOf(context);
+    if (_reduceMotion != reduceMotion) {
+      _reduceMotion = reduceMotion;
+      if (reduceMotion) {
+        _snapAnimations();
+      }
+    }
     final _SeedMarkColors next = _resolveColors(
       SeedColors.of(context),
       checked: widget.checked,
@@ -355,19 +420,24 @@ class _SeedSwitchMarkState extends State<SeedSwitchMark>
       _thumbFrom = next.thumb;
       _thumbTo = next.thumb;
     } else if (_trackTo != next.track || _thumbTo != next.thumb) {
-      _startColorTransition(next);
+      _startColorTransition(next, reduceMotion: _reduceMotion);
     }
   }
 
   @override
   void didUpdateWidget(covariant SeedSwitchMark oldWidget) {
     super.didUpdateWidget(oldWidget);
+    final bool reduceMotion = _resolveReduceMotion();
     if (oldWidget.checked != widget.checked) {
-      _transformController.animateTo(
-        widget.checked ? 1 : 0,
-        duration: SeedMotion.d3,
-        curve: SeedMotion.easing,
-      );
+      if (reduceMotion) {
+        _transformController.value = widget.checked ? 1 : 0;
+      } else {
+        _transformController.animateTo(
+          widget.checked ? 1 : 0,
+          duration: SeedMotion.d3,
+          curve: SeedMotion.easing,
+        );
+      }
     }
     if (oldWidget.checked != widget.checked ||
         oldWidget.tone != widget.tone ||
@@ -379,35 +449,59 @@ class _SeedSwitchMarkState extends State<SeedSwitchMark>
         disabled: widget.disabled,
       );
       if (_trackTo != next.track || _thumbTo != next.thumb) {
-        _startColorTransition(next);
+        _startColorTransition(next, reduceMotion: reduceMotion);
       }
     }
     if (oldWidget.disabled != widget.disabled) {
-      _opacityController.animateTo(
-        widget.disabled ? _seedDisabledTrackOpacity : 1,
-        duration: SeedMotion.d1,
-        curve: SeedMotion.easing,
-      );
+      if (reduceMotion) {
+        _opacityController.value =
+            widget.disabled ? _seedDisabledTrackOpacity : 1;
+      } else {
+        _opacityController.animateTo(
+          widget.disabled ? _seedDisabledTrackOpacity : 1,
+          duration: SeedMotion.d1,
+          curve: SeedMotion.easing,
+        );
+      }
     }
     final bool pressedTarget = widget.pressed && !widget.disabled;
     final bool oldPressedTarget = oldWidget.pressed && !oldWidget.disabled;
     if (pressedTarget != oldPressedTarget) {
-      _pressController.animateTo(
-        pressedTarget ? 1 : 0,
-        duration: SeedMotion.d3,
-        curve: SeedMotion.pressCurve,
-      );
+      if (reduceMotion) {
+        _pressController.value = pressedTarget ? 1 : 0;
+      } else {
+        _pressController.animateTo(
+          pressedTarget ? 1 : 0,
+          duration: SeedMotion.d3,
+          curve: SeedMotion.pressCurve,
+        );
+      }
     }
     if (oldWidget.focused != widget.focused) {
-      _focusController.animateTo(
-        widget.focused ? 1 : 0,
-        duration: SeedMotion.d3,
-        curve: SeedMotion.easing,
-      );
+      if (reduceMotion) {
+        _focusController.value = widget.focused ? 1 : 0;
+      } else {
+        _focusController.animateTo(
+          widget.focused ? 1 : 0,
+          duration: SeedMotion.d3,
+          curve: SeedMotion.easing,
+        );
+      }
     }
   }
 
-  void _startColorTransition(_SeedMarkColors next) {
+  void _startColorTransition(
+    _SeedMarkColors next, {
+    bool reduceMotion = false,
+  }) {
+    if (reduceMotion) {
+      _trackFrom = next.track;
+      _thumbFrom = next.thumb;
+      _trackTo = next.track;
+      _thumbTo = next.thumb;
+      _colorController.value = 1;
+      return;
+    }
     final _SeedMarkColors current = _currentColors();
     _trackFrom = current.track;
     _thumbFrom = current.thumb;
@@ -564,7 +658,6 @@ class _SeedSwitchMetrics {
     required this.gap,
     required this.labelFontSize,
     required this.labelLineHeight,
-    required this.labelMarginTop,
     required this.markMarginTop,
   });
 
@@ -578,7 +671,6 @@ class _SeedSwitchMetrics {
   final double gap;
   final double labelFontSize;
   final double labelLineHeight;
-  final double labelMarginTop;
   final double markMarginTop;
 
   static _SeedSwitchMetrics of(SeedSwitchSize size) {
@@ -595,7 +687,6 @@ class _SeedSwitchMetrics {
           gap: 6,
           labelFontSize: 13,
           labelLineHeight: 18,
-          labelMarginTop: 3,
           markMarginTop: 4,
         );
       case SeedSwitchSize.size24:
@@ -610,7 +701,6 @@ class _SeedSwitchMetrics {
           gap: 8,
           labelFontSize: 14,
           labelLineHeight: 19,
-          labelMarginTop: 2.5,
           markMarginTop: 0,
         );
       case SeedSwitchSize.size32:
@@ -625,7 +715,6 @@ class _SeedSwitchMetrics {
           gap: 10,
           labelFontSize: 16,
           labelLineHeight: 22,
-          labelMarginTop: 5,
           markMarginTop: 0,
         );
     }
@@ -643,19 +732,18 @@ class _SeedSwitchFocusRingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final double inset = _seedFocusRingOffset + _seedFocusRingStrokeWidth / 2;
     final Rect rect = Rect.fromLTRB(
-      -_seedFocusRingOffset,
-      -_seedFocusRingOffset,
-      size.width + _seedFocusRingOffset,
-      size.height + _seedFocusRingOffset,
+      -inset,
+      -inset,
+      size.width + inset,
+      size.height + inset,
     );
     final BorderRadius ringRadius = BorderRadius.only(
-      topLeft: Radius.circular(borderRadius.topLeft.x + _seedFocusRingOffset),
-      topRight: Radius.circular(borderRadius.topRight.x + _seedFocusRingOffset),
-      bottomLeft:
-          Radius.circular(borderRadius.bottomLeft.x + _seedFocusRingOffset),
-      bottomRight:
-          Radius.circular(borderRadius.bottomRight.x + _seedFocusRingOffset),
+      topLeft: Radius.circular(borderRadius.topLeft.x + inset),
+      topRight: Radius.circular(borderRadius.topRight.x + inset),
+      bottomLeft: Radius.circular(borderRadius.bottomLeft.x + inset),
+      bottomRight: Radius.circular(borderRadius.bottomRight.x + inset),
     );
     final Paint paint = Paint()
       ..color = color

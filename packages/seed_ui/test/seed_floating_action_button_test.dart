@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:seed_ui/seed_ui.dart';
@@ -361,6 +363,51 @@ void main() {
       expect(shadow.color, const Color(0xCC000000));
       expect(shadow.offset, const Offset(0, 4));
       expect(shadow.blurRadius, 16);
+    });
+
+    testWidgets('hover uses the pressed background and caps extended width',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedFloatingActionButton(
+            icon: const Icon(Icons.add),
+            label: 'Hover',
+            onPressed: () {},
+          ),
+        ),
+      );
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.byType(SeedPressSurface)));
+      await tester.pumpAndSettle();
+      expect(_surfaceOf(tester).backgroundColor,
+          SeedColors.light.bgBrandSolidPressed);
+      expect(_targetColor(tester), SeedColors.light.bgBrandSolidPressed);
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+      expect(_surfaceOf(tester).backgroundColor, SeedColors.light.bgBrandSolid);
+      expect(_targetColor(tester), SeedColors.light.bgBrandSolid);
+      await tester.pumpWidget(
+        _host(
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SeedFloatingActionButton(
+              key: const ValueKey<String>('long-label'),
+              icon: const Icon(Icons.add),
+              label: List<String>.filled(120, 'A').join(),
+              onPressed: () {},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSize(find.byType(SeedPressSurface)).width,
+        closeTo(999, 0.001),
+      );
     });
   });
 

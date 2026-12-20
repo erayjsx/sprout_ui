@@ -152,8 +152,17 @@ class _SeedSnackbarState extends State<SeedSnackbar>
       oldWidget.controller?._detach(this);
       widget.controller?._attach(this, _dismiss);
     }
-    if (oldWidget.timeout != widget.timeout) {
+    if (oldWidget.timeout != widget.timeout ||
+        oldWidget.pauseOnInteraction != widget.pauseOnInteraction) {
+      _timeoutController.stop();
       _timeoutController.duration = widget.timeout ?? Duration.zero;
+      if (_started && !_dismissed && !_closed && widget.timeout != null) {
+        final bool interacting =
+            _hovering || _pointerDown || _rootFocused || _actionFocused;
+        if (!(widget.pauseOnInteraction && interacting)) {
+          _timeoutController.forward();
+        }
+      }
     }
   }
 
@@ -344,8 +353,6 @@ class _SeedSnackbarState extends State<SeedSnackbar>
         ? null
         : SeedPressSurface(
             onTap: _handleAction,
-            backgroundColor: colors.bgTransparent,
-            pressedBackgroundColor: colors.bgTransparentPressed,
             borderRadius: BorderRadius.circular(radii.r1),
             padding:
                 const EdgeInsets.symmetric(horizontal: _actionTargetPaddingX),
@@ -353,6 +360,7 @@ class _SeedSnackbarState extends State<SeedSnackbar>
             focusNode: _actionFocusNode,
             scaleOnPress: true,
             isButton: true,
+            focusRingInside: true,
             child: Center(
               widthFactor: 1,
               heightFactor: 1,
@@ -480,7 +488,9 @@ class SeedSnackbarRegion extends StatelessWidget {
   Widget build(BuildContext context) {
     final EdgeInsets padding = MediaQuery.paddingOf(context);
     return AnimatedPadding(
-      duration: SeedMotion.d4,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : SeedMotion.d4,
       curve: SeedMotion.easing,
       padding: EdgeInsets.fromLTRB(
         padding.left + _regionPadding,
@@ -507,15 +517,16 @@ class _SnackbarFocusRingPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final double inset = _focusRingOffset + _focusRingWidth / 2;
     final Rect rect = Rect.fromLTRB(
-      -_focusRingOffset,
-      -_focusRingOffset,
-      size.width + _focusRingOffset,
-      size.height + _focusRingOffset,
+      -inset,
+      -inset,
+      size.width + inset,
+      size.height + inset,
     );
     final RRect rrect = RRect.fromRectAndRadius(
       rect,
-      Radius.circular(borderRadius + _focusRingOffset),
+      Radius.circular(borderRadius + inset),
     );
     final Paint paint = Paint()
       ..color = color

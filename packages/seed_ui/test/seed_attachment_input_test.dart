@@ -949,6 +949,23 @@ void main() {
       await tester.tap(find.byWidget(disabledRetry), warnIfMissed: false);
       await tester.pump();
       expect(retries, 1);
+
+      await tester.pumpWidget(
+        _host(
+          SeedAttachmentInputItem(
+            name: 'document.pdf',
+            status: SeedAttachmentInputStatus.error,
+          ),
+        ),
+      );
+      expect(tester.widget<Text>(find.text('\uC7AC\uC2DC\uB3C4')).style?.color,
+          colors.fgDisabled);
+      final SeedPressSurface retryWithoutCallback =
+          _surfaceWithLabel(tester, '\uC7AC\uC2DC\uB3C4');
+      expect(retryWithoutCallback.enabled, isFalse);
+      expect(retryWithoutCallback.onTap, isNull);
+      expect(tester.getSize(find.byWidget(retryWithoutCallback)),
+          const Size(160, 80));
     });
 
     testWidgets('supports custom slots and validates conflicting slots',
@@ -1808,6 +1825,32 @@ void main() {
       expect(
         () => SeedAttachmentInput(count: -1),
         throwsAssertionError,
+      );
+    });
+
+    testWidgets('keeps remove buttons inside the horizontal scroll viewport',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          SeedAttachmentInput(
+            maxCount: 3,
+            children: <Widget>[
+              SeedAttachmentInputItem(name: 'one.pdf', onRemove: () {}),
+            ],
+          ),
+        ),
+      );
+      final SingleChildScrollView scroll = tester.widget<SingleChildScrollView>(
+        find.byType(SingleChildScrollView),
+      );
+      expect(scroll.padding, const EdgeInsets.only(top: 4));
+      final SeedPressSurface removeSurface =
+          _surfaceWithLabel(tester, '\uD30C\uC77C \uC81C\uAC70');
+      expect(
+        tester.getRect(find.byWidget(removeSurface)).top,
+        greaterThanOrEqualTo(
+          tester.getRect(find.byType(SingleChildScrollView)).top,
+        ),
       );
     });
 

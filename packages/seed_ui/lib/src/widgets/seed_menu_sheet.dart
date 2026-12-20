@@ -607,6 +607,7 @@ class _SeedMenuSheetItemState extends State<SeedMenuSheetItem> {
         minHeight: _itemMinHeight,
         semanticLabel: widget.semanticLabel,
         isButton: true,
+        focusRingInside: true,
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
         onPressStateChanged: _handlePressStateChanged,

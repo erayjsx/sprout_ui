@@ -595,7 +595,7 @@ Kaynak: `packages/rootage/components/dialog.yaml`, `dialog-close-button.yaml`, `
 
 `SeedDialog` API'si: `title`, `description`, `content`/`child`, `footer`/`actions`, `showCloseButton`, `size`, `onClose`, `closeButtonSemanticLabel`, `maxHeightFraction`, `semanticLabel`. `showSeedDialog<T>` hem `builder` hem de doğrudan `title`/`description`/`content`/`footer`/`actions` argümanlarıyla çalışır; `barrierDismissible`, `barrierColor`, `barrierLabel`, `useRootNavigator`, `routeSettings` destekler. Testler: `test/seed_dialog_test.dart`.
 
-Ertelenen dialog kapsamı: scroll fog maskesi, scrolled üst divider, `AlertDialog` ayrı bileşeni ve `ResponsiveDialog` (768 px altında otomatik bottom sheet'e dönüşüm).
+Ertelenen dialog kapsamı: scroll fog maskesi, backdrop `enter`/`exit` eğri parity'si ve `ResponsiveDialog` (768 px altında otomatik bottom sheet'e dönüşüm); scrolled üst divider, responsive alt boşluk ve güvenli alan genişliği denetim turunda eklendi.
 
 ### 5.10 `SeedDivider`
 
@@ -834,7 +834,7 @@ Kaynak: `packages/rootage/components/menu-item.yaml`, `packages/css/recipes/menu
 | :--- | :--- | :--- | :--- |
 | Yerleşim / yüzey | small/medium/responsive (240/200 px, 1280 px breakpoint), grup etiketi/ayırıcı, neutral/critical tonlar, 8 px gutter ve 480 px maksimum yükseklik | `SeedMenu` paneli, grup/öğe yapısı, kaydırma, akıllı flip/shift | `Eşleşti (uyarlama)` |
 | Etkileşim | Klavye ok/Home/End/Escape, dış tıklama/trigger kapatma, controlled/uncontrolled açık durum; `showSeedMenu<T>` değer döndürme | Tüm gezinme ve kapatma nedenleri, `SeedPressSurface` hover/press, odak semantiği, giriş/çıkış animasyonu ve azaltılmış hareket | `Eşleşti` |
-| Kısmi / ertelenen | İç içe alt menü/cascade kapatma ve typeahead yok; `selected` yalnız semantik (kaynak recipe görsel seçili stil tanımlamaz) | `cascadeDismiss` neden enumunda korunur; alt menü ve typeahead ertelendi; transform origin tercih edilen yerleşimi izler | `Kısmi` |
+| Kısmi / ertelenen | Typeahead eklendi; iç içe alt menü/cascade kapatma yok; `selected` yalnız semantik (kaynak recipe görsel seçili stil tanımlamaz) | Klavye/fare odak yönetimi, global Escape, diakritik-duyarsız typeahead ve `TapRegion` dış tıklama eklendi; `cascadeDismiss` neden enumunda korunur; iç içe alt menü ertelendi | `Kısmi` |
 
 ### 5.28 `SeedNotificationBadge`
 Kaynak: `packages/rootage/components/notification-badge.yaml`, `packages/css/recipes/notification-badge.css` ve React NotificationBadge kaynakları. API: `SeedNotificationBadge`, `SeedNotificationBadgeSize`, `SeedNotificationBadgeTone`. Testler: `test/seed_notification_badge_test.dart`.
@@ -915,7 +915,7 @@ Kaynak: `packages/rootage/components/slider.yaml`, `slider-thumb.yaml`, `slider-
 Kaynak: `packages/rootage/components/quantity-picker.yaml`, `quantity-picker-button.yaml`, `packages/css/recipes/quantity-picker.css` ve React QuantityPicker kaynakları. API: `SeedQuantityPicker`, `SeedQuantityPickerSize`, `SeedQuantityPickerLayout`. Testler: `test/seed_quantity_picker_test.dart`.
 | Özellik | Kaynak Değeri | Uygulama | Durum |
 | :--- | :--- | :--- | :--- |
-| Ölçü / düzen | small/medium/large boyutlar, hug/fill yerleşim, min/max/step, değer metni | `SeedQuantityPicker` kaynak metrikleri, `getValueText`, azaltma/artırma butonları | `Eşleşti` |
+| Ölçü / düzen | small/medium/large boyutlar, hug/fill yerleşim, min/max/step, değer metni | `SeedQuantityPicker` kaynak metrikleri, `getValueText`, azaltma/artırma butonları; `hug` sıkı kısıtlarda içerik genişliğinde kalır, `fill` doldurur | `Eşleşti` |
 | Durumlar | disabled, invalid, read-only, loading, removable; ayrı decrement/increment loading | `loading`/`decrementLoading`/`incrementLoading`, `removable`/`onRemove`, disabled semantiği | `Eşleşti` |
 | Etkileşim | Buton haptic/press durumu, odak ve klavye | `SeedPressSurface`, `SeedHaptics.selection`, odak node'ları, semantik etiket override | `Eşleşti (uyarlama)` |
 | Uyarlama | Loading durumunda focus retention/aria-busy ayrıntısı React'a özgüdür | Flutter'da loading/decrement/increment durumları etkileşimi bloklar ve disabled semantiği verir | `Eşleşti (uyarlama)` |
@@ -927,7 +927,8 @@ Kaynak: `packages/rootage/components/date-picker.yaml`, `packages/css/recipes/da
 | Takvim / seçim | Tekli ve aralık seçimi, ay/iki ay/hafta/iki hafta görünümleri, min/max, devre dışı tarihler, `rangeStartReadOnly` | Kontrollü/kontrolsüz değer ve görünüm, `dateEnabled`, `disabled`/`readOnly`, ay/yıl wheel seçici, geçiş animasyonu | `Eşleşti` |
 | Klavye / erişilebilirlik | Roving grid odağı, ok/Home/End/PageUp/PageDown/Enter/Space/Escape, semantik etiketler | Tüm gezinme tuşları, `Semantics`, `SeedHaptics.selection`, azaltılmış hareket, RTL ok/gezinme ikonları | `Eşleşti` |
 | Dialog yardımcıları | Modal date picker/range dialog; onay geçerli seçim tamamlanana kadar kapalı | `showSeedDatePicker` / `showSeedDateRangePicker` `Dialog` tabanlı, onay butonu doğrulaması | `Eşleşti (uyarlama)` |
-| Ertelenen | Çoklu seçim, `continuous` görünüm, sheet/popover sarmalayıcıları, aralık gün sayısı kısıt yardımcıları, tam RTL grid aynalama, wheel sürükle-tık seçimi | Kapsam dışı bırakıldı; ay/yıl wheel kaydırma ve tuşlarla çalışır | `Ertelendi` |
+| Sheet yerleşimi | Mobil formda input alanından açılan alt sheet; sheet içi seçim butonuyla onay, başlık/açıklama, handle ve kapatma butonu | `showSeedDatePickerSheet` / `showSeedDateRangePickerSheet`; `showSeedBottomSheet` tabanlı `bgLayerFloating`, `r6` üst köşe, handle, kapatma, iptal/seç butonları ve eksik aralıkta devre dışı onay | `Eşleşti (uyarlama)` |
+| Ertelenen | Çoklu seçim, `continuous` görünüm, popover sarmalayıcısı, aralık gün sayısı kısıt yardımcıları, tam RTL grid aynalama, wheel sürükle-tık seçimi | Kapsam dışı bırakıldı; ay/yıl wheel kaydırma ve tuşlarla çalışır | `Ertelendi` |
 
 ### 5.39 `SeedTimePicker`
 Kaynak: `packages/rootage/components/time-picker.yaml`, `wheel-picker.yaml`, `packages/css/recipes/time-picker.css` ve React TimePicker kaynakları. API: `SeedTimePicker`. Testler: `test/seed_time_picker_test.dart`.
@@ -1040,14 +1041,14 @@ Kaynak: `packages/rootage/components/floating-action-button.yaml`, `fab.yaml`, `
 | Uyarlama | Kaynak ikonları SVG'dir | `icon` zorunlu widget slotu; design system ikonları çağıran tarafından verilir | `Eşleşti (uyarlama)` |
 
 ### 5.53 `SeedPagination`
-Kaynak: `packages/rootage/components/pagination-button.yaml`, `pagination-page-item.yaml`, `packages/css/recipes/pagination-button.css`, `pagination-page-item.css` ve React Pagination kaynakları. API: `SeedPagination`, `SeedPaginationButton`, `SeedPaginationPageItem`. Testler: `test/seed_pagination_test.dart`.
+Kaynak: `packages/rootage/components/pagination-button.yaml`, `pagination-page-item.yaml`, `packages/css/recipes/pagination-button.css`, `pagination-page-item.css` ve React Pagination kaynakları. API: `SeedPagination`, `SeedPaginationButton`, `SeedPaginationPageItem`; `numberFormatter` ile görünür sayfa numarası biçimlendirme. Testler: `test/seed_pagination_test.dart`.
 | Özellik | Kaynak Değeri | Uygulama | Durum |
 | :--- | :--- | :--- | :--- |
 | Sayfa listesi | Toplam sayfa, görünür öğe sayısı, ellipsis, önceki/sonraki, seçili sayfa | `SeedPagination` kontrollü/kontrolsüz sayfa, `visibleItemCount`, ellipsis yerleşimi | `Eşleşti` |
 | Etkileşim / erişilebilirlik | Buton/page-item ölçü ve durumları, disabled tüm kontrol, semantik etiketler | `SeedPaginationButton` / `SeedPaginationPageItem`, `SeedPressSurface`, klavye, sayfa semantik builder | `Eşleşti` |
 
 ### 5.54 `SeedTablePagination`
-Kaynak: `docs/content/components/table-pagination.mdx`, React TablePagination ve `select` recipe'leri; referans rootage'da table-pagination yok. API: `SeedTablePagination`, `SeedTablePaginationValue`. Testler: `test/seed_table_pagination_test.dart`.
+Kaynak: `docs/content/components/table-pagination.mdx`, React TablePagination ve `select` recipe'leri; referans rootage'da table-pagination yok. API: `SeedTablePagination`, `SeedTablePaginationValue`; `pageSizeSuffix`, `numberFormatter`, `pageSizeLabelBuilder`, `pageRangeLabelBuilder`, `totalLabelBuilder` ile görünür etiket özelleştirme. Testler: `test/seed_table_pagination_test.dart`.
 | Özellik | Kaynak Değeri | Uygulama | Durum |
 | :--- | :--- | :--- | :--- |
 | Değer / satır aralığı | Sayfa ve sayfa boyutu; sayfa aralığı seçenekleri, toplam öğe sayısına göre hesaplanan aralık | `SeedTablePaginationValue`, controlled/uncontrolled değer, `pageSizeOptions`, `pageOptions`, önceki/sonraki durumları | `Eşleşti (uyarlama)` |
@@ -1082,6 +1083,19 @@ Kaynak: `packages/rootage/components/scroll-fog.yaml`, `packages/css/recipes/scr
 | Kenar / boyut | top/bottom/left/right yerleşimleri, kaynak fog boyutu, ayrı kenar boyut override'ı | `SeedScrollFog` `Stack` + degrade katmanları, `size`/`sizes`, `placement`, `ScrollController` dinleme | `Eşleşti` |
 | Kaydırma / erişilebilirlik | Dikey/yatay kaydırma, scrollbar gizleme, padding ve physics aktarımı | `scrollDirection`, `hideScrollBar`, `controller`, `physics`, `clipBehavior`, `Semantics` | `Eşleşti` |
 
+### 5.59 Denetim turu (parity hardening)
+
+2026-12-20 tarihli çoklu denetim turunda tüm yeni ve core bileşenler kaynak rootage/CSS/dokümanlarıyla karşılaştırıldı. Eklenen başlıca düzeltmeler:
+
+| Alan | Düzeltmeler |
+| :--- | :--- |
+| Core input / feedback | `SeedSwitch`, `SeedCheckbox`, `SeedRadio` için controlled→uncontrolled fallback, text-scaler etiket boşluğu, tekrarlı tuş bastırma, reduced-motion, odak halkası geometrisi ve `MergeSemantics`; `SeedPressSurface` hover/basılı zemin ve odak geometrisi; `SeedTextField` zorunlu gösterge ölçeği; `SeedSnackbar` aksiyon zemini ve focus ring; `SeedCallout` magic hover gradyanı; `SeedBadge` odak halkası; `SeedDialog` scrolled divider/fade, responsive alt boşluk ve güvenli alan genişliği; `SeedBottomSheet` sabit header/footer + bağımsız scroll gövde |
+| Form / seçim | `SeedQuantityPicker` hug/fill ve kaldırma ikonu önceliği; `SeedSearchBar` dışarı tıklama, clear odak ve `search` semantiği; `SeedField` required/invalid semantiği; `SeedSelect` çoklu seçim prefix ikonu, readOnly/invalid semantiği ve kapalı typeahead; `SeedSelectBox` içerik ölçekli basma ve açıklama semantiği; `SeedSegmentedControl` eşit satır yüksekliği; `SeedSegmentedTextInput` zorunlu gösterge/RTL/statik boşluk; `SeedSlider` RTL dikey oklar ve orta nokta yuvarlaması |
+| Overlay / picker | `SeedAlertDialog` dikey inset; `SeedHelpBubble` kapatma hedefi ve klavye trigger; `SeedAttachmentInput` scroll içi kaldırma hedefi ve retry durumu; `SeedWheelPicker` özel etiket ölçümü + `itemTextStyle`; `SeedTimePicker` tabular numerals; `SeedMenu` fare/klavye odak yönetimi, Escape, typeahead ve `TapRegion` dış tıklama |
+| İçerik | İkon slotlarının kaynak ölçüsüne kırpılması; `SeedList` reduced motion; `SeedAccordion` hover/separated/semantik; `SeedPageBanner` aksiyon sarma ve hover; `SeedProgressBoard` bağlantı semantiği + not tooltip/klavye; `SeedFooter` hover/ikon ayrımı; `SeedReactionButton` hover/loading; `SeedImageFrame` boyut ve kalp gradyanı; `SeedMannerTempBadge` hizalama |
+| Navigasyon | `SeedBottomNavigation` büyük rozet inset’leri, iOS hairline ve kenardan kenara davranış; `SeedTabs` rozet konumu/indicator temizliği/chip hover; `SeedSideNavigation` 1280 px altı otomatik daralma; `SeedSidePanel` gömülü kapatma ve `barrierColor`; FAB hover ve genişlik sınırı; `SeedPagination`/`SeedTablePagination` semantik, kontrollü aralık callback’i, hover ve görünür etiket özelleştirme; `SeedContentPlaceholder` ikon boyutu |
+| Bilinen kalan farklar | Dialog/AlertDialog backdrop eğri zamanlaması, HelpBubble focus-out kapatma, wheel scroll fog shader maskesi, `time-picker` ASCII dışı rakamlar, `ResultSection`/`NotificationBadge` değişikliği (kaynağa uygun), ertelenen gelişmiş kapsamlar |
+
 ## 6. Vitrin ve Doğrulama
 
 | Öğe | Uygulama | Durum |
@@ -1099,10 +1113,10 @@ Kaynak: `packages/rootage/components/scroll-fog.yaml`, `packages/css/recipes/scr
 | `SeedTextField` | `Eşleşti` | Faz 4 ilk bileşen; ayrıntılar 5.6'da. Responsive size, AI Loading, auto-grow ve design system SVG ikon birebirliği ertelendi. |
 | `SeedBadge` | `Eşleşti` | Faz 4 ikinci bileşen; ayrıntılar 5.7'de. Kaynak doğrultusunda disabled durum yok. |
 | `SeedChip` | `Eşleşti` | Faz 4 üçüncü bileşen; ayrıntılar 5.8'de. Kaynak doğrultusunda selected/disabled/pressed durumları ve üç layout boyutu tamam. |
-| `SeedDialog` | `Eşleşti` | Faz 4 dördüncü bileşen; ayrıntılar 5.9'da. Scroll fog, scrolled divider, AlertDialog ve ResponsiveDialog bileşenleri ertelendi. |
-| Dialog scroll fog / scrolled divider / backdrop eğrisi | `Ertelendi` | Uzun gövde kaydırması ve sabit header/footer çalışır; kaynak CSS maskesi, scrolled üst divider ve backdrop `enter`/`exit` eğri parity'si eklenmedi. |
+| `SeedDialog` | `Eşleşti` | Faz 4 dördüncü bileşen; ayrıntılar 5.9'da. Scrolled divider/fade ve responsive boşluklar eklendi; scroll fog maskesi ve ResponsiveDialog ertelendi. |
+| Dialog scroll fog / scrolled divider / backdrop eğrisi | `Kısmi` | Scrolled divider/fade ve responsive alt boşluk eklendi; scroll fog maskesi ve backdrop `enter`/`exit` eğri parity'si hâlâ ertelendi. |
 | `SeedAlertDialog` / `ResponsiveDialog` | `Eşleşti` / `Ertelendi` | `SeedAlertDialog` ve `showSeedAlertDialog` 5.25'te tamamlandı; ayrı `ResponsiveDialog` bileşeni kapsam dışında bırakıldı. |
-| Bottom sheet snap points / scroll fog | `Ertelendi` | Gelişmiş opsiyonel davranış; temel bottom sheet parity'si tamam. |
+| Bottom sheet snap points / scroll fog | `Kısmi` | Sabit header/footer ve bağımsız scroll gövde eklendi; snap point’ler ve scroll fog opsiyonel kapsamda ertelendi. |
 | Backdrop `enter`/`exit` eğri parity'si | `Ertelendi` | `showModalBottomSheet` barrier eğrisi Material `Curves.ease`; süreler `d6`/`d4` eşleşir. Kaynak eğrileri için özel route Faz 4'e bırakıldı. |
 | Static typography ayrı API | `Ertelendi` | Kaynak static px değerleri tabloda bilinir; Flutter ölçeklemeyi `textScaler` ile yönettiği için ayrı alan açılmadı. |
 | Açık `TBD` token değeri | Yok | Kaynakta bulunamayan değer uydurulmadı. Plan şablonundaki soyut `press.scale` adı, gerçek kaynak `$scale.s95` + dinamik formülle eşlendi. |

@@ -8,6 +8,7 @@ import '../tokens/seed_colors.dart';
 import '../tokens/seed_motion.dart';
 import '../tokens/seed_radii.dart';
 import '../tokens/seed_typography.dart';
+import 'seed_bottom_sheet.dart';
 import 'seed_button.dart';
 import 'seed_dialog.dart';
 import 'seed_press_surface.dart';
@@ -3102,6 +3103,395 @@ class _SeedDateRangePickerDialogHostState
                 }
               : null,
         ),
+      ],
+    );
+  }
+}
+
+Future<DateTime?> showSeedDatePickerSheet({
+  required BuildContext context,
+  DateTime? initialDate,
+  DateTime? minDate,
+  DateTime? maxDate,
+  DateTime? initialViewDate,
+  List<DateTime> disabledDates = const <DateTime>[],
+  SeedDatePickerPredicate? dateEnabled,
+  SeedDatePickerVisibleRange visibleRange = SeedDatePickerVisibleRange.month,
+  String locale = 'ko-KR',
+  int? weekStartsOn,
+  DateTime? today,
+  String? title,
+  String? description,
+  String? semanticLabel,
+  String? confirmLabel,
+  String? cancelLabel,
+  SeedDatePickerLabels? labels,
+  SeedDatePickerCellBuilder? cellBuilder,
+  SeedDatePickerCellSupplementBuilder? cellSupplementBuilder,
+  bool showHandle = true,
+  bool showCloseButton = true,
+  bool barrierDismissible = true,
+  bool enableDrag = true,
+  Color? barrierColor,
+  Color? backgroundColor,
+  String? barrierLabel,
+  String? closeButtonSemanticLabel,
+  bool useRootNavigator = true,
+  double maxWidth = 480,
+  double maxHeightFraction = 0.9,
+  RouteSettings? routeSettings,
+}) {
+  assert(
+    weekStartsOn == null || (weekStartsOn >= 0 && weekStartsOn <= 6),
+    'weekStartsOn must be between 0 and 6.',
+  );
+  assert(
+    cellBuilder == null || cellSupplementBuilder == null,
+    'Provide either cellBuilder or cellSupplementBuilder, not both.',
+  );
+  assert(maxWidth > 0);
+  assert(maxHeightFraction > 0 && maxHeightFraction <= 1);
+  final _SeedLocaleData localeData = _SeedLocaleData.forLocale(locale);
+  return showSeedBottomSheet<DateTime>(
+    context: context,
+    title: title,
+    description: description,
+    showHandle: showHandle,
+    showCloseButton: showCloseButton,
+    isDismissible: barrierDismissible,
+    enableDrag: enableDrag,
+    useRootNavigator: useRootNavigator,
+    maxWidth: maxWidth,
+    maxHeightFraction: maxHeightFraction,
+    barrierColor: barrierColor,
+    backgroundColor: backgroundColor,
+    barrierLabel: barrierLabel,
+    closeButtonSemanticLabel: closeButtonSemanticLabel,
+    routeSettings: routeSettings,
+    builder: (BuildContext sheetContext) {
+      return _SeedDatePickerSheetHost(
+        initialDate: initialDate,
+        minDate: minDate,
+        maxDate: maxDate,
+        initialViewDate: initialViewDate,
+        disabledDates: disabledDates,
+        dateEnabled: dateEnabled,
+        visibleRange: visibleRange,
+        locale: locale,
+        weekStartsOn: weekStartsOn,
+        today: today,
+        semanticLabel: semanticLabel,
+        labels: labels,
+        cellBuilder: cellBuilder,
+        cellSupplementBuilder: cellSupplementBuilder,
+        confirmLabel: confirmLabel ?? localeData.selectLabel,
+        cancelLabel: cancelLabel ?? localeData.cancelLabel,
+      );
+    },
+  );
+}
+
+class _SeedDatePickerSheetHost extends StatefulWidget {
+  const _SeedDatePickerSheetHost({
+    required this.initialDate,
+    required this.minDate,
+    required this.maxDate,
+    required this.initialViewDate,
+    required this.disabledDates,
+    required this.dateEnabled,
+    required this.visibleRange,
+    required this.locale,
+    required this.weekStartsOn,
+    required this.today,
+    required this.semanticLabel,
+    required this.labels,
+    required this.cellBuilder,
+    required this.cellSupplementBuilder,
+    required this.confirmLabel,
+    required this.cancelLabel,
+  });
+
+  final DateTime? initialDate;
+  final DateTime? minDate;
+  final DateTime? maxDate;
+  final DateTime? initialViewDate;
+  final List<DateTime> disabledDates;
+  final SeedDatePickerPredicate? dateEnabled;
+  final SeedDatePickerVisibleRange visibleRange;
+  final String locale;
+  final int? weekStartsOn;
+  final DateTime? today;
+  final String? semanticLabel;
+  final SeedDatePickerLabels? labels;
+  final SeedDatePickerCellBuilder? cellBuilder;
+  final SeedDatePickerCellSupplementBuilder? cellSupplementBuilder;
+  final String confirmLabel;
+  final String cancelLabel;
+
+  @override
+  State<_SeedDatePickerSheetHost> createState() =>
+      _SeedDatePickerSheetHostState();
+}
+
+class _SeedDatePickerSheetHostState extends State<_SeedDatePickerSheetHost> {
+  DateTime? _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected =
+        widget.initialDate == null ? null : seedDateOnly(widget.initialDate!);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SeedDatePicker(
+          defaultValue: _selected,
+          defaultViewDate: widget.initialViewDate,
+          onValueChange: (DateTime date) {
+            setState(() {
+              _selected = date;
+            });
+          },
+          today: widget.today,
+          locale: widget.locale,
+          weekStartsOn: widget.weekStartsOn,
+          minDate: widget.minDate,
+          maxDate: widget.maxDate,
+          disabledDates: widget.disabledDates,
+          dateEnabled: widget.dateEnabled,
+          visibleRange: widget.visibleRange,
+          semanticLabel: widget.semanticLabel,
+          labels: widget.labels,
+          cellBuilder: widget.cellBuilder,
+          cellSupplementBuilder: widget.cellSupplementBuilder,
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: SeedButton(
+                label: widget.cancelLabel,
+                variant: SeedButtonVariant.neutralWeak,
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: SeedButton(
+                label: widget.confirmLabel,
+                variant: SeedButtonVariant.brandSolid,
+                onPressed: _selected == null
+                    ? null
+                    : () {
+                        Navigator.of(context).pop(_selected);
+                      },
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+}
+
+Future<SeedDateRange?> showSeedDateRangePickerSheet({
+  required BuildContext context,
+  SeedDateRange? initialRange,
+  DateTime? minDate,
+  DateTime? maxDate,
+  DateTime? initialViewDate,
+  List<DateTime> disabledDates = const <DateTime>[],
+  SeedDatePickerPredicate? dateEnabled,
+  SeedDatePickerVisibleRange visibleRange = SeedDatePickerVisibleRange.month,
+  String locale = 'ko-KR',
+  int? weekStartsOn,
+  DateTime? today,
+  String? title,
+  String? description,
+  String? semanticLabel,
+  String? confirmLabel,
+  String? cancelLabel,
+  SeedDatePickerLabels? labels,
+  SeedDatePickerCellBuilder? cellBuilder,
+  SeedDatePickerCellSupplementBuilder? cellSupplementBuilder,
+  bool showHandle = true,
+  bool showCloseButton = true,
+  bool barrierDismissible = true,
+  bool enableDrag = true,
+  Color? barrierColor,
+  Color? backgroundColor,
+  String? barrierLabel,
+  String? closeButtonSemanticLabel,
+  bool useRootNavigator = true,
+  double maxWidth = 480,
+  double maxHeightFraction = 0.9,
+  RouteSettings? routeSettings,
+}) {
+  assert(
+    weekStartsOn == null || (weekStartsOn >= 0 && weekStartsOn <= 6),
+    'weekStartsOn must be between 0 and 6.',
+  );
+  assert(
+    cellBuilder == null || cellSupplementBuilder == null,
+    'Provide either cellBuilder or cellSupplementBuilder, not both.',
+  );
+  assert(maxWidth > 0);
+  assert(maxHeightFraction > 0 && maxHeightFraction <= 1);
+  final _SeedLocaleData localeData = _SeedLocaleData.forLocale(locale);
+  return showSeedBottomSheet<SeedDateRange>(
+    context: context,
+    title: title,
+    description: description,
+    showHandle: showHandle,
+    showCloseButton: showCloseButton,
+    isDismissible: barrierDismissible,
+    enableDrag: enableDrag,
+    useRootNavigator: useRootNavigator,
+    maxWidth: maxWidth,
+    maxHeightFraction: maxHeightFraction,
+    barrierColor: barrierColor,
+    backgroundColor: backgroundColor,
+    barrierLabel: barrierLabel,
+    closeButtonSemanticLabel: closeButtonSemanticLabel,
+    routeSettings: routeSettings,
+    builder: (BuildContext sheetContext) {
+      return _SeedDateRangePickerSheetHost(
+        initialRange: initialRange,
+        minDate: minDate,
+        maxDate: maxDate,
+        initialViewDate: initialViewDate,
+        disabledDates: disabledDates,
+        dateEnabled: dateEnabled,
+        visibleRange: visibleRange,
+        locale: locale,
+        weekStartsOn: weekStartsOn,
+        today: today,
+        semanticLabel: semanticLabel,
+        labels: labels,
+        cellBuilder: cellBuilder,
+        cellSupplementBuilder: cellSupplementBuilder,
+        confirmLabel: confirmLabel ?? localeData.selectLabel,
+        cancelLabel: cancelLabel ?? localeData.cancelLabel,
+      );
+    },
+  );
+}
+
+class _SeedDateRangePickerSheetHost extends StatefulWidget {
+  const _SeedDateRangePickerSheetHost({
+    required this.initialRange,
+    required this.minDate,
+    required this.maxDate,
+    required this.initialViewDate,
+    required this.disabledDates,
+    required this.dateEnabled,
+    required this.visibleRange,
+    required this.locale,
+    required this.weekStartsOn,
+    required this.today,
+    required this.semanticLabel,
+    required this.labels,
+    required this.cellBuilder,
+    required this.cellSupplementBuilder,
+    required this.confirmLabel,
+    required this.cancelLabel,
+  });
+
+  final SeedDateRange? initialRange;
+  final DateTime? minDate;
+  final DateTime? maxDate;
+  final DateTime? initialViewDate;
+  final List<DateTime> disabledDates;
+  final SeedDatePickerPredicate? dateEnabled;
+  final SeedDatePickerVisibleRange visibleRange;
+  final String locale;
+  final int? weekStartsOn;
+  final DateTime? today;
+  final String? semanticLabel;
+  final SeedDatePickerLabels? labels;
+  final SeedDatePickerCellBuilder? cellBuilder;
+  final SeedDatePickerCellSupplementBuilder? cellSupplementBuilder;
+  final String confirmLabel;
+  final String cancelLabel;
+
+  @override
+  State<_SeedDateRangePickerSheetHost> createState() =>
+      _SeedDateRangePickerSheetHostState();
+}
+
+class _SeedDateRangePickerSheetHostState
+    extends State<_SeedDateRangePickerSheetHost> {
+  SeedDateRange? _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = widget.initialRange?.normalized();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bool canConfirm = _selected != null && _selected!.end != null;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        SeedDateRangePicker(
+          defaultValue: _selected,
+          defaultViewDate: widget.initialViewDate,
+          onValueChange: (SeedDateRange range) {
+            setState(() {
+              _selected = range;
+            });
+          },
+          today: widget.today,
+          locale: widget.locale,
+          weekStartsOn: widget.weekStartsOn,
+          minDate: widget.minDate,
+          maxDate: widget.maxDate,
+          disabledDates: widget.disabledDates,
+          dateEnabled: widget.dateEnabled,
+          visibleRange: widget.visibleRange,
+          semanticLabel: widget.semanticLabel,
+          labels: widget.labels,
+          cellBuilder: widget.cellBuilder,
+          cellSupplementBuilder: widget.cellSupplementBuilder,
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: <Widget>[
+            Expanded(
+              child: SeedButton(
+                label: widget.cancelLabel,
+                variant: SeedButtonVariant.neutralWeak,
+                onPressed: () {
+                  Navigator.of(context).pop();
+                },
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: SeedButton(
+                label: widget.confirmLabel,
+                variant: SeedButtonVariant.brandSolid,
+                onPressed: canConfirm
+                    ? () {
+                        Navigator.of(context).pop(_selected);
+                      }
+                    : null,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
       ],
     );
   }

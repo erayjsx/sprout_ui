@@ -602,6 +602,7 @@ void main() {
       );
       expect(style.style.color, SeedColors.light.fgNeutral);
       expect(style.style.fontSize, 26);
+      expect(tester.getSize(find.text('\u2665')).width, greaterThan(20));
     });
 
     testWidgets('dark theme uses dark token colors',

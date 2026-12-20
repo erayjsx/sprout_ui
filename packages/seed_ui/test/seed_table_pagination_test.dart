@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -882,6 +884,114 @@ void main() {
       expect(_surfaceFinder('이전 페이지'), findsNothing);
     });
 
+    testWidgets('customizes visible labels and number formatting',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedTablePagination(
+            totalItems: 95,
+            pageSizeSuffix: ' rows',
+            pageSizeLabelBuilder: _customPageSizeLabel,
+            pageRangeLabelBuilder: _customPageRangeLabel,
+            totalLabelBuilder: _customTotalLabel,
+          ),
+        ),
+      );
+      expect(find.text('10/행'), findsOneWidget);
+      expect(find.text(' rows'), findsOneWidget);
+      expect(find.text('1~10'), findsOneWidget);
+      expect(find.text('총 95'), findsOneWidget);
+      await _openMenu(tester, '페이지당 표시 개수');
+      expect(find.text('25/행'), findsOneWidget);
+      expect(find.text('50/행'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await _openMenu(tester, '표시 범위');
+      expect(find.text('21~30'), findsOneWidget);
+      expect(find.text('1~10'), findsNWidgets(2));
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _host(
+          SeedTablePagination(
+            totalItems: 95,
+            numberFormatter: (int value) => '[$value]',
+          ),
+        ),
+      );
+      expect(find.text('[10]개'), findsOneWidget);
+      expect(find.text('[1]-[10]'), findsOneWidget);
+      expect(find.text('/ 총 [95]개'), findsOneWidget);
+    });
+
+    testWidgets('reports controlled out-of-range constraints once',
+        (WidgetTester tester) async {
+      final List<SeedTablePaginationValue> changes =
+          <SeedTablePaginationValue>[];
+      await tester.pumpWidget(
+        _host(
+          SeedTablePagination(
+            totalItems: 95,
+            value: const SeedTablePaginationValue(page: 99, pageSize: 10),
+            onValueChange: changes.add,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(
+        changes,
+        const <SeedTablePaginationValue>[
+          SeedTablePaginationValue(page: 10, pageSize: 10),
+        ],
+      );
+      expect(find.text('91-95'), findsOneWidget);
+      await tester.pump();
+      expect(changes, hasLength(1));
+    });
+
+    testWidgets('dropdown trigger hover uses pressed background',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(const SeedTablePagination(totalItems: 95)),
+      );
+      final TestGesture mouse = await tester.createGesture(
+        kind: PointerDeviceKind.mouse,
+      );
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(
+        tester.getCenter(_surfaceFinder('페이지당 표시 개수')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        _surface(tester, '페이지당 표시 개수').backgroundColor,
+        SeedColors.light.bgTransparentPressed,
+      );
+      await mouse.moveTo(Offset.zero);
+      await tester.pumpAndSettle();
+      expect(
+        _surface(tester, '페이지당 표시 개수').backgroundColor,
+        SeedColors.light.bgTransparent,
+      );
+      await tester.pumpWidget(
+        _host(
+          const SeedTablePagination(
+            totalItems: 95,
+            disabled: true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await mouse.moveTo(
+        tester.getCenter(_surfaceFinder('페이지당 표시 개수')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        _surface(tester, '페이지당 표시 개수').backgroundColor,
+        SeedColors.light.bgDisabled,
+      );
+    });
+
     testWidgets('closes dropdown with Escape and restores trigger focus',
         (WidgetTester tester) async {
       await tester.pumpWidget(
@@ -905,6 +1015,12 @@ void main() {
     });
   });
 }
+
+String _customPageSizeLabel(int pageSize) => '$pageSize/행';
+
+String _customPageRangeLabel(int start, int end) => '$start~$end';
+
+String _customTotalLabel(int totalItems) => '총 $totalItems';
 
 int? _listItemCountOrNull(WidgetTester tester) {
   final Finder finder = find.byType(ListView);

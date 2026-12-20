@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import 'dart:ui' show SemanticsRole;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../tokens/seed_colors.dart';
@@ -13,7 +16,10 @@ const double _maxContentWidth = 480;
 const double _defaultHeight = 56;
 const double _iconSize = _dimensionX6;
 const double _iconLabelGap = _dimensionX1;
-const double _badgeInset = 7;
+const double _badgeSmallInsetEnd = 7;
+const double _badgeSmallInsetTop = 7;
+const double _badgeLargeInsetEnd = 8;
+const double _badgeLargeInsetTop = 14;
 const double _badgeSmallSize = 6;
 const double _badgeLargeMinSize = 18;
 const double _borderWidth = 1;
@@ -262,11 +268,17 @@ class _SeedBottomNavigationState extends State<SeedBottomNavigation> {
     assert(widget.items.length > 0, 'SeedBottomNavigation requires items.');
     final SeedColors colors = SeedColors.of(context);
     final MediaQueryData media = MediaQuery.of(context);
+    final ThemeData theme = Theme.of(context);
+    final bool isIOS = theme.platform == TargetPlatform.iOS;
+    final double dividerWidth = isIOS
+        ? _borderWidth / math.max(1, media.devicePixelRatio)
+        : _borderWidth;
     final String? selected = _resolvedValue;
     final Color resolvedBackground = widget.backgroundColor ?? colors.bgLayer;
     final Color resolvedBorder =
         widget.borderColor ?? colors.strokeNeutralMuted;
     final bool includeSafeArea = widget.includeSafeArea;
+    final double? effectiveMaxWidth = isIOS ? null : widget.maxWidth;
 
     final Widget row = SizedBox(
       height: widget.height,
@@ -296,7 +308,7 @@ class _SeedBottomNavigationState extends State<SeedBottomNavigation> {
 
     final Widget constrained = ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: widget.maxWidth ?? double.infinity,
+        maxWidth: effectiveMaxWidth ?? double.infinity,
       ),
       child: row,
     );
@@ -325,6 +337,7 @@ class _SeedBottomNavigationState extends State<SeedBottomNavigation> {
       child: Semantics(
         container: true,
         explicitChildNodes: true,
+        role: SemanticsRole.navigation,
         label: widget.semanticLabel,
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -332,7 +345,7 @@ class _SeedBottomNavigationState extends State<SeedBottomNavigation> {
             border: Border(
               top: BorderSide(
                 color: resolvedBorder,
-                width: _borderWidth,
+                width: dividerWidth,
               ),
             ),
           ),
@@ -394,6 +407,13 @@ class _SeedBottomNavigationItemButton extends StatelessWidget {
         ),
       ),
     );
+    final Widget? currentBadge = badge;
+    final bool largeBadge = currentBadge is SeedBottomNavigationBadge &&
+        currentBadge.size == SeedBottomNavigationBadgeSize.large;
+    final double badgeEndInset =
+        largeBadge ? _badgeLargeInsetEnd : _badgeSmallInsetEnd;
+    final double badgeTopInset =
+        largeBadge ? _badgeLargeInsetTop : _badgeSmallInsetTop;
     final Widget iconWithBadge = SizedBox(
       width: _iconSize,
       height: _iconSize,
@@ -403,8 +423,8 @@ class _SeedBottomNavigationItemButton extends StatelessWidget {
           Positioned.fill(child: iconWidget),
           if (badge != null)
             Positioned(
-              left: _iconSize - _badgeInset,
-              top: _badgeInset,
+              left: _iconSize - badgeEndInset,
+              top: badgeTopInset,
               child: FractionalTranslation(
                 translation: const Offset(0, -1),
                 child: ExcludeSemantics(child: badge!),

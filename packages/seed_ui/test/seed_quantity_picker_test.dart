@@ -279,6 +279,50 @@ void main() {
       expect(tester.getSize(find.byKey(_decrementKey)), const Size(40, 40));
       expect(tester.getSize(find.byKey(_incrementKey)), const Size(40, 40));
     });
+
+    testWidgets(
+        'hug stays content width under stretch constraints while fill fills',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SizedBox(
+            width: 320,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SeedQuantityPicker(min: 1, max: 99, defaultValue: 1),
+              ],
+            ),
+          ),
+        ),
+      );
+      final Size hugSize = tester.getSize(find.byKey(_rootKey));
+      expect(hugSize.height, 40);
+      expect(hugSize.width, lessThan(320));
+      expect(hugSize.width, greaterThanOrEqualTo(98));
+
+      await tester.pumpWidget(
+        _host(
+          const SizedBox(
+            width: 320,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SeedQuantityPicker(
+                  min: 1,
+                  max: 99,
+                  defaultValue: 1,
+                  layout: SeedQuantityPickerLayout.fill,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(tester.getSize(find.byKey(_rootKey)).width, 320);
+    });
   });
 
   group('SeedQuantityPicker state and interaction', () {
@@ -581,6 +625,39 @@ void main() {
         findsWidgets,
       );
       expect(_valueText(tester).style?.fontFeatures?.isNotEmpty, isTrue);
+    });
+
+    testWidgets('remove state falls back to decrement icon before default',
+        (WidgetTester tester) async {
+      await tester.pumpWidget(
+        _host(
+          const SeedQuantityPicker(
+            min: 1,
+            max: 5,
+            defaultValue: 1,
+            removable: true,
+            decrementIcon: Icon(Icons.keyboard_arrow_down),
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.keyboard_arrow_down), findsOneWidget);
+      expect(find.byIcon(Icons.delete_outline), findsNothing);
+
+      await tester.pumpWidget(
+        _host(
+          const SeedQuantityPicker(
+            key: ValueKey<String>('remove-icon'),
+            min: 1,
+            max: 5,
+            defaultValue: 1,
+            removable: true,
+            decrementIcon: Icon(Icons.keyboard_arrow_down),
+            removeIcon: Icon(Icons.delete_forever),
+          ),
+        ),
+      );
+      expect(find.byIcon(Icons.delete_forever), findsOneWidget);
+      expect(find.byIcon(Icons.keyboard_arrow_down), findsNothing);
     });
 
     testWidgets('semantics expose group, live value and action labels',
